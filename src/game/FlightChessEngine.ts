@@ -8,6 +8,7 @@ import {
   playWeatherAmbientPulse,
   sndCap,
   sndHop,
+  sndLanternEvent,
   sndRoll,
   sndWin,
   sndYourTurn,
@@ -215,7 +216,9 @@ export class FlightChessEngine {
   private camFollowPlane: PlaneData | null = null;
   private camFollowObj: THREE.Object3D | null = null;
   private camFollowCloseup = false;
+  private camDualFocusActive = false;
   private camUserInteracting = false;
+  private actionSpeechUntilMs = 0;
   private winnerPid: number | null = null;
   private finishedOrder: number[] = [];
   private gmNextDie: number | null = null;
@@ -237,6 +240,8 @@ export class FlightChessEngine {
   private armedRefuel = false;
   private refuelCarriedOver = false;
   private pendingExtraRoll = false;
+  private pendingLanternExtraRoll = false;
+  private lanternExtraRollActive = false;
   private suppressSixBonusThisRoll = false;
   private pendingItemTarget: 'shield' | 'missile' | null = null;
   private targetChoices: { plane: PlaneData; stackCount: number }[] = [];
@@ -253,6 +258,7 @@ export class FlightChessEngine {
   private playerTurnCount: number[] = [];
   private isBonusRollThisTurn = false;
   private itemLastGainedTurn: Record<ItemType, number>[] = [];
+  private chillSpreeActive: boolean[] = [];
   private latestEmote: HudEmoteEvent | null = null;
   private giftQuestEvent: GiftQuestEvent | null = null;
   private giftQuestKey = 0;
@@ -272,7 +278,13 @@ export class FlightChessEngine {
   // 熊熊坊「问号奇遇灯笼」双维控时与状态
   private eventStage = 0;
   private stageRounds = 0;
-  private activeGlobalEvent: { id: RandomEventId; remainingRounds: number; isFallback: boolean } | null = null;
+  private activeGlobalEvent: {
+    id: RandomEventId;
+    remainingRounds: number;
+    isFallback: boolean;
+    actedPidsThisRound?: Set<number>;
+    skipFirstTurnTick?: boolean;
+  } | null = null;
   private randomEventBanner: RandomEventBannerSnapshot | null = null;
   private randomEventBannerKey = 0;
   private randomEventBannerTimer: number | null = null;
@@ -286,6 +298,12 @@ export class FlightChessEngine {
     ringMat: THREE.MeshBasicMaterial;
     startMs: number;
     durMs: number;
+  }[] = [];
+  private eventFxList: {
+    group: THREE.Group;
+    startMs: number;
+    durMs: number;
+    onUpdate: (k: number, dt: number) => void;
   }[] = [];
 
   private message: string | null = null;
@@ -457,6 +475,7 @@ export class FlightChessEngine {
       shield: -99,
       missile: -99,
     }));
+    this.chillSpreeActive = this.players.map(() => false);
     this.lastAiEmoteAt = this.players.map(() => -9999);
 
     this.isSoftwareGl = detectSoftwareGl();
@@ -894,12 +913,24 @@ export class FlightChessEngine {
     this.triggerOpeningTalentBubbles();
   }
 
-  private showPieceSpeech(plane: PlaneData, text: string, durationMs = 3000): void {
+  private showPieceSpeech(
+    plane: PlaneData,
+    text: string,
+    durationMs = 3000,
+    waitBeforeFinish = true,
+  ): void {
     const slot = this.talentBubbles[plane.pid];
     if (!slot) return;
     slot.plane = plane;
     slot.text.textContent = text;
     slot.untilMs = this.timeMs + durationMs;
+    if (waitBeforeFinish) {
+      const waitDur =
+        this.gameSpeed > 1.5
+          ? Math.max(400, Math.round(durationMs * (1.5 / this.gameSpeed)))
+          : durationMs;
+      this.actionSpeechUntilMs = Math.max(this.actionSpeechUntilMs, this.timeMs + waitDur);
+    }
   }
 
   private triggerOpeningTalentBubbles(): void {
@@ -912,14 +943,14 @@ export class FlightChessEngine {
       if (P.key === 'yier') {
         msgs.push(`✨ ${P.name}「甜梦先发」开局站上起点`);
         this.after(450, () => {
-          if (!this.disposed) this.showPieceSpeech(firstPlane, '✨ 触发天赋，开局抢先站上起点', 3600);
+          if (!this.disposed) this.showPieceSpeech(firstPlane, '✨ 触发天赋，开局抢先站上起点', 3600, false);
         });
       } else if (P.key === 'xiangyu') {
         const items = this.openingTalentItems[pid] ?? [];
         const names = items.map((it) => `${ITEM_DEFS[it].icon}${ITEM_DEFS[it].name}`).join(' + ');
         msgs.push(`🎁 ${P.name}「星愿百宝袋」开局获 ${names}`);
         this.after(650, () => {
-          if (!this.disposed) this.showPieceSpeech(firstPlane, `🎁 触发天赋，开局获得 ${names}`, 4000);
+          if (!this.disposed) this.showPieceSpeech(firstPlane, `🎁 触发天赋，开局获得 ${names}`, 4000, false);
         });
       }
     });
@@ -1009,6 +1040,33 @@ export class FlightChessEngine {
     this.camGoalActive = true;
   }
 
+  private focusDualSwapView(a: Point2D, b: Point2D): void {
+    this.camFollowPlane = null;
+    this.camFollowObj = null;
+    this.camFollowCloseup = false;
+    this.camDualFocusActive = true;
+    const home = this.getHomeCameraPose();
+    const w = window.innerWidth || 1280;
+    const h = window.innerHeight || 720;
+    const aspect = w / Math.max(1, h);
+    const vFov = THREE.MathUtils.degToRad(this.camera.fov);
+    const hFov = 2 * Math.atan(Math.tan(vFov * 0.5) * aspect);
+    const limitingHalfFov = Math.max(0.28, Math.min(vFov, hFov) * 0.5);
+    const midX = (a[0] + b[0]) * 0.5;
+    const midZ = (a[1] + b[1]) * 0.5;
+    const span = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const fitRadius = (span * 0.5 + 3.5) / Math.sin(limitingHalfFov);
+    const targetRadius = THREE.MathUtils.clamp(
+      fitRadius,
+      Math.max(home.radius * 0.84, 11.2),
+      Math.max(home.radius * 1.28, 22.0),
+    );
+    const targetPhi = h > w ? 0.78 : 0.84;
+    _scratchCamOffset.copy(this.camera.position).sub(this.controls.target);
+    _scratchCamSpherical.setFromVector3(_scratchCamOffset);
+    this.setCamGoal(midX, 0.55, midZ, targetRadius, targetPhi, _scratchCamSpherical.theta);
+  }
+
   private scheduleCritter(kind: 'rabbit' | 'bird' | 'fly' | 'fish', delay: number): void {
     this.after(delay, () => {
       if (this.disposed) return;
@@ -1051,6 +1109,34 @@ export class FlightChessEngine {
   private tween(dur: number, fn: (k: number) => void): Promise<void> {
     const scaled = Math.max(16, dur / this.gameSpeed);
     return new Promise((res) => this.anims.push({ t0: this.timeMs, dur: scaled, fn, res }));
+  }
+
+  private getEventAnimSpeed(): number {
+    // 奇遇演出作为高光时刻，最高只微幅加速到 1.2x，避免倍速/后期加速下一闪而过看不清
+    return Math.min(1.2, Math.max(0.95, this.gameSpeed * 0.78));
+  }
+
+  private sleepEvent(ms: number): Promise<void> {
+    const scaled = Math.max(16, ms / this.getEventAnimSpeed());
+    return new Promise((r) => this.after(scaled, r));
+  }
+
+  private tweenEvent(dur: number, fn: (k: number) => void): Promise<void> {
+    const scaled = Math.max(16, dur / this.getEventAnimSpeed());
+    return new Promise((res) => this.anims.push({ t0: this.timeMs, dur: scaled, fn, res }));
+  }
+
+  private sleepRaw(ms: number): Promise<void> {
+    const scaled = Math.max(16, ms);
+    return new Promise((r) => this.after(scaled, r));
+  }
+
+  private async waitForActionSpeech(extraTailMs = 160): Promise<void> {
+    if (this.disposed) return;
+    const rem = this.actionSpeechUntilMs - this.timeMs;
+    if (rem > 0) {
+      await this.sleepRaw(rem + extraTailMs);
+    }
   }
 
   private cur(): PlayerConfig {
@@ -1343,6 +1429,7 @@ export class FlightChessEngine {
       armedSixDie: this.armedSixDie,
       armedTwinDice: this.armedTwinDice,
       armedRefuel: this.armedRefuel,
+      lanternExtraRoll: this.lanternExtraRollActive,
       pendingItemTarget: this.pendingItemTarget,
       targetChoices: this.targetChoices.map((tc): ItemTargetChoice => {
         const owner = this.players[tc.plane.pid];
@@ -1369,6 +1456,7 @@ export class FlightChessEngine {
             shortDesc: RANDOM_EVENT_DEFS[this.activeGlobalEvent.id].shortDesc,
             remainingRounds: this.activeGlobalEvent.remainingRounds,
             isFallback: this.activeGlobalEvent.isFallback,
+            theme: RANDOM_EVENT_DEFS[this.activeGlobalEvent.id].theme,
             accentColor: RANDOM_EVENT_DEFS[this.activeGlobalEvent.id].accentColor,
           }
         : null,
@@ -1392,10 +1480,10 @@ export class FlightChessEngine {
             ? [
                 {
                   id: 'honeyNap' as RandomEventId,
-                  icon: '🍯',
-                  name: '贪吃打盹',
-                  detail: '下次掷骰步数 -2（最低 1 格）',
-                  accentColor: '#c97b3e',
+                  icon: RANDOM_EVENT_DEFS.honeyNap.icon,
+                  name: RANDOM_EVENT_DEFS.honeyNap.name,
+                  detail: '下次掷骰 -2 步',
+                  accentColor: RANDOM_EVENT_DEFS.honeyNap.accentColor,
                 },
               ]
             : [],
@@ -1710,6 +1798,9 @@ export class FlightChessEngine {
   private getExcludedLanternRingSet(): Set<number> {
     const ex = new Set<number>(this.world.shopRingIndices ?? []);
     for (const pl of this.players) {
+      // 排除每位玩家起点格(pos=1, 即 start+3)之前的两格(start+1 / start+2)，避免该玩家永远踩不到
+      ex.add((pl.start + 1) % 52);
+      ex.add((pl.start + 2) % 52);
       ex.add((pl.start + 2 + FLIGHT_FROM) % 52);
       ex.add((pl.start + 2 + FLIGHT_FROM + FLIGHT_STEP) % 52);
     }
@@ -1724,14 +1815,39 @@ export class FlightChessEngine {
     return ex;
   }
 
-  private pickRingTileInQuadrant(q: number, excluded: Set<number>): number {
+  private pickRingTileInQuadrant(q: number, excluded: Set<number>, minDist: number): number {
     const cands: number[] = [];
     for (let offset = 0; offset < 13; offset++) {
       const idx = q * 13 + offset;
-      if (!excluded.has(idx)) cands.push(idx);
+      if (excluded.has(idx)) continue;
+      const spacedOk = this.boardLanterns.every((bl) => {
+        const d = Math.abs(idx - bl.ringIdx);
+        return Math.min(d, 52 - d) >= minDist;
+      });
+      if (spacedOk) cands.push(idx);
     }
     if (cands.length === 0) return -1;
     return cands[Math.floor(Math.random() * cands.length)];
+  }
+
+  private syncFlightRouteVisuals(): void {
+    const resting = this.hasGlobalEvent('flightRest');
+    if (this.world.flightRouteLines) {
+      for (const fl of this.world.flightRouteLines) {
+        if (resting) {
+          fl.mat.color.setHex(0x9bb3d8);
+          fl.mat.opacity = 0.36;
+        } else {
+          fl.mat.color.setHex(fl.baseColor);
+          fl.mat.opacity = 0.95;
+        }
+      }
+    }
+    if (this.world.flightHoverPlanes) {
+      for (const fh of this.world.flightHoverPlanes) {
+        fh.ringMat.opacity = resting ? 0.14 : 0.35;
+      }
+    }
   }
 
   private syncBoardLanternMeshes(): void {
@@ -1750,42 +1866,90 @@ export class FlightChessEngine {
         meshItem.group.visible = false;
         continue;
       }
+      const wasHidden = !meshItem.group.visible;
+      const movedCell =
+        Math.abs(meshItem.group.position.x - tile.cx) > 0.05 ||
+        Math.abs(meshItem.group.position.z - tile.cz) > 0.05;
       meshItem.setKind(state.kind);
       meshItem.group.position.set(tile.cx, 0, tile.cz);
+      if (wasHidden || movedCell) {
+        meshItem.spawnAtMs = this.timeMs;
+        meshItem.group.scale.setScalar(0.01);
+      }
       meshItem.group.visible = true;
     }
   }
 
-  /** 向棋盘追加一批灯笼（绝不消掉已有灯笼，场上最多 8 盏；优先四象限各分 1 盏，避开棋子/商店/航线格） */
+  /** 向棋盘追加一批灯笼（绝不消掉已有灯笼；紫灯上限 4、金灯上限 4；每区严格最多 2 盏且带防扎堆最小环路间距） */
   private addLanternBatch(kinds: LanternKind[]): void {
-    const maxLanterns = 8;
-    const slotsLeft = maxLanterns - this.boardLanterns.length;
-    if (slotsLeft <= 0) return;
+    const PER_QUAD_MAX = 2;
+    const MAX_GOOD = 4;
+    const MAX_RANDOM = 4;
+    const MAX_TOTAL = MAX_GOOD + MAX_RANDOM;
+    if (this.boardLanterns.length >= MAX_TOTAL) return;
 
-    const toAdd = kinds.slice(0, slotsLeft);
-    const quads = [0, 1, 2, 3];
-    for (let i = quads.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [quads[i], quads[j]] = [quads[j], quads[i]];
+    const quadCounts = [0, 0, 0, 0];
+    let goodCount = 0;
+    let randomCount = 0;
+    for (const bl of this.boardLanterns) {
+      if (bl.ringIdx >= 0 && bl.ringIdx < 52) {
+        quadCounts[Math.floor(bl.ringIdx / 13)] += 1;
+      }
+      if (bl.kind === 'good') goodCount += 1;
+      else randomCount += 1;
     }
+
     const excluded = this.getExcludedLanternRingSet();
+    let changed = false;
 
-    for (let k = 0; k < toAdd.length; k++) {
-      const q = quads[k % 4];
-      let picked = this.pickRingTileInQuadrant(q, excluded);
-      if (picked < 0) {
-        const allFree: number[] = [];
-        for (let r = 0; r < 52; r++) {
-          if (!excluded.has(r)) allFree.push(r);
-        }
-        picked = allFree.length > 0 ? allFree[Math.floor(Math.random() * allFree.length)] : -1;
+    for (const kind of kinds) {
+      if (this.boardLanterns.length >= MAX_TOTAL) break;
+      if (kind === 'good' && goodCount >= MAX_GOOD) continue;
+      if (kind === 'random' && randomCount >= MAX_RANDOM) continue;
+
+      const eligibleQuads = [0, 1, 2, 3].filter((q) => quadCounts[q] < PER_QUAD_MAX);
+      if (eligibleQuads.length === 0) break;
+
+      // 随机洗牌后按当前区域灯笼数升序排列（优先补 0 盏的区，其次 1 盏的区）
+      for (let i = eligibleQuads.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [eligibleQuads[i], eligibleQuads[j]] = [eligibleQuads[j], eligibleQuads[i]];
       }
-      if (picked >= 0) {
-        this.boardLanterns.push({ ringIdx: picked, kind: toAdd[k] });
+      eligibleQuads.sort((a, b) => quadCounts[a] - quadCounts[b]);
+
+      let picked = -1;
+      let pickedQuad = -1;
+      // 同一灯数层级内优先满足更大最小环路间距（4 -> 3 -> 2），防止同区及跨角扎堆
+      for (const tier of [0, 1]) {
+        const tierQuads = eligibleQuads.filter((q) => quadCounts[q] === tier);
+        if (tierQuads.length === 0) continue;
+        for (const minDist of [4, 3, 2]) {
+          for (const q of tierQuads) {
+            const candidate = this.pickRingTileInQuadrant(q, excluded, minDist);
+            if (candidate >= 0) {
+              picked = candidate;
+              pickedQuad = q;
+              break;
+            }
+          }
+          if (picked >= 0) break;
+        }
+        if (picked >= 0) break;
+      }
+
+      if (picked >= 0 && pickedQuad >= 0) {
+        this.boardLanterns.push({ ringIdx: picked, kind });
         excluded.add(picked);
+        quadCounts[pickedQuad] += 1;
+        if (kind === 'good') goodCount += 1;
+        else randomCount += 1;
+        changed = true;
       }
     }
-    this.syncBoardLanternMeshes();
+
+    if (changed) {
+      this.syncBoardLanternMeshes();
+    }
   }
 
   private tickRoundEventPacing(): void {
@@ -1799,35 +1963,31 @@ export class FlightChessEngine {
       this.eventStage = stage;
       this.stageRounds = 1;
       if (this.activeGlobalEvent?.isFallback) {
-        this.activeGlobalEvent = null;
+        const curP = this.cur();
+        this.endCityFireworks(curP.name, curP.key, '战局推进');
       }
     } else {
       this.stageRounds += 1;
     }
 
-    if (this.activeGlobalEvent && !this.activeGlobalEvent.isFallback) {
-      this.activeGlobalEvent.remainingRounds -= 1;
-      if (this.activeGlobalEvent.remainingRounds <= 0) {
-        this.activeGlobalEvent = null;
-      }
-    }
-
-    // 1) 每个阶段初始（第 1 轮）：刷 4 盏纯随机灯笼（不消掉已有，上限 8 盏）
+    // 1) 每个阶段初始（第 1 轮）：刷 4 盏纯随机紫灯（紫灯总上限 4、每区最多 2 盏）
     if (this.stageRounds === 1) {
       this.addLanternBatch(['random', 'random', 'random', 'random']);
     }
-    // 2) 每个阶段中期（预算一半：阶段0第6轮 / 阶段1第4轮 / 阶段2第4轮 / 阶段3第6轮）：再加 4 盏纯随机灯笼
+    // 2) 每个阶段中期（预算一半：阶段0第6轮 / 阶段1第4轮 / 阶段2第4轮 / 阶段3第6轮）：补刷纯随机紫灯（紫灯上限 4）
     else if (this.stageRounds === Math.floor(budget / 2)) {
       this.addLanternBatch(['random', 'random', 'random', 'random']);
     }
-    // 3) 超过该阶段设定轮数后，每 3 轮再加 4 盏（2 盏金 + 2 盏紫，不消掉已有，上限 8 盏）
+    // 3) 超过该阶段设定轮数后，每 3 轮再补刷（2 盏金 + 2 盏紫，金/紫各自上限 4、每区最多 2 盏）
     else if (this.stageRounds > budget && (this.stageRounds - (budget + 1)) % 3 === 0) {
       this.addLanternBatch(['good', 'good', 'random', 'random']);
     }
 
-    // 极端阶段兜底：单阶段滞留达到 B[s] + 4（16/12/12/16）自动点亮「满城烟火」常驻至进入下阶段
+    // 极端阶段兜底：单阶段滞留达到 B[s] + 4（16/12/12/16）自动点亮「满城烟火起」常驻至进入下阶段，并清退普通全局事件
     if (this.stageRounds >= budget + 4 && !this.activeGlobalEvent?.isFallback) {
       this.activeGlobalEvent = { id: 'cityFireworks', remainingRounds: 99, isFallback: true };
+      this.syncFlightRouteVisuals();
+      this.spawnFireworksVolleyFx();
       const curP = this.cur();
       this.showRandomEventBanner(
         'cityFireworks',
@@ -1836,10 +1996,41 @@ export class FlightChessEngine {
         curP.key,
         RANDOM_EVENT_DEFS.cityFireworks.shortDesc,
       );
-      beep(880, 0.16, 'triangle', 0.14);
+      sndLanternEvent('festival', 'cityFireworks');
     }
 
     this.emitSnapshot();
+  }
+
+  private endCityFireworks(
+    actorName: string,
+    actorCharKey: CharKey,
+    actionLabel = '冲线破局',
+  ): void {
+    if (!this.activeGlobalEvent?.isFallback) return;
+    this.activeGlobalEvent = null;
+    this.syncFlightRouteVisuals();
+    this.setMsg(
+      '🎆 满城烟火起已结束！外圈 +2 与终点免反弹效果散场，对局恢复常态~',
+      RANDOM_EVENT_DEFS.cityFireworks.accentColor,
+      4200,
+    );
+    beep(784, 0.12, 'triangle', 0.1, undefined, 0);
+    beep(659.25, 0.14, 'triangle', 0.1, undefined, 0.1);
+    beep(523.25, 0.2, 'sine', 0.095, undefined, 0.21);
+    this.showRandomEventBanner(
+      'cityFireworks',
+      'good',
+      actorName,
+      actorCharKey,
+      '已有小熊冲线破局，外圈 +2 格加速与终点走廊免反弹效果已结束，对局恢复常态~',
+      {
+        labelOverride: '盛景收官',
+        badgeOverride: '全城烟火散场',
+        actionLabel,
+        titleOverride: '满城烟火起 · 已结束',
+      },
+    );
   }
 
   private showRandomEventBanner(
@@ -1848,9 +2039,16 @@ export class FlightChessEngine {
     actorName: string,
     actorCharKey: CharKey,
     detailText: string,
+    overrides?: {
+      labelOverride?: string;
+      badgeOverride?: string;
+      actionLabel?: string;
+      titleOverride?: string;
+    },
   ): void {
     const def = RANDOM_EVENT_DEFS[id];
     this.randomEventBannerKey += 1;
+    const dur = Math.max(2200, Math.round(3300 / this.getEventAnimSpeed()));
     this.randomEventBanner = {
       key: this.randomEventBannerKey,
       id,
@@ -1858,16 +2056,18 @@ export class FlightChessEngine {
       icon: def.icon,
       scope: def.scope,
       lanternKind,
+      theme: def.theme,
       badgeText: def.badgeText,
       actorName,
       actorCharKey,
       detailText,
       accentColor: def.accentColor,
+      durationMs: dur,
+      ...(overrides ?? {}),
     };
     if (this.randomEventBannerTimer !== null) {
       window.clearTimeout(this.randomEventBannerTimer);
     }
-    const dur = Math.max(1200, Math.round(2400 / Math.max(1, this.gameSpeed)));
     this.randomEventBannerTimer = window.setTimeout(() => {
       this.randomEventBanner = null;
       this.randomEventBannerTimer = null;
@@ -1924,25 +2124,506 @@ export class FlightChessEngine {
       ring,
       ringMat,
       startMs: this.timeMs,
-      durMs: 760,
+      durMs: Math.round(1150 / this.getEventAnimSpeed()),
     });
   }
 
-  private pickEventForLantern(kind: LanternKind): RandomEventId {
+  private pushEventFx(
+    group: THREE.Group,
+    durMs: number,
+    onUpdate: (k: number, dt: number) => void,
+  ): void {
+    this.scene.add(group);
+    this.eventFxList.push({
+      group,
+      startMs: this.timeMs,
+      durMs: Math.max(360, Math.round(durMs / this.getEventAnimSpeed())),
+      onUpdate,
+    });
+  }
+
+  private spawnBeeSwarmFx(x: number, z: number, blockedByShield: boolean): void {
+    const group = new THREE.Group();
+    group.position.set(x, 0.55, z);
+    const bodyGeo = new THREE.SphereGeometry(0.068, 10, 8);
+    const wingGeo = new THREE.PlaneGeometry(0.09, 0.045);
+    const bodyMat = new THREE.MeshStandardMaterial({ color: 0xffcc22, roughness: 0.35 });
+    const stripeMat = new THREE.MeshStandardMaterial({ color: 0x2a1d12, roughness: 0.5 });
+    const wingMat = new THREE.MeshBasicMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.78,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    const bees: { g: THREE.Group; lw: THREE.Mesh; rw: THREE.Mesh; phase: number; dir: number }[] = [];
+    for (let i = 0; i < 4; i++) {
+      const bg = new THREE.Group();
+      const body = new THREE.Mesh(bodyGeo, bodyMat);
+      body.scale.set(1, 0.85, 1.35);
+      bg.add(body);
+      const band = new THREE.Mesh(new THREE.TorusGeometry(0.056, 0.014, 6, 12), stripeMat);
+      bg.add(band);
+      const lw = new THREE.Mesh(wingGeo, wingMat);
+      lw.position.set(-0.055, 0.05, 0);
+      bg.add(lw);
+      const rw = new THREE.Mesh(wingGeo, wingMat);
+      rw.position.set(0.055, 0.05, 0);
+      bg.add(rw);
+      group.add(bg);
+      bees.push({ g: bg, lw, rw, phase: (i / 4) * Math.PI * 2, dir: i % 2 === 0 ? 1 : -1 });
+    }
+    this.pushEventFx(group, 1800, (k) => {
+      const fade = k > 0.78 ? 1 - (k - 0.78) / 0.22 : 1;
+      for (let i = 0; i < bees.length; i++) {
+        const b = bees[i];
+        const ang = b.phase + k * Math.PI * 5 * b.dir;
+        const rad = blockedByShield ? 0.34 + k * 1.45 : 0.28 + Math.sin(k * Math.PI * 3 + b.phase) * 0.14;
+        b.g.position.set(
+          Math.cos(ang) * rad,
+          0.14 + Math.sin(k * Math.PI * 6 + b.phase) * 0.16 + (blockedByShield ? k * 0.6 : 0),
+          Math.sin(ang) * rad,
+        );
+        b.g.rotation.y = -ang + (b.dir > 0 ? 0 : Math.PI);
+        b.g.scale.setScalar(Math.max(0.01, fade));
+        const flap = Math.sin(k * Math.PI * 32 + i) * 0.65;
+        b.lw.rotation.z = flap;
+        b.rw.rotation.z = -flap;
+      }
+    });
+  }
+
+  private spawnBeeChaseFx(pts: Point2D[], durMs = 1750): void {
+    if (pts.length < 2) return;
+    const group = new THREE.Group();
+    const bodyGeo = new THREE.SphereGeometry(0.072, 10, 8);
+    const wingGeo = new THREE.PlaneGeometry(0.095, 0.048);
+    const bodyMat = new THREE.MeshStandardMaterial({ color: 0xffcc22, roughness: 0.35 });
+    const stripeMat = new THREE.MeshStandardMaterial({ color: 0x2a1d12, roughness: 0.5 });
+    const wingMat = new THREE.MeshBasicMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.82,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    const bees: { g: THREE.Group; lw: THREE.Mesh; rw: THREE.Mesh; phase: number; dir: number }[] = [];
+    for (let i = 0; i < 4; i++) {
+      const bg = new THREE.Group();
+      const body = new THREE.Mesh(bodyGeo, bodyMat);
+      body.scale.set(1, 0.85, 1.35);
+      bg.add(body);
+      const band = new THREE.Mesh(new THREE.TorusGeometry(0.058, 0.015, 6, 12), stripeMat);
+      bg.add(band);
+      const lw = new THREE.Mesh(wingGeo, wingMat);
+      lw.position.set(-0.058, 0.052, 0);
+      bg.add(lw);
+      const rw = new THREE.Mesh(wingGeo, wingMat);
+      rw.position.set(0.058, 0.052, 0);
+      bg.add(rw);
+      group.add(bg);
+      bees.push({ g: bg, lw, rw, phase: (i / 4) * Math.PI * 2, dir: i % 2 === 0 ? 1 : -1 });
+    }
+    const totalSegs = pts.length - 1;
+    this.pushEventFx(group, durMs, (k) => {
+      const fade = k > 0.84 ? 1 - (k - 0.84) / 0.16 : 1;
+      const moveU = THREE.MathUtils.clamp((k - 0.18) / 0.72, 0, 1);
+      const segPos = moveU * totalSegs;
+      const segIdx = Math.min(totalSegs - 1, Math.floor(segPos));
+      const segT = segPos - segIdx;
+      const a = pts[segIdx];
+      const b = pts[segIdx + 1];
+      const cx = THREE.MathUtils.lerp(a[0], b[0], segT);
+      const cz = THREE.MathUtils.lerp(a[1], b[1], segT);
+      const fleeDx = b[0] - a[0];
+      const fleeDz = b[1] - a[1];
+      const len = Math.hypot(fleeDx, fleeDz) || 1;
+      const backX = -(fleeDx / len) * 0.34;
+      const backZ = -(fleeDz / len) * 0.34;
+      group.position.set(cx + backX, 0.58, cz + backZ);
+      for (let i = 0; i < bees.length; i++) {
+        const bee = bees[i];
+        const ang = bee.phase + k * Math.PI * 6 * bee.dir;
+        const rad = 0.24 + Math.sin(k * Math.PI * 4 + bee.phase) * 0.12;
+        bee.g.position.set(
+          Math.cos(ang) * rad,
+          0.14 + Math.sin(k * Math.PI * 7 + bee.phase) * 0.15,
+          Math.sin(ang) * rad,
+        );
+        bee.g.rotation.y = Math.atan2(fleeDx, fleeDz) + Math.sin(k * Math.PI * 5 + i) * 0.35;
+        bee.g.scale.setScalar(Math.max(0.01, fade));
+        const flap = Math.sin(k * Math.PI * 34 + i) * 0.68;
+        bee.lw.rotation.z = flap;
+        bee.rw.rotation.z = -flap;
+      }
+    });
+  }
+
+  private spawnHoneySplashFx(x: number, z: number): void {
+    const group = new THREE.Group();
+    group.position.set(x, 0.32, z);
+    const dropGeo = new THREE.SphereGeometry(0.055, 10, 8);
+    const drops: { m: THREE.Mesh; mat: THREE.MeshBasicMaterial; vx: number; vy: number; vz: number }[] = [];
+    for (let i = 0; i < 10; i++) {
+      const ang = (i / 10) * Math.PI * 2 + Math.random() * 0.3;
+      const spd = 0.7 + Math.random() * 0.75;
+      const mat = new THREE.MeshBasicMaterial({
+        color: i % 2 === 0 ? 0xffb830 : 0xffdf7a,
+        transparent: true,
+        opacity: 0.92,
+        depthWrite: false,
+      });
+      const m = new THREE.Mesh(dropGeo, mat);
+      group.add(m);
+      drops.push({ m, mat, vx: Math.cos(ang) * spd, vy: 1.15 + Math.random() * 0.9, vz: Math.sin(ang) * spd });
+    }
+    const zRingMat = new THREE.MeshBasicMaterial({
+      color: 0xf4a836,
+      transparent: true,
+      opacity: 0.75,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    const zRing = new THREE.Mesh(new THREE.RingGeometry(0.2, 0.28, 24), zRingMat);
+    zRing.rotation.x = -Math.PI / 2;
+    zRing.position.y = -0.16;
+    group.add(zRing);
+
+    this.pushEventFx(group, 1700, (k, dt) => {
+      zRing.scale.setScalar(1 + k * 1.4);
+      zRingMat.opacity = Math.max(0, (1 - k) * 0.75);
+      for (const d of drops) {
+        d.m.position.x += d.vx * dt;
+        d.m.position.y += d.vy * dt;
+        d.m.position.z += d.vz * dt;
+        d.vy -= 3.6 * dt;
+        d.m.scale.setScalar(Math.max(0.01, 1 - k * 0.8));
+        d.mat.opacity = Math.max(0, 1 - k);
+      }
+    });
+  }
+
+  private spawnGardenBoxFx(x: number, z: number, gotItem: boolean): void {
+    const group = new THREE.Group();
+    group.position.set(x, 0.25, z);
+    const boxGroup = new THREE.Group();
+    const boxMat = new THREE.MeshStandardMaterial({
+      color: gotItem ? 0x9b5cff : 0x6b5b4f,
+      emissive: gotItem ? 0x6d28d9 : 0x2a211b,
+      emissiveIntensity: 0.35,
+      roughness: 0.35,
+    });
+    const boxMesh = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.26, 0.32), boxMat);
+    boxGroup.add(boxMesh);
+    const ribbonMat = new THREE.MeshBasicMaterial({ color: gotItem ? 0xffd75e : 0xc2b29b });
+    const ribA = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.27, 0.06), ribbonMat);
+    const ribB = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.27, 0.34), ribbonMat);
+    boxGroup.add(ribA, ribB);
+    group.add(boxGroup);
+
+    const puffs: { m: THREE.Mesh; mat: THREE.MeshBasicMaterial; vx: number; vy: number; vz: number }[] = [];
+    const puffGeo = gotItem ? new THREE.OctahedronGeometry(0.065, 0) : new THREE.SphereGeometry(0.11, 10, 8);
+    const count = gotItem ? 14 : 10;
+    for (let i = 0; i < count; i++) {
+      const ang = (i / count) * Math.PI * 2;
+      const spd = (gotItem ? 1.35 : 0.8) + Math.random() * 0.7;
+      const mat = new THREE.MeshBasicMaterial({
+        color: gotItem ? (i % 2 === 0 ? 0xffe066 : 0xb388ff) : 0xd6d3d1,
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+      });
+      const m = new THREE.Mesh(puffGeo, mat);
+      m.position.set(0, 0.55, 0);
+      group.add(m);
+      puffs.push({ m, mat, vx: Math.cos(ang) * spd, vy: (gotItem ? 1.4 : 0.75) + Math.random() * 0.8, vz: Math.sin(ang) * spd });
+    }
+
+    let burstStarted = false;
+    this.pushEventFx(group, 1750, (k, dt) => {
+      if (k < 0.42) {
+        const bk = k / 0.42;
+        boxGroup.visible = true;
+        boxGroup.position.y = Math.sin(bk * Math.PI) * 0.65 + 0.12;
+        boxGroup.rotation.y = bk * Math.PI * 2.2;
+        const sc = 0.4 + Math.sin(bk * Math.PI * 0.5) * 0.75;
+        boxGroup.scale.setScalar(sc);
+      } else {
+        boxGroup.visible = false;
+        const pk = (k - 0.42) / 0.58;
+        if (!burstStarted) {
+          burstStarted = true;
+          for (const p of puffs) p.mat.opacity = 0.92;
+        }
+        for (const p of puffs) {
+          p.m.position.x += p.vx * dt;
+          p.m.position.y += p.vy * dt;
+          p.m.position.z += p.vz * dt;
+          if (gotItem) {
+            p.vy -= 2.4 * dt;
+            p.m.rotation.y += dt * 7;
+            p.m.scale.setScalar(Math.max(0.01, 1 - pk));
+          } else {
+            p.vy *= 0.96;
+            p.m.scale.setScalar(0.8 + pk * 1.45);
+          }
+          p.mat.opacity = Math.max(0, (1 - pk) * 0.9);
+        }
+      }
+    });
+  }
+
+  private spawnSwapArcFx(x1: number, z1: number, x2: number, z2: number): void {
+    const group = new THREE.Group();
+    const p0 = new THREE.Vector3(x1, 0.35, z1);
+    const p2 = new THREE.Vector3(x2, 0.35, z2);
+    const mid = p0.clone().lerp(p2, 0.5);
+    mid.y = 2.45;
+    const curve = new THREE.QuadraticBezierCurve3(p0, mid, p2);
+    const arcGeo = new THREE.BufferGeometry().setFromPoints(curve.getPoints(32));
+    const arcMat = new THREE.LineBasicMaterial({
+      color: 0xc084fc,
+      transparent: true,
+      opacity: 0.9,
+      blending: THREE.AdditiveBlending,
+    });
+    const arcLine = new THREE.Line(arcGeo, arcMat);
+    group.add(arcLine);
+
+    const orbGeo = new THREE.SphereGeometry(0.11, 12, 10);
+    const orbAMat = new THREE.MeshBasicMaterial({ color: 0xffe066, transparent: true, opacity: 0.95 });
+    const orbBMat = new THREE.MeshBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.95 });
+    const orbA = new THREE.Mesh(orbGeo, orbAMat);
+    const orbB = new THREE.Mesh(orbGeo, orbBMat);
+    group.add(orbA, orbB);
+
+    this.pushEventFx(group, 2000, (k) => {
+      curve.getPoint(Math.min(1, k), orbA.position);
+      curve.getPoint(Math.max(0, 1 - k), orbB.position);
+      const fade = k > 0.78 ? 1 - (k - 0.78) / 0.22 : 1;
+      arcMat.opacity = fade * 0.9;
+      orbAMat.opacity = fade;
+      orbBMat.opacity = fade;
+      const sc = 0.75 + Math.sin(k * Math.PI) * 0.55;
+      orbA.scale.setScalar(sc);
+      orbB.scale.setScalar(sc);
+    });
+  }
+
+  private spawnWindVortexFx(x: number, z: number, hexColor: number, isBoardWide = false): void {
+    const group = new THREE.Group();
+    group.position.set(x, 0.25, z);
+    const torusMat = new THREE.MeshBasicMaterial({
+      color: hexColor,
+      transparent: true,
+      opacity: 0.78,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const torus = new THREE.Mesh(
+      new THREE.TorusGeometry(isBoardWide ? 1.4 : 0.35, isBoardWide ? 0.045 : 0.025, 8, 32),
+      torusMat,
+    );
+    torus.rotation.x = Math.PI / 2;
+    group.add(torus);
+
+    const motes: { m: THREE.Mesh; mat: THREE.MeshBasicMaterial; ang: number; rad: number; yOff: number }[] = [];
+    const mGeo = new THREE.BoxGeometry(isBoardWide ? 0.28 : 0.14, 0.02, 0.06);
+    for (let i = 0; i < 12; i++) {
+      const mat = new THREE.MeshBasicMaterial({
+        color: i % 2 === 0 ? hexColor : 0xffffff,
+        transparent: true,
+        opacity: 0.85,
+        depthWrite: false,
+      });
+      const m = new THREE.Mesh(mGeo, mat);
+      group.add(m);
+      motes.push({
+        m,
+        mat,
+        ang: (i / 12) * Math.PI * 2,
+        rad: isBoardWide ? 1.6 + Math.random() * 4.5 : 0.25 + Math.random() * 0.45,
+        yOff: 0.1 + Math.random() * (isBoardWide ? 1.1 : 0.55),
+      });
+    }
+
+    this.pushEventFx(group, isBoardWide ? 1950 : 1600, (k) => {
+      torus.rotation.z = k * Math.PI * 4;
+      torus.scale.setScalar(1 + k * (isBoardWide ? 3.2 : 1.6));
+      torus.position.y = k * (isBoardWide ? 0.9 : 0.75);
+      torusMat.opacity = Math.max(0, (1 - k) * 0.78);
+      for (const mt of motes) {
+        const a = mt.ang + k * Math.PI * 3.5;
+        const r = mt.rad * (1 + k * 0.45);
+        mt.m.position.set(Math.cos(a) * r, mt.yOff + k * 0.7, Math.sin(a) * r);
+        mt.m.rotation.y = -a;
+        mt.mat.opacity = Math.max(0, (1 - k) * 0.85);
+      }
+    });
+  }
+
+  private spawnLuckyStarFx(x: number, z: number): void {
+    const group = new THREE.Group();
+    group.position.set(x, 0.2, z);
+    const stars: { m: THREE.Mesh; mat: THREE.MeshBasicMaterial; ang: number; spd: number }[] = [];
+    const sGeo = new THREE.OctahedronGeometry(0.085, 0);
+    for (let i = 0; i < 8; i++) {
+      const mat = new THREE.MeshBasicMaterial({
+        color: i % 2 === 0 ? 0xffd54f : 0xfff59d,
+        transparent: true,
+        opacity: 0.95,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
+      const m = new THREE.Mesh(sGeo, mat);
+      group.add(m);
+      stars.push({ m, mat, ang: (i / 8) * Math.PI * 2, spd: 1.2 + (i % 3) * 0.3 });
+    }
+    this.pushEventFx(group, 1650, (k) => {
+      for (const st of stars) {
+        const a = st.ang + k * Math.PI * 2.5;
+        const r = 0.28 + Math.sin(k * Math.PI) * 0.32;
+        st.m.position.set(Math.cos(a) * r, k * 1.45 * st.spd, Math.sin(a) * r);
+        st.m.rotation.y = k * 8;
+        st.m.scale.setScalar(Math.max(0.01, 1 - k * 0.65));
+        st.mat.opacity = Math.max(0, 1 - k);
+      }
+    });
+  }
+
+  private spawnBoardBlessingWaveFx(hexColor: number): void {
+    const group = new THREE.Group();
+    group.position.set(0, 0.22, 0);
+    const mat = new THREE.MeshBasicMaterial({
+      color: hexColor,
+      transparent: true,
+      opacity: 0.72,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.6, 0.95, 48), mat);
+    ring.rotation.x = -Math.PI / 2;
+    group.add(ring);
+    this.pushEventFx(group, 1850, (k) => {
+      const ease = 1 - Math.pow(1 - k, 2.2);
+      ring.scale.setScalar(1 + ease * 9.5);
+      mat.opacity = Math.max(0, (1 - k) * 0.72);
+    });
+  }
+
+  private spawnFireworksVolleyFx(): void {
+    const spots: [number, number, number, number][] = [
+      [-2.8, 3.2, -2.6, 0xff5a67],
+      [2.9, 3.8, -2.4, 0xffd24a],
+      [-2.4, 3.5, 2.8, 0x67e8f9],
+      [2.6, 3.0, 2.9, 0xc084fc],
+    ];
+    const pGeo = new THREE.OctahedronGeometry(0.085, 0);
+    for (let sIdx = 0; sIdx < spots.length; sIdx++) {
+      const [sx, sy, sz, col] = spots[sIdx];
+      const group = new THREE.Group();
+      group.position.set(sx, sy, sz);
+      const pts: { m: THREE.Mesh; mat: THREE.MeshBasicMaterial; vx: number; vy: number; vz: number }[] = [];
+      for (let i = 0; i < 18; i++) {
+        const theta = (i / 18) * Math.PI * 2;
+        const phi = ((i % 5) - 2) * 0.42;
+        const spd = 2.0 + Math.random() * 1.3;
+        const mat = new THREE.MeshBasicMaterial({
+          color: i % 3 === 0 ? 0xfff3b0 : col,
+          transparent: true,
+          opacity: 0.96,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+        });
+        const m = new THREE.Mesh(pGeo, mat);
+        group.add(m);
+        pts.push({
+          m,
+          mat,
+          vx: Math.cos(theta) * Math.cos(phi) * spd,
+          vy: Math.sin(phi) * spd + 0.9,
+          vz: Math.sin(theta) * Math.cos(phi) * spd,
+        });
+      }
+      this.pushEventFx(group, 2100 + sIdx * 200, (k, dt) => {
+        for (const pt of pts) {
+          pt.m.position.x += pt.vx * dt;
+          pt.m.position.y += pt.vy * dt;
+          pt.m.position.z += pt.vz * dt;
+          pt.vy -= 2.4 * dt;
+          pt.m.scale.setScalar(Math.max(0.01, (1 - k) * 1.1));
+          pt.mat.opacity = Math.max(0, 1 - k * 1.05);
+        }
+      });
+    }
+  }
+
+  private ringToSwapRelPos(plStart: number, rIdx: number): number {
+    const rel = (rIdx - plStart - 2 + 104) % 52;
+    // 严格限制在 1..49，排除起点前不可达格与终点入口/走廊区域(>= 50)
+    return rel >= 1 && rel <= 49 ? rel : -1;
+  }
+
+  private findSwapCandidates(actorPlane: PlaneData): PlaneData[] {
+    if (actorPlane.pos < 1 || actorPlane.pos > 49) return [];
+    const P = this.players[actorPlane.pid];
+    const myRing = this.ringIndexOf(actorPlane);
+    return this.planes.filter((q) => {
+      if (q.pid === actorPlane.pid || q.pos < 1 || q.pos > 49 || q.animating) return false;
+      const tRing = this.ringIndexOf(q);
+      if (tRing === myRing) return false;
+      const T = this.players[q.pid];
+      return (
+        this.ringToSwapRelPos(P.start, tRing) > 0 &&
+        this.ringToSwapRelPos(T.start, myRing) > 0
+      );
+    });
+  }
+
+  private pickEventForLantern(
+    kind: LanternKind,
+    allowExtraRoll = true,
+    actorPlane?: PlaneData,
+  ): RandomEventId {
     const { deltaStage, deltaTotal } = this.getPacingDeltas();
     const isOver = deltaStage > 0 || deltaTotal > 0;
     const isTooFast = deltaStage <= 0 && deltaTotal <= -6;
+    const fireworksActive = this.hasGlobalEvent('cityFireworks');
+    const canSwapPos = actorPlane ? this.findSwapCandidates(actorPlane).length > 0 : false;
 
-    const pickFrom = (pool: RandomEventId[]): RandomEventId =>
-      pool[Math.floor(Math.random() * pool.length)];
+    const pickFrom = (pool: RandomEventId[]): RandomEventId => {
+      const filtered = pool.filter((id) => {
+        if (!allowExtraRoll && id === 'luckyExtra') return false;
+        if (!canSwapPos && id === 'swapPos') return false;
+        return true;
+      });
+      const finalPool = filtered.length > 0 ? filtered : (['windBoost'] as RandomEventId[]);
+      return finalPool[Math.floor(Math.random() * finalPool.length)];
+    };
 
     if (kind === 'good') {
+      if (fireworksActive) {
+        return pickFrom(['windBoost', 'luckyExtra']);
+      }
       if (isOver) {
         return Math.random() < 0.65
           ? pickFrom(['koiTailwind', 'wishDirect'])
           : pickFrom(['windBoost', 'luckyExtra']);
       }
       return pickFrom(['koiTailwind', 'wishDirect', 'windBoost', 'luckyExtra']);
+    }
+
+    if (fireworksActive) {
+      return pickFrom([
+        'swapPos',
+        'swapPos',
+        'gardenBox',
+        'beeDetour',
+        'honeyNap',
+        'windBoost',
+        'luckyExtra',
+      ]);
     }
 
     if (isTooFast) {
@@ -1964,178 +2645,838 @@ export class FlightChessEngine {
     ]);
   }
 
-  private triggerMysteryEvent(
+  private setBearFace(
+    plane: PlaneData,
+    opts: { squint?: boolean; mouthOpen?: boolean },
+  ): void {
+    const pt = plane.mesh.userData.parts as PlaneParts | undefined;
+    const fp = pt?.headMesh.userData.faceParts as HeadFaceParts | undefined;
+    if (!fp) return;
+    const sq = Boolean(opts.squint);
+    const mo = Boolean(opts.mouthOpen);
+    fp.leftEye.visible = !sq;
+    fp.rightEye.visible = !sq;
+    fp.leftSquint.visible = sq;
+    fp.rightSquint.visible = sq;
+    fp.mouthW.visible = !mo;
+    fp.mouthOpen.visible = mo;
+  }
+
+  private resetBearRig(plane: PlaneData, yaw?: number): void {
+    const m = plane.mesh;
+    const pt = m.userData.parts as PlaneParts;
+    if (yaw !== undefined) m.rotation.set(0, yaw, 0);
+    pt.animRoot.position.set(0, 0, 0);
+    pt.animRoot.rotation.set(0, 0, 0);
+    pt.animRoot.scale.set(1, 1, 1);
+    pt.headPivot.rotation.set(0, 0, 0);
+    pt.leftArm.rotation.set(0, 0, 0);
+    pt.rightArm.rotation.set(0, 0, 0);
+    pt.leftFoot.rotation.set(0, 0, 0);
+    pt.rightFoot.rotation.set(0, 0, 0);
+    this.setBearFace(plane, { squint: false, mouthOpen: false });
+    plane.animating = false;
+  }
+
+  private async animateBearEventReaction(
+    stack: PlaneData[],
+    kind:
+      | 'luckyExtra'
+      | 'honeyNap'
+      | 'gardenBoxItem'
+      | 'gardenBoxBoot'
+      | 'beeBlocked'
+      | 'beeHome',
+  ): Promise<void> {
+    if (!stack.length || this.disposed) return;
+    const dur =
+      kind === 'honeyNap' || kind === 'gardenBoxBoot'
+        ? 1700
+        : kind === 'luckyExtra' || kind === 'gardenBoxItem'
+          ? 1600
+          : kind === 'beeBlocked'
+            ? 1450
+            : 1300;
+    const savedYaws = stack.map((p) => p.mesh.rotation.y);
+    stack.forEach((p) => {
+      p.animating = true;
+    });
+
+    await this.tweenEvent(dur, (k) => {
+      for (let i = 0; i < stack.length; i++) {
+        const p = stack[i];
+        const pt = p.mesh.userData.parts as PlaneParts;
+        if (kind === 'luckyExtra') {
+          this.setBearFace(p, { squint: true, mouthOpen: true });
+          const wave = Math.sin(k * Math.PI * 6);
+          const pulse = Math.abs(Math.sin(k * Math.PI * 3));
+          pt.animRoot.rotation.y = k * Math.PI * 2;
+          pt.animRoot.position.y = pulse * 0.06;
+          pt.animRoot.scale.set(1 - pulse * 0.03, 1 + pulse * 0.08, 1 - pulse * 0.03);
+          pt.leftArm.rotation.z = 1.42 + wave * 0.34;
+          pt.rightArm.rotation.z = -1.42 - wave * 0.34;
+          pt.headPivot.rotation.z = Math.sin(k * Math.PI * 4) * 0.18;
+        } else if (kind === 'honeyNap') {
+          this.setBearFace(p, { squint: true, mouthOpen: false });
+          const nod = Math.max(0, Math.sin(k * Math.PI * 2.5));
+          const sway = Math.sin(k * Math.PI * 2);
+          pt.headPivot.rotation.x = 0.14 + nod * 0.32;
+          pt.headPivot.rotation.z = sway * 0.24;
+          pt.animRoot.rotation.z = sway * 0.14;
+          pt.animRoot.scale.set(1.02, 0.94 + (1 - nod) * 0.04, 1.02);
+          pt.leftArm.rotation.set(0.32, 0, 0.18);
+          pt.rightArm.rotation.set(0.32, 0, -0.18);
+        } else if (kind === 'gardenBoxItem') {
+          if (k < 0.32) {
+            const t = k / 0.32;
+            this.setBearFace(p, { squint: false, mouthOpen: false });
+            pt.headPivot.rotation.x = t * 0.32;
+            pt.animRoot.rotation.x = t * 0.12;
+            pt.leftArm.rotation.set(-t * 0.72, 0, 0.25);
+            pt.rightArm.rotation.set(-t * 0.72, 0, -0.25);
+          } else {
+            const u = (k - 0.32) / 0.68;
+            this.setBearFace(p, { squint: true, mouthOpen: true });
+            const pop = Math.sin(u * Math.PI * 2.5);
+            pt.headPivot.rotation.set(0, 0, Math.sin(u * Math.PI * 4) * 0.16);
+            pt.animRoot.rotation.set(0, Math.sin(u * Math.PI) * 0.45, 0);
+            pt.animRoot.scale.set(1, 1 + Math.abs(pop) * 0.09, 1);
+            pt.leftArm.rotation.set(0, 0, 1.48 + pop * 0.28);
+            pt.rightArm.rotation.set(0, 0, -1.48 - pop * 0.28);
+          }
+        } else if (kind === 'gardenBoxBoot') {
+          if (k < 0.28) {
+            const t = k / 0.28;
+            this.setBearFace(p, { squint: false, mouthOpen: false });
+            pt.headPivot.rotation.x = t * 0.3;
+            pt.leftArm.rotation.set(-t * 0.68, 0, 0.22);
+            pt.rightArm.rotation.set(-t * 0.68, 0, -0.22);
+          } else {
+            const u = (k - 0.28) / 0.72;
+            this.setBearFace(p, { squint: true, mouthOpen: u < 0.35 });
+            pt.animRoot.rotation.x = -Math.sin(Math.min(1, u * 1.4) * Math.PI) * 0.18;
+            pt.animRoot.scale.set(1.03, 0.92 + (1 - u) * 0.04, 1.03);
+            pt.headPivot.rotation.x = 0.26;
+            pt.headPivot.rotation.y = Math.sin(u * Math.PI * 5) * 0.48 * (1 - u * 0.35);
+            pt.leftArm.rotation.set(0.26, 0, 0.14);
+            pt.rightArm.rotation.set(0.26, 0, -0.14);
+          }
+        } else if (kind === 'beeBlocked') {
+          if (k < 0.52) {
+            this.setBearFace(p, { squint: true, mouthOpen: false });
+            pt.animRoot.rotation.x = -0.12;
+            pt.leftArm.rotation.set(-1.18, 0, 0.48);
+            pt.rightArm.rotation.set(-1.18, 0, -0.48);
+            pt.headPivot.rotation.z = Math.sin(k * Math.PI * 8) * 0.12;
+          } else {
+            const u = (k - 0.52) / 0.48;
+            this.setBearFace(p, { squint: false, mouthOpen: true });
+            pt.animRoot.rotation.x = 0;
+            pt.animRoot.scale.setScalar(1 + Math.sin(u * Math.PI) * 0.08);
+            pt.leftArm.rotation.set(0, 0, 1.15 * Math.sin(u * Math.PI));
+            pt.rightArm.rotation.set(0, 0, -1.15 * Math.sin(u * Math.PI));
+            pt.headPivot.rotation.set(0, 0, 0);
+          }
+        } else {
+          this.setBearFace(p, { squint: false, mouthOpen: k > 0.65 });
+          pt.headPivot.rotation.y = Math.sin(k * Math.PI * 3) * 0.46;
+          pt.leftArm.rotation.z = 0.35 + Math.abs(Math.sin(k * Math.PI * 2)) * 0.4;
+          pt.rightArm.rotation.z = -0.35 - Math.abs(Math.sin(k * Math.PI * 2)) * 0.4;
+        }
+      }
+    });
+
+    stack.forEach((p, idx) => this.resetBearRig(p, savedYaws[idx]));
+  }
+
+  private async fleeFromBeesBackward(
+    stack: PlaneData[],
+    fromPos: number,
+    toPos: number,
+  ): Promise<void> {
+    if (!stack.length) return;
+    const lead = stack[0];
+    const P = this.players[lead.pid];
+    const pts: Point2D[] = [];
+    for (let pos = fromPos; pos >= toPos; pos--) {
+      pts.push(this.posToCell(P, pos));
+    }
+    if (pts.length < 2) return;
+
+    const baseCount = this.planes.filter(
+      (q) => !stack.includes(q) && q.pid === lead.pid && q.pos === toPos,
+    ).length;
+    const starts = stack.map((pl) => ({
+      x: pl.mesh.position.x,
+      y: pl.mesh.position.y,
+      z: pl.mesh.position.z,
+      yaw: pl.mesh.rotation.y,
+    }));
+    stack.forEach((pl) => {
+      pl.pos = toPos;
+      pl.animating = true;
+      this.stampArrival(pl);
+    });
+
+    const endYaw = this.faceTravelDir(lead);
+    const totalSegs = pts.length - 1;
+    const firstFleeYaw = Math.atan2(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]);
+    this.spawnBeeChaseFx(pts, 1750);
+
+    await this.tweenEvent(1700, (k) => {
+      for (let i = 0; i < stack.length; i++) {
+        const pl = stack[i];
+        const m = pl.mesh;
+        const pt = m.userData.parts as PlaneParts;
+        const st = starts[i];
+        const runY = 0.12 + i * STACK_STEP_Y;
+        const landY = 0.12 + (baseCount + i) * STACK_STEP_Y;
+        this.setBearFace(pl, { squint: true, mouthOpen: true });
+
+        if (k < 0.22) {
+          const u = k / 0.22;
+          m.position.set(st.x, THREE.MathUtils.lerp(st.y, runY, u), st.z);
+          m.rotation.set(0, lerpAngle(st.yaw, firstFleeYaw, u), 0);
+          pt.animRoot.rotation.x = -Math.sin(u * Math.PI) * 0.22;
+          pt.animRoot.rotation.z = Math.sin(u * Math.PI * 4) * 0.14;
+          pt.headPivot.rotation.y = Math.sin(u * Math.PI * 4) * 0.4;
+          pt.leftArm.rotation.z = 1.55;
+          pt.rightArm.rotation.z = -1.55;
+        } else if (k < 0.88) {
+          const u = (k - 0.22) / 0.66;
+          const segPos = u * totalSegs;
+          const segIdx = Math.min(totalSegs - 1, Math.floor(segPos));
+          const segT = segPos - segIdx;
+          const a = pts[segIdx];
+          const b = pts[segIdx + 1];
+          const x = THREE.MathUtils.lerp(a[0], b[0], segT);
+          const z = THREE.MathUtils.lerp(a[1], b[1], segT);
+          const fleeYaw = Math.atan2(b[0] - a[0], b[1] - a[1]);
+          const curY = u > 0.84 ? THREE.MathUtils.lerp(runY, landY, (u - 0.84) / 0.16) : runY;
+          m.position.set(x, curY, z);
+          m.rotation.set(0, fleeYaw, 0);
+          pt.animRoot.position.y = 0;
+          pt.animRoot.rotation.x = 0.3;
+          pt.animRoot.rotation.z = Math.sin(u * Math.PI * 10) * 0.15;
+          const stride = Math.sin(u * Math.PI * 14);
+          pt.leftFoot.rotation.x = stride * 0.94;
+          pt.rightFoot.rotation.x = -stride * 0.94;
+          pt.leftArm.rotation.z = 1.48 + Math.sin(u * Math.PI * 12) * 0.34;
+          pt.rightArm.rotation.z = -1.48 - Math.sin(u * Math.PI * 12) * 0.34;
+          pt.headPivot.rotation.y = Math.sin(u * Math.PI * 6) * 0.42;
+        } else {
+          const u = (k - 0.88) / 0.12;
+          const last = pts[pts.length - 1];
+          const lastPrev = pts[pts.length - 2];
+          const fleeYaw = Math.atan2(last[0] - lastPrev[0], last[1] - lastPrev[1]);
+          m.position.set(last[0], landY, last[1]);
+          m.rotation.set(0, lerpAngle(fleeYaw, endYaw, u), 0);
+          pt.animRoot.rotation.x = THREE.MathUtils.lerp(0.3, 0, u);
+          pt.animRoot.rotation.z = 0;
+          pt.leftFoot.rotation.x = 0;
+          pt.rightFoot.rotation.x = 0;
+          pt.leftArm.rotation.z = THREE.MathUtils.lerp(1.48, 0, u);
+          pt.rightArm.rotation.z = THREE.MathUtils.lerp(-1.48, 0, u);
+          pt.headPivot.rotation.y = 0;
+        }
+      }
+    });
+
+    const dest = pts[pts.length - 1];
+    stack.forEach((pl, i) => {
+      const landY = 0.12 + (baseCount + i) * STACK_STEP_Y;
+      pl.mesh.position.set(dest[0], landY, dest[1]);
+      pl.mesh.userData.stackBaseX = dest[0];
+      pl.mesh.userData.stackBaseY = landY;
+      pl.mesh.userData.stackBaseZ = dest[1];
+      pl.mesh.userData.stackBaseYaw = endYaw;
+      pl.mesh.userData.stackIdx = baseCount + i;
+      pl.mesh.userData.stackTotal = baseCount + stack.length;
+      this.resetBearRig(pl, endYaw);
+    });
+  }
+
+  private async glideWithWind(
+    stack: PlaneData[],
+    fromPos: number,
+    toPos: number,
+  ): Promise<void> {
+    if (!stack.length || toPos <= fromPos) return;
+    const lead = stack[0];
+    const P = this.players[lead.pid];
+    const pts: Point2D[] = [];
+    for (let pos = fromPos; pos <= toPos; pos++) {
+      pts.push(this.posToCell(P, pos));
+    }
+    if (pts.length < 2) return;
+
+    const baseCount = this.planes.filter(
+      (q) => !stack.includes(q) && q.pid === lead.pid && q.pos === toPos,
+    ).length;
+    const starts = stack.map((pl) => ({
+      x: pl.mesh.position.x,
+      y: pl.mesh.position.y,
+      z: pl.mesh.position.z,
+      yaw: pl.mesh.rotation.y,
+    }));
+    stack.forEach((pl) => {
+      pl.pos = toPos;
+      pl.animating = true;
+      this.stampArrival(pl);
+    });
+
+    const endYaw = this.faceTravelDir(lead);
+    const totalSegs = pts.length - 1;
+    const firstGlideYaw = Math.atan2(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]);
+
+    await this.tweenEvent(1650, (k) => {
+      for (let i = 0; i < stack.length; i++) {
+        const pl = stack[i];
+        const m = pl.mesh;
+        const pt = m.userData.parts as PlaneParts;
+        const st = starts[i];
+        const landY = 0.12 + (baseCount + i) * STACK_STEP_Y;
+        const cruiseY = 0.72 + i * STACK_STEP_Y;
+        this.setBearFace(pl, { squint: true, mouthOpen: true });
+
+        if (k < 0.18) {
+          const u = k / 0.18;
+          const ease = 1 - Math.pow(1 - u, 2);
+          m.position.set(st.x, THREE.MathUtils.lerp(st.y, cruiseY, ease), st.z);
+          m.rotation.set(0, lerpAngle(st.yaw, firstGlideYaw, ease), 0);
+          pt.animRoot.rotation.x = ease * 0.34;
+          pt.leftArm.rotation.z = ease * 1.4;
+          pt.rightArm.rotation.z = -ease * 1.4;
+          pt.leftFoot.rotation.x = -ease * 0.55;
+          pt.rightFoot.rotation.x = -ease * 0.55;
+        } else if (k < 0.84) {
+          const u = (k - 0.18) / 0.66;
+          const segPos = u * totalSegs;
+          const segIdx = Math.min(totalSegs - 1, Math.floor(segPos));
+          const segT = segPos - segIdx;
+          const a = pts[segIdx];
+          const b = pts[segIdx + 1];
+          const x = THREE.MathUtils.lerp(a[0], b[0], segT);
+          const z = THREE.MathUtils.lerp(a[1], b[1], segT);
+          const glideYaw = Math.atan2(b[0] - a[0], b[1] - a[1]);
+          const wave = Math.sin(u * Math.PI * 2.5) * 0.055;
+          m.position.set(x, cruiseY + wave, z);
+          m.rotation.set(0, glideYaw, 0);
+          pt.animRoot.rotation.x = 0.34;
+          pt.animRoot.rotation.z = Math.sin(u * Math.PI * 2) * 0.15;
+          pt.leftArm.rotation.z = 1.4 + Math.sin(u * Math.PI * 4) * 0.08;
+          pt.rightArm.rotation.z = -1.4 - Math.sin(u * Math.PI * 4) * 0.08;
+          pt.leftFoot.rotation.x = -0.55;
+          pt.rightFoot.rotation.x = -0.55;
+        } else {
+          const u = (k - 0.84) / 0.16;
+          const ease = 1 - Math.pow(1 - u, 2);
+          const dest = pts[pts.length - 1];
+          const prev = pts[pts.length - 2];
+          const lastGlideYaw = Math.atan2(dest[0] - prev[0], dest[1] - prev[1]);
+          m.position.set(dest[0], THREE.MathUtils.lerp(cruiseY, landY, ease), dest[1]);
+          m.rotation.set(0, lerpAngle(lastGlideYaw, endYaw, ease), 0);
+          pt.animRoot.rotation.x = THREE.MathUtils.lerp(0.34, 0, ease);
+          pt.animRoot.rotation.z = 0;
+          pt.leftArm.rotation.z = THREE.MathUtils.lerp(1.4, 0, ease);
+          pt.rightArm.rotation.z = THREE.MathUtils.lerp(-1.4, 0, ease);
+          pt.leftFoot.rotation.x = THREE.MathUtils.lerp(-0.55, 0, ease);
+          pt.rightFoot.rotation.x = THREE.MathUtils.lerp(-0.55, 0, ease);
+        }
+      }
+    });
+
+    const dest = pts[pts.length - 1];
+    stack.forEach((pl, i) => {
+      const landY = 0.12 + (baseCount + i) * STACK_STEP_Y;
+      pl.mesh.position.set(dest[0], landY, dest[1]);
+      pl.mesh.userData.stackBaseX = dest[0];
+      pl.mesh.userData.stackBaseY = landY;
+      pl.mesh.userData.stackBaseZ = dest[1];
+      pl.mesh.userData.stackBaseYaw = endYaw;
+      pl.mesh.userData.stackIdx = baseCount + i;
+      pl.mesh.userData.stackTotal = baseCount + stack.length;
+      this.resetBearRig(pl, endYaw);
+    });
+  }
+
+  private async glideSwapPositions(
+    actorStack: PlaneData[],
+    myDest: Point2D,
+    myEndYaw: number,
+    targetStack: PlaneData[],
+    targetDest: Point2D,
+    targetEndYaw: number,
+  ): Promise<void> {
+    const groups = [
+      { stack: actorStack, dest: myDest, endYaw: myEndYaw, spinSign: 1 },
+      { stack: targetStack, dest: targetDest, endYaw: targetEndYaw, spinSign: -1 },
+    ];
+    const records = groups.flatMap((g) => {
+      const lead = g.stack[0];
+      const baseCount = lead
+        ? this.planes.filter(
+            (q) => !g.stack.includes(q) && q.pid === lead.pid && q.pos === lead.pos,
+          ).length
+        : 0;
+      return g.stack.map((pl, idx) => {
+        pl.animating = true;
+        return {
+          pl,
+          sx: pl.mesh.position.x,
+          sy: pl.mesh.position.y,
+          sz: pl.mesh.position.z,
+          syaw: pl.mesh.rotation.y,
+          dx: g.dest[0],
+          dz: g.dest[1],
+          landY: 0.12 + (baseCount + idx) * STACK_STEP_Y,
+          cruiseOffsetY: idx * STACK_STEP_Y,
+          endYaw: g.endYaw,
+          baseIdx: baseCount + idx,
+          total: baseCount + g.stack.length,
+          spinSign: g.spinSign,
+        };
+      });
+    });
+
+    await this.tweenEvent(2000, (k) => {
+      for (const r of records) {
+        const m = r.pl.mesh;
+        const pt = m.userData.parts as PlaneParts;
+        const cruiseY = 0.95 + r.cruiseOffsetY;
+        const flightYaw = Math.atan2(r.dx - r.sx, r.dz - r.sz);
+        this.setBearFace(r.pl, { squint: true, mouthOpen: true });
+
+        if (k < 0.2) {
+          const u = k / 0.2;
+          const ease = 1 - Math.pow(1 - u, 2);
+          m.position.set(r.sx, THREE.MathUtils.lerp(r.sy, cruiseY, ease), r.sz);
+          m.rotation.set(0, lerpAngle(r.syaw, flightYaw, ease), 0);
+          pt.animRoot.rotation.x = ease * 0.28;
+          pt.leftArm.rotation.z = ease * 1.42;
+          pt.rightArm.rotation.z = -ease * 1.42;
+          pt.leftFoot.rotation.x = -ease * 0.48;
+          pt.rightFoot.rotation.x = -ease * 0.48;
+        } else if (k < 0.84) {
+          const u = (k - 0.2) / 0.64;
+          const ease = u * u * (3 - 2 * u);
+          const x = THREE.MathUtils.lerp(r.sx, r.dx, ease);
+          const z = THREE.MathUtils.lerp(r.sz, r.dz, ease);
+          const arcLift = Math.sin(u * Math.PI) * 0.82;
+          m.position.set(x, cruiseY + arcLift, z);
+          m.rotation.set(0, flightYaw, 0);
+          pt.animRoot.rotation.x = 0.26;
+          pt.animRoot.rotation.y = r.spinSign * u * Math.PI * 2;
+          pt.animRoot.rotation.z = Math.sin(u * Math.PI * 2) * 0.16 * r.spinSign;
+          pt.leftArm.rotation.z = 1.42;
+          pt.rightArm.rotation.z = -1.42;
+          pt.leftFoot.rotation.x = -0.48;
+          pt.rightFoot.rotation.x = -0.48;
+        } else {
+          const u = (k - 0.84) / 0.16;
+          const ease = 1 - Math.pow(1 - u, 2);
+          m.position.set(r.dx, THREE.MathUtils.lerp(cruiseY, r.landY, ease), r.dz);
+          m.rotation.set(0, lerpAngle(flightYaw, r.endYaw, ease), 0);
+          pt.animRoot.rotation.x = THREE.MathUtils.lerp(0.26, 0, ease);
+          pt.animRoot.rotation.y = 0;
+          pt.animRoot.rotation.z = 0;
+          pt.leftArm.rotation.z = THREE.MathUtils.lerp(1.42, 0, ease);
+          pt.rightArm.rotation.z = THREE.MathUtils.lerp(-1.42, 0, ease);
+          pt.leftFoot.rotation.x = THREE.MathUtils.lerp(-0.48, 0, ease);
+          pt.rightFoot.rotation.x = THREE.MathUtils.lerp(-0.48, 0, ease);
+        }
+      }
+    });
+
+    for (const r of records) {
+      const m = r.pl.mesh;
+      m.position.set(r.dx, r.landY, r.dz);
+      m.userData.stackBaseX = r.dx;
+      m.userData.stackBaseY = r.landY;
+      m.userData.stackBaseZ = r.dz;
+      m.userData.stackBaseYaw = r.endYaw;
+      m.userData.stackIdx = r.baseIdx;
+      m.userData.stackTotal = r.total;
+      this.resetBearRig(r.pl, r.endYaw);
+    }
+  }
+
+  private async triggerMysteryEvent(
     eventId: RandomEventId,
     lanternKind: LanternKind,
     actorPlane: PlaneData,
     actorStack: PlaneData[],
-  ): void {
+    fromGm = false,
+    chainDepth = 0,
+  ): Promise<void> {
     const P = this.players[actorPlane.pid];
-    const def = RANDOM_EVENT_DEFS[eventId];
-    let detail = def.shortDesc;
+    let resolvedId = eventId;
+    if (resolvedId === 'luckyExtra' && !fromGm && actorPlane.pid !== this.turn) {
+      resolvedId = 'windBoost';
+    }
+    const isNormalGlobal =
+      resolvedId === 'headwind' ||
+      resolvedId === 'flightRest' ||
+      resolvedId === 'koiTailwind' ||
+      resolvedId === 'wishDirect';
 
-    if (eventId === 'headwind' || eventId === 'flightRest' || eventId === 'koiTailwind' || eventId === 'wishDirect') {
-      this.activeGlobalEvent = { id: eventId, remainingRounds: def.durationRounds, isFallback: false };
-      beep(lanternKind === 'good' ? 784 : 520, 0.14, 'triangle', 0.14);
-    } else if (eventId === 'cityFireworks') {
-      this.activeGlobalEvent = { id: 'cityFireworks', remainingRounds: 99, isFallback: true };
-      beep(880, 0.16, 'triangle', 0.15);
-    } else if (eventId === 'luckyExtra') {
-      this.pendingExtraRoll = true;
-      detail = `${P.name} 吉星高照，免费获得 1 次额外摇骰机会！`;
-      this.showPieceSpeech(actorPlane, '🎲 福运连投！再摇一次~', 2400);
-      beep(820, 0.14, 'triangle', 0.14);
-    } else if (eventId === 'honeyNap') {
-      this.honeyNapPending[actorPlane.pid] = true;
-      detail = `${P.name} 偷吃蜂蜜犯困，下 1 次掷骰步数 -2（最低 1 格）`;
-      this.showPieceSpeech(actorPlane, '🍯 吃饱犯困啦，下步慢一点~', 2400);
-      beep(390, 0.14, 'sine', 0.12);
-    } else if (eventId === 'gardenBox') {
-      if (Math.random() < 0.8) {
-        const got = this.grantRandomItem(actorPlane.pid);
-        const idef = ITEM_DEFS[got];
-        detail = `${P.name} 拆开灯笼盲盒，获得 ${idef.icon} ${idef.name}！`;
-        this.showPieceSpeech(actorPlane, `${idef.icon} 开出${idef.name}！`, 2400);
-        beep(760, 0.14, 'triangle', 0.14);
-      } else {
-        detail = `${P.name} 拆开灯笼盲盒……居然摸出一只旧靴子！`;
-        this.showPieceSpeech(actorPlane, '🥾 啊这…一只旧靴子！', 2400);
-        beep(310, 0.16, 'sawtooth', 0.1);
-      }
-    } else if (eventId === 'beeDetour') {
-      const topBear = actorStack[actorStack.length - 1] ?? actorPlane;
-      if (topBear.pos < 1 || topBear.pos >= HOME_END) {
-        detail = `小黄蜂绕了一圈，${P.name} 还没出门躲过一劫！`;
-      } else if (topBear.shielded) {
-        topBear.shielded = false;
-        this.syncShieldVisuals();
-        const cc = this.posToCell(P, topBear.pos);
-        this.spawnShieldBreak(cc[0], cc[1]);
-        detail = `小黄蜂袭来，${P.name} 的泡泡罩挡下了后退！`;
-        this.showPieceSpeech(topBear, '🫧 泡泡罩挡住蜜蜂啦！', 2400);
-      } else {
-        const targetPos = Math.max(0, topBear.pos - 3);
-        detail = `小黄蜂追着绕路，${P.name} 的小熊后退 3 格！`;
-        this.showPieceSpeech(topBear, '🐝 救命！蜜蜂追过来啦~', 2400);
-        void this.knockBackTo(topBear, targetPos).then(() => {
-          if (!this.disposed) this.relayout();
-        });
-      }
-      beep(420, 0.15, 'sawtooth', 0.11);
-    } else if (eventId === 'windBoost') {
-      const prevPos = actorPlane.pos;
-      const targetPos = prevPos >= 1 && prevPos <= 50 ? Math.min(50, prevPos + 4) : prevPos;
-      if (targetPos > prevPos) {
-        actorStack.forEach((pl) => {
-          pl.pos = targetPos;
-          this.stampArrival(pl);
-        });
-        const dest = this.posToCell(P, targetPos);
-        const yaw = this.faceTravelDir(actorPlane);
-        detail = `清风顺流！${P.name} 立刻向前再滑行 ${targetPos - prevPos} 格！`;
-        this.showPieceSpeech(actorPlane, '🌪️ 顺风起飞！再冲 4 格~', 2400);
-        void Promise.all(
-          actorStack.map((pl, idx) =>
-            this.hopTo(pl, dest[0], dest[1], yaw, 0.85, 420, 1, 0.12 + idx * STACK_STEP_Y, 'none'),
-          ),
-        ).then(() => {
-          if (!this.disposed) {
-            this.relayout();
-            this.syncShieldVisuals();
-          }
-        });
-      }
-      beep(740, 0.14, 'triangle', 0.14);
-    } else if (eventId === 'swapPos') {
-      const ringToValidRel = (plStart: number, rIdx: number): number => {
-        const rel = (rIdx - plStart - 2 + 104) % 52;
-        return rel >= 1 && rel <= 50 ? rel : -1;
-      };
-      const canSwap = actorPlane.pos >= 1 && actorPlane.pos <= 50;
-      const myRing = canSwap ? this.ringIndexOf(actorPlane) : -1;
-      const otherCandidates = canSwap
-        ? this.planes.filter((q) => {
-            if (q.pid === actorPlane.pid || q.pos < 1 || q.pos > 50 || q.animating) return false;
-            const tRing = this.ringIndexOf(q);
-            if (tRing === myRing) return false;
-            const T = this.players[q.pid];
-            return ringToValidRel(P.start, tRing) > 0 && ringToValidRel(T.start, myRing) > 0;
-          })
-        : [];
-      if (otherCandidates.length > 0) {
-        const target = otherCandidates[Math.floor(Math.random() * otherCandidates.length)];
-        const T = this.players[target.pid];
-        const targetRing = this.ringIndexOf(target);
-        const targetStack = this.planesOf(target.pid)
-          .filter((q) => q.pos === target.pos && !q.animating)
-          .sort((a, b) => this.compareArrivalOrder(a, b));
-
-        const newMyPos = ringToValidRel(P.start, targetRing);
-        const newTargetPos = ringToValidRel(T.start, myRing);
-
-        actorStack.forEach((pl) => {
-          pl.pos = newMyPos;
-          this.stampArrival(pl);
-        });
-        targetStack.forEach((pl) => {
-          pl.pos = newTargetPos;
-          this.stampArrival(pl);
-        });
-
-        const myDest = this.posToCell(P, newMyPos);
-        const targetDest = this.posToCell(T, newTargetPos);
-        this.spawnLanternBurst(myDest[0], myDest[1], 'random');
-        this.spawnLanternBurst(targetDest[0], targetDest[1], 'random');
-
-        detail = `星光斗转！${P.name} 与 ${T.name} 互换了棋盘位置！`;
-        this.showPieceSpeech(actorPlane, '🔀 乾坤大挪移！换位啦~', 2600);
-        this.showPieceSpeech(target, '😲 咦？我怎么飞过来了！', 2600);
-        beep(640, 0.12, 'triangle', 0.14);
-        this.after(95, () => beep(880, 0.14, 'triangle', 0.14));
-
-        const myYaw = this.faceTravelDir(actorPlane);
-        const tYaw = this.faceTravelDir(target);
-        void Promise.all([
-          ...actorStack.map((pl, idx) =>
-            this.hopTo(pl, myDest[0], myDest[1], myYaw, 1.45, 520, 1, 0.12 + idx * STACK_STEP_Y, 'spinLeft'),
-          ),
-          ...targetStack.map((pl, idx) =>
-            this.hopTo(pl, targetDest[0], targetDest[1], tYaw, 1.45, 520, -1, 0.12 + idx * STACK_STEP_Y, 'spinRight'),
-          ),
-        ]).then(() => {
-          if (!this.disposed) {
-            this.relayout();
-            this.syncShieldVisuals();
-          }
-        });
-      } else if (actorPlane.pos >= 1 && actorPlane.pos <= 50) {
-        const prevPos = actorPlane.pos;
-        const targetPos = Math.min(50, prevPos + 4);
-        actorStack.forEach((pl) => {
-          pl.pos = targetPos;
-          this.stampArrival(pl);
-        });
-        const dest = this.posToCell(P, targetPos);
-        const yaw = this.faceTravelDir(actorPlane);
-        detail = `暂无可换位对手，星光化作顺风推 ${P.name} 前进 ${targetPos - prevPos} 格！`;
-        void Promise.all(
-          actorStack.map((pl, idx) =>
-            this.hopTo(pl, dest[0], dest[1], yaw, 0.85, 420, 1, 0.12 + idx * STACK_STEP_Y, 'none'),
-          ),
-        ).then(() => {
-          if (!this.disposed) this.relayout();
-        });
-      } else {
-        detail = `${P.name} 当前暂无外圈在场小熊，先起飞一只再体验乾坤换位吧~`;
-      }
+    if (isNormalGlobal && !fromGm && this.hasGlobalEvent('cityFireworks')) {
+      // 满城烟火起阶段保底与普通全局事件严格互斥，自动转化为个人顺风加成
+      resolvedId = 'windBoost';
     }
 
-    this.showRandomEventBanner(eventId, lanternKind, P.name, P.key, detail);
+    const def = RANDOM_EVENT_DEFS[resolvedId];
+    let detail = def.shortDesc;
+    const actorCell = this.posToCell(P, Math.max(0, actorPlane.pos));
+    const activeStack = actorStack.length > 0 ? actorStack : [actorPlane];
+    let triggerVisuals: (() => void) | null = null;
+    let followUpAnimation: (() => Promise<void>) | null = null;
+    const isPersonalEvent = def.scope === 'personal';
+
+    const swapCandidates = resolvedId === 'swapPos' ? this.findSwapCandidates(actorPlane) : [];
+    const swapTarget =
+      swapCandidates.length > 0
+        ? swapCandidates[Math.floor(Math.random() * swapCandidates.length)]
+        : null;
+    const hasDualSwapCam =
+      resolvedId === 'swapPos' &&
+      swapTarget !== null &&
+      this.camMode === 'follow' &&
+      !this.camUserInteracting;
+
+    const manageCam =
+      chainDepth === 0 &&
+      isPersonalEvent &&
+      this.camMode === 'follow' &&
+      !this.camUserInteracting;
+    const prevCamPlane = this.camFollowPlane;
+    const prevCamObj = this.camFollowObj;
+    const prevCloseup = this.camFollowCloseup;
+    const prevDualFocus = this.camDualFocusActive;
+    if (hasDualSwapCam && swapTarget) {
+      const targetCell = this.posToCell(
+        this.players[swapTarget.pid],
+        Math.max(0, swapTarget.pos),
+      );
+      this.focusDualSwapView(actorCell, targetCell);
+    } else if (isPersonalEvent && this.camMode === 'follow' && !this.camUserInteracting) {
+      this.camDualFocusActive = false;
+      this.camFollowPlane = actorPlane;
+      this.camFollowObj = actorPlane.mesh;
+      this.camFollowCloseup = true;
+    }
+
+    try {
+      if (
+        resolvedId === 'headwind' ||
+        resolvedId === 'flightRest' ||
+        resolvedId === 'koiTailwind' ||
+        resolvedId === 'wishDirect'
+      ) {
+        this.activeGlobalEvent = {
+          id: resolvedId,
+          remainingRounds: def.durationRounds,
+          isFallback: false,
+          actedPidsThisRound: new Set<number>(),
+          skipFirstTurnTick: !fromGm,
+        };
+        this.syncFlightRouteVisuals();
+        if (resolvedId === 'koiTailwind') {
+          triggerVisuals = () => {
+            this.spawnBoardBlessingWaveFx(0xffc947);
+            sndLanternEvent('auspicious', 'blessing');
+          };
+        } else if (resolvedId === 'wishDirect') {
+          triggerVisuals = () => {
+            this.spawnBoardBlessingWaveFx(0xff7d95);
+            sndLanternEvent('auspicious', 'blessing');
+          };
+        } else if (resolvedId === 'headwind') {
+          triggerVisuals = () => {
+            this.spawnWindVortexFx(0, 0, 0x7cb2ff, true);
+            sndLanternEvent('weather', 'headwind');
+          };
+        } else {
+          triggerVisuals = () => {
+            this.spawnWindVortexFx(0, 0, 0x9fb8e8, true);
+            sndLanternEvent('weather', 'flightRest');
+          };
+        }
+        followUpAnimation = () => this.sleepEvent(1100);
+      }
+
+      if (resolvedId === 'cityFireworks') {
+        this.activeGlobalEvent = { id: 'cityFireworks', remainingRounds: 99, isFallback: true };
+        this.syncFlightRouteVisuals();
+        triggerVisuals = () => {
+          this.spawnFireworksVolleyFx();
+          sndLanternEvent('festival', 'cityFireworks');
+        };
+        followUpAnimation = () => this.sleepEvent(1350);
+      } else if (resolvedId === 'luckyExtra') {
+        this.pendingLanternExtraRoll = true;
+        detail = `${P.name} 吉星附体，免费获得 1 次额外摇骰机会！`;
+        triggerVisuals = () => {
+          this.spawnLuckyStarFx(actorCell[0], actorCell[1]);
+          this.showPieceSpeech(actorPlane, '🎲 吉星连掷！再摇一次~', 2800);
+          sndLanternEvent('auspicious', 'luckyExtra');
+        };
+        followUpAnimation = () => this.animateBearEventReaction(activeStack, 'luckyExtra');
+      } else if (resolvedId === 'honeyNap') {
+        this.honeyNapPending[actorPlane.pid] = true;
+        detail = `${P.name} 偷喝蜂蜜犯迷糊，下 1 次掷骰步数 -2（最低 1 格）`;
+        triggerVisuals = () => {
+          this.spawnHoneySplashFx(actorCell[0], actorCell[1]);
+          this.showPieceSpeech(actorPlane, '🍯 吃饱犯困啦，下步慢一点~', 2800);
+          sndLanternEvent('mischief', 'honeyNap');
+        };
+        followUpAnimation = () => this.animateBearEventReaction(activeStack, 'honeyNap');
+      } else if (resolvedId === 'gardenBox') {
+        if (Math.random() < 0.8) {
+          const got = this.grantRandomItem(actorPlane.pid);
+          const idef = ITEM_DEFS[got];
+          detail = `${P.name} 拆开灯笼福袋，开出 ${idef.icon} ${idef.name}！`;
+          triggerVisuals = () => {
+            this.spawnGardenBoxFx(actorCell[0], actorCell[1], true);
+            this.showPieceSpeech(actorPlane, `${idef.icon} 开出${idef.name}！`, 2800);
+            sndLanternEvent('mischief', 'gardenBoxItem');
+          };
+          followUpAnimation = () => this.animateBearEventReaction(activeStack, 'gardenBoxItem');
+        } else {
+          detail = `${P.name} 拆开灯笼福袋……噗！摸出一只陈年旧靴子！`;
+          triggerVisuals = () => {
+            this.spawnGardenBoxFx(actorCell[0], actorCell[1], false);
+            this.showPieceSpeech(actorPlane, '🥾 啊这…陈年旧靴子！', 2800);
+            sndLanternEvent('mischief', 'gardenBoxBoot');
+          };
+          followUpAnimation = () => this.animateBearEventReaction(activeStack, 'gardenBoxBoot');
+        }
+      } else if (resolvedId === 'beeDetour') {
+        const leadBear = activeStack[0];
+        const shieldedBear = activeStack.find((p) => p.shielded);
+        if (leadBear.pos < 1 || leadBear.pos >= HOME_END) {
+          detail = `小黄蜂绕了一圈，${P.name} 还没出门躲过一劫！`;
+          triggerVisuals = () => {
+            this.spawnBeeSwarmFx(actorCell[0], actorCell[1], true);
+            sndLanternEvent('mischief', 'beeBlocked');
+          };
+          followUpAnimation = () => this.animateBearEventReaction(activeStack, 'beeHome');
+        } else if (shieldedBear) {
+          activeStack.forEach((p) => {
+            p.shielded = false;
+          });
+          this.syncShieldVisuals();
+          const cc = this.posToCell(P, leadBear.pos);
+          detail =
+            activeStack.length > 1
+              ? `小黄蜂袭来，${P.name} 叠叠乐的泡泡罩合力弹飞蜜蜂啦！`
+              : `小黄蜂袭来，${P.name} 的泡泡罩把蜜蜂弹飞啦！`;
+          triggerVisuals = () => {
+            this.spawnShieldBreak(cc[0], cc[1]);
+            this.spawnBeeSwarmFx(cc[0], cc[1], true);
+            this.showPieceSpeech(actorPlane, '🫧 泡泡罩弹飞蜜蜂啦！', 2800);
+            sndLanternEvent('mischief', 'beeBlocked');
+          };
+          followUpAnimation = () => this.animateBearEventReaction(activeStack, 'beeBlocked');
+        } else {
+          const prevPos = leadBear.pos;
+          const targetPos = Math.max(0, prevPos - 3);
+          detail =
+            activeStack.length > 1
+              ? `惹到护林小黄蜂！${P.name} 的 ${activeStack.length} 只叠叠乐一起慌乱逃跑退后 3 格！`
+              : `惹到护林小黄蜂！${P.name} 的小熊慌乱逃跑退后 3 格！`;
+          triggerVisuals = () => {
+            this.showPieceSpeech(actorPlane, '🐝 救命！蜜蜂追过来啦~', 2800);
+            sndLanternEvent('mischief', 'beeDetour');
+          };
+          followUpAnimation = async () => {
+            await this.fleeFromBeesBackward(activeStack, prevPos, targetPos);
+            if (this.disposed) return;
+            this.relayout();
+            this.syncShieldVisuals();
+            if (
+              leadBear.pos >= 1 &&
+              leadBear.pos <= 50 &&
+              this.boardLanterns.some((bl) => bl.ringIdx === this.ringIndexOf(leadBear))
+            ) {
+              await this.waitForActionSpeech(160);
+              if (this.disposed) return;
+              await this.checkMysteryLanternLanding(leadBear, activeStack, chainDepth + 1);
+            }
+          };
+        }
+      } else if (resolvedId === 'windBoost') {
+        const prevPos = actorPlane.pos;
+        const targetPos = prevPos >= 1 && prevPos <= 50 ? Math.min(50, prevPos + 4) : prevPos;
+        if (targetPos > prevPos) {
+          detail = `清风踏云！${P.name} 乘风飞翔前进了 ${targetPos - prevPos} 格！`;
+          triggerVisuals = () => {
+            this.spawnWindVortexFx(actorCell[0], actorCell[1], 0x2dd4bf, false);
+            this.showPieceSpeech(actorPlane, '🌪️ 清风踏云！乘风飞过去~', 2800);
+            sndLanternEvent('auspicious', 'windBoost');
+          };
+          followUpAnimation = async () => {
+            await this.glideWithWind(activeStack, prevPos, targetPos);
+            if (this.disposed) return;
+            this.relayout();
+            this.syncShieldVisuals();
+            this.lastCaptureRecoilTriggered = false;
+            await this.captureAt(actorPlane);
+            if (this.disposed || this.lastCaptureRecoilTriggered) return;
+            let movedByChainLantern = false;
+            if (
+              actorPlane.pos >= 1 &&
+              actorPlane.pos <= 50 &&
+              this.boardLanterns.some((bl) => bl.ringIdx === this.ringIndexOf(actorPlane))
+            ) {
+              await this.waitForActionSpeech(160);
+              if (this.disposed) return;
+              movedByChainLantern = await this.checkMysteryLanternLanding(
+                actorPlane,
+                activeStack,
+                chainDepth + 1,
+              );
+            }
+            if (
+              !this.disposed &&
+              !this.lastCaptureRecoilTriggered &&
+              !movedByChainLantern &&
+              actorPlane.pos >= 1 &&
+              actorPlane.pos <= 49 &&
+              actorPlane.pos % 4 === 2
+            ) {
+              await this.runSameColorAndFlightForStack(actorPlane, activeStack, false);
+              if (this.disposed) return;
+              this.relayout();
+              this.syncShieldVisuals();
+              if (
+                !this.lastCaptureRecoilTriggered &&
+                actorPlane.pos >= 1 &&
+                actorPlane.pos <= 50 &&
+                this.boardLanterns.some((bl) => bl.ringIdx === this.ringIndexOf(actorPlane))
+              ) {
+                await this.waitForActionSpeech(160);
+                if (this.disposed) return;
+                await this.checkMysteryLanternLanding(actorPlane, activeStack, chainDepth + 1);
+              }
+            }
+          };
+        } else {
+          triggerVisuals = () => {
+            this.spawnWindVortexFx(actorCell[0], actorCell[1], 0x2dd4bf, false);
+            sndLanternEvent('auspicious', 'windBoost');
+          };
+          followUpAnimation = () => this.animateBearEventReaction(activeStack, 'luckyExtra');
+        }
+      } else if (resolvedId === 'swapPos') {
+        if (swapTarget) {
+          const myRing = this.ringIndexOf(actorPlane);
+          const target = swapTarget;
+          const T = this.players[target.pid];
+          const targetRing = this.ringIndexOf(target);
+          const targetStack = this.planesOf(target.pid)
+            .filter((q) => q.pos === target.pos && !q.animating)
+            .sort((a, b) => this.compareArrivalOrder(a, b));
+
+          const newMyPos = this.ringToSwapRelPos(P.start, targetRing);
+          const newTargetPos = this.ringToSwapRelPos(T.start, myRing);
+
+          activeStack.forEach((pl) => {
+            pl.pos = newMyPos;
+            this.stampArrival(pl);
+          });
+          targetStack.forEach((pl) => {
+            pl.pos = newTargetPos;
+            this.stampArrival(pl);
+          });
+
+          const myDest = this.posToCell(P, newMyPos);
+          const targetDest = this.posToCell(T, newTargetPos);
+          detail = `星光斗转！${P.name} 与 ${T.name} 御星飞换了棋盘天地！`;
+          triggerVisuals = () => {
+            this.spawnLanternBurst(myDest[0], myDest[1], 'random');
+            this.spawnLanternBurst(targetDest[0], targetDest[1], 'random');
+            this.spawnSwapArcFx(targetDest[0], targetDest[1], myDest[0], myDest[1]);
+            this.showPieceSpeech(actorPlane, '✨ 乾坤大挪移！飞换位啦~', 3000);
+            this.showPieceSpeech(target, '😲 咦？我怎么飞过来了！', 3000);
+            sndLanternEvent('mischief', 'swapPos');
+          };
+
+          const myYaw = this.faceTravelDir(actorPlane);
+          const tYaw = this.faceTravelDir(target);
+          followUpAnimation = async () => {
+            await this.glideSwapPositions(
+              activeStack,
+              myDest,
+              myYaw,
+              targetStack,
+              targetDest,
+              tYaw,
+            );
+            if (this.disposed) return;
+            this.relayout();
+            this.syncShieldVisuals();
+            await this.waitForActionSpeech(160);
+            if (this.disposed) return;
+            if (actorPlane.pos >= 1 && actorPlane.pos <= 50) {
+              await this.checkMysteryLanternLanding(actorPlane, activeStack, chainDepth + 1);
+            }
+            if (!this.disposed && target.pos >= 1 && target.pos <= 50) {
+              await this.checkMysteryLanternLanding(target, targetStack, chainDepth + 1);
+            }
+          };
+        } else {
+          detail =
+            actorPlane.pos >= 50
+              ? `${P.name} 当前位于终点区域，星光换位不触发~`
+              : `场上暂无非终点区的其他外圈小熊，星光换位未触发~`;
+          triggerVisuals = () => {
+            this.showPieceSpeech(actorPlane, '✨ 暂无可换位目标，未触发~', 2600);
+            sndLanternEvent('mischief', 'swapPos');
+          };
+          followUpAnimation = () => this.animateBearEventReaction(activeStack, 'beeHome');
+        }
+      }
+
+      this.showRandomEventBanner(resolvedId, lanternKind, P.name, P.key, detail);
+      if ((manageCam || hasDualSwapCam) && !this.disposed) {
+        // 先留出镜头切换/推进缓冲，确保视角到位后再上演核心特效与动作
+        await this.sleepEvent(hasDualSwapCam ? 340 : 280);
+        if (this.disposed) return;
+      }
+      if (triggerVisuals) {
+        triggerVisuals();
+      }
+      if (followUpAnimation) {
+        await followUpAnimation();
+      }
+      if (manageCam && !this.disposed) {
+        // 动作收尾后短暂定格，让玩家看清最终落位与表情
+        await this.sleepEvent(260);
+      }
+      if (isPersonalEvent && !this.disposed) {
+        await this.waitForActionSpeech(160);
+      }
+    } finally {
+      if (manageCam && !this.disposed) {
+        this.camDualFocusActive = prevDualFocus;
+        this.camFollowPlane = prevCamPlane;
+        this.camFollowObj = prevCamObj;
+        this.camFollowCloseup = prevCloseup;
+        if (!prevCamPlane && this.camMode === 'follow' && !this.camUserInteracting) {
+          this.focusTurn();
+        }
+      }
+    }
   }
 
   /** 返回 true 表示事件已改变当前棋子位置（如换位/顺风+4/蜜蜂退3），后续不应再触发原格同色大跳 */
-  private checkMysteryLanternLanding(actorPlane: PlaneData, actorStack: PlaneData[]): boolean {
-    if (actorPlane.pos < 1 || actorPlane.pos > 50) return false;
+  private async checkMysteryLanternLanding(
+    actorPlane: PlaneData,
+    actorStack: PlaneData[],
+    chainDepth = 0,
+  ): Promise<boolean> {
+    if (chainDepth > 3 || actorPlane.pos < 1 || actorPlane.pos > 50) return false;
     const rIdx = this.ringIndexOf(actorPlane);
     const hitIdx = this.boardLanterns.findIndex((bl) => bl.ringIdx === rIdx);
     if (hitIdx < 0) return false;
@@ -2147,8 +3488,9 @@ export class FlightChessEngine {
       this.spawnLanternBurst(tile.cx, tile.cz, kind);
     }
     const prevPos = actorPlane.pos;
-    const chosenId = this.pickEventForLantern(kind);
-    this.triggerMysteryEvent(chosenId, kind, actorPlane, actorStack);
+    const allowExtraRoll = actorPlane.pid === this.turn;
+    const chosenId = this.pickEventForLantern(kind, allowExtraRoll, actorPlane);
+    await this.triggerMysteryEvent(chosenId, kind, actorPlane, actorStack, false, chainDepth);
     return actorPlane.pos !== prevPos || chosenId === 'beeDetour';
   }
 
@@ -2168,7 +3510,7 @@ export class FlightChessEngine {
     const kind: LanternKind = def.tendency === 'boost' ? 'good' : 'random';
     const c = this.posToCell(this.players[actorPlane.pid], Math.max(0, actorPlane.pos));
     this.spawnLanternBurst(c[0], c[1], kind);
-    this.triggerMysteryEvent(eventId, kind, actorPlane, stack);
+    void this.triggerMysteryEvent(eventId, kind, actorPlane, stack, true);
   }
 
   public gmRespawnLanterns(): void {
@@ -2201,8 +3543,8 @@ export class FlightChessEngine {
     this.syncBoardLanternMeshes();
     this.setMsg(
       kind === 'good'
-        ? `🏮 GM 已在 ${P.name} 前方 ${targetRelPos - actor.pos} 格刷出「金色好事件」灯笼！`
-        : `🏮 GM 已在 ${P.name} 前方 ${targetRelPos - actor.pos} 格刷出「星紫纯随机」灯笼！`,
+        ? `🏮 GM 已在 ${P.name} 前方 ${targetRelPos - actor.pos} 格刷出「金色福运灯」灯笼！`
+        : `🏮 GM 已在 ${P.name} 前方 ${targetRelPos - actor.pos} 格刷出「星紫奇遇灯」灯笼！`,
       P.uiColor,
     );
   }
@@ -2212,6 +3554,7 @@ export class FlightChessEngine {
     this.activeGlobalEvent = null;
     this.randomEventBanner = null;
     this.honeyNapPending = {};
+    this.syncFlightRouteVisuals();
     this.emitSnapshot();
     this.setMsg('🧹 GM 已清空当前全局奇遇与打盹状态');
   }
@@ -3069,8 +4412,14 @@ export class FlightChessEngine {
           return;
         }
         this.spawnImpact(c[0], c[1]);
-        // 击退落点若有其他玩家棋子，触发踩踏/破盾效果
-        await this.captureAt(target);
+        // 击退落点若有其他玩家棋子，触发踩踏/破盾效果，战绩归属发射炸弹的攻击方
+        await this.captureAt(target, attackerPid);
+        if (!this.disposed && target.pos >= 1 && target.pos <= 50) {
+          await this.checkMysteryLanternLanding(
+            target,
+            this.planesOf(target.pid).filter((q) => q.pos === target.pos && !q.animating),
+          );
+        }
       } else {
         targetStack.forEach((p) => {
           this.attachCreamSplat(p, 4200);
@@ -3198,9 +4547,59 @@ export class FlightChessEngine {
 
     const hasInBase = myPlanes.some((p) => p.pos === -1);
     const onBoardCount = activeBoard.length;
+    const myDone = myPlanes.filter((p) => p.pos === HOME_END).length;
+    const maxAllDone = Math.max(
+      ...this.players.map((_, idx) => this.planesOf(idx).filter((p) => p.pos === HOME_END).length),
+    );
+    const maxActivePos = Math.max(
+      0,
+      ...this.planes.filter((p) => p.pos >= 1 && p.pos < HOME_END).map((p) => p.pos),
+    );
+    const totalHeldItems =
+      inv.sixDie + inv.twinDice + inv.refuel + inv.shield + inv.missile;
+
+    // 佛系 AI 阶段状态：前期屯道具，进入较靠后阶段后开启连续爆发使用
+    const isLateStage =
+      maxAllDone >= 2 || myDone >= 2 || (maxAllDone >= 1 && maxActivePos >= 36);
+    if (personality === 'chill') {
+      if (totalHeldItems === 0) {
+        this.chillSpreeActive[me] = false;
+      } else if (
+        !this.chillSpreeActive[me] &&
+        isLateStage &&
+        (totalHeldItems >= 2 || maxAllDone >= 3)
+      ) {
+        if (Math.random() < 0.88) {
+          this.chillSpreeActive[me] = true;
+        }
+      }
+    }
+    const isChillSpree = personality === 'chill' && this.chillSpreeActive[me];
+    const chillHoarding = personality === 'chill' && !isChillSpree && !isLateStage;
+
+    // 预先评估是否存在「快完成最后一个棋子」的敌方玩家（done === 3 且最后一子逼近终点）
+    const missileTargets =
+      inv.missile > 0 && !this.turnUsedAtkDef ? this.buildTargetChoices('missile', me) : [];
+    const isFinalPieceCrisis = (t: { plane: PlaneData }) => {
+      const enemyPid = t.plane.pid;
+      const enemyDone = this.planesOf(enemyPid).filter((q) => q.pos === HOME_END).length;
+      if (enemyDone < 3) return false;
+      const eInv = this.playerItems[enemyPid];
+      const hasBoost = (eInv?.sixDie ?? 0) > 0 || (eInv?.twinDice ?? 0) > 0 || (eInv?.refuel ?? 0) > 0;
+      return t.plane.pos >= 22 || (hasBoost && t.plane.pos >= 16);
+    };
+    const hasFinalCrisis = missileTargets.some(isFinalPieceCrisis);
 
     // 0) 棋盘上没有任何可移动棋子（全在基地）且持有「幸运草莓蛋糕」时，优先立即使用起飞
-    if (!this.turnUsedAtkDef && onBoardCount === 0 && hasInBase && inv.sixDie > 0) {
+    // 若场上正有对手快完成最后一个棋子且我方持导弹，则先保留行动名额拦截该对手
+    if (
+      !this.turnUsedAtkDef &&
+      !hasFinalCrisis &&
+      !chillHoarding &&
+      onBoardCount === 0 &&
+      hasInBase &&
+      inv.sixDie > 0
+    ) {
       this.armedSixDie = true;
       if (this.isAI()) {
         inv.sixDie -= 1;
@@ -3213,80 +4612,97 @@ export class FlightChessEngine {
       return true;
     }
 
-    // 1) 环境反制导弹：获得后先观望，结合性格、威胁系数与追兵被踩风险决定是否发射
-    if (inv.missile > 0 && !this.turnUsedAtkDef) {
+    // 1) 环境反制导弹：当某个玩家快完成最后一个棋子时，多数情况下会遭到所有导弹集火攻击
+    if (inv.missile > 0 && !this.turnUsedAtkDef && missileTargets.length > 0) {
       const held = turnsHeld('missile');
-      const targets = this.buildTargetChoices('missile', me);
-      if (targets.length > 0) {
-        const scored = targets
-          .map((t) => {
-            const enemyPid = t.plane.pid;
-            const enemyDone = this.planesOf(enemyPid).filter((q) => q.pos === HOME_END).length;
-            const threatCoeff = this.computeThreatCoeff(me, enemyPid);
-            const isStompPursuer = pursuerPidSet.has(enemyPid) && maxUnshieldedRisk >= 20;
-            const shieldPenalty = t.plane.shielded ? 0.35 : 1;
-            const leadPart = t.plane.pos * 0.9 + enemyDone * 10;
-            let score =
-              (leadPart * (personality === 'vengeful' ? 0.45 : 0.9) +
-                t.stackCount * 8 +
-                (threatCoeff - 1.0) * (personality === 'vengeful' ? 52 : 34) +
-                (isStompPursuer ? 26 : 0)) *
-              shieldPenalty;
-            if (personality === 'rusher') score += enemyDone * 12;
-            if (personality === 'tactician' && t.stackCount >= 2) score += 20;
-            return { t, score, threatCoeff, enemyDone, isStompPursuer };
-          })
-          .sort((a, b) => b.score - a.score);
+      const scored = missileTargets
+        .map((t) => {
+          const enemyPid = t.plane.pid;
+          const enemyDone = this.planesOf(enemyPid).filter((q) => q.pos === HOME_END).length;
+          const threatCoeff = this.computeThreatCoeff(me, enemyPid);
+          const isStompPursuer = pursuerPidSet.has(enemyPid) && maxUnshieldedRisk >= 20;
+          const finalCrisis = isFinalPieceCrisis(t);
+          const shieldPenalty = finalCrisis ? (t.plane.shielded ? 0.85 : 1) : t.plane.shielded ? 0.35 : 1;
+          const leadPart = t.plane.pos * 0.9 + enemyDone * 10;
+          let score =
+            (leadPart * (personality === 'vengeful' && !finalCrisis ? 0.45 : 0.9) +
+              t.stackCount * 8 +
+              (threatCoeff - 1.0) * (personality === 'vengeful' ? 52 : 34) +
+              (isStompPursuer ? 26 : 0) +
+              (finalCrisis ? 260 + t.plane.pos * 1.5 : 0)) *
+            shieldPenalty;
+          if (personality === 'rusher') score += enemyDone * 12;
+          if (personality === 'tactician' && t.stackCount >= 2) score += 20;
+          return { t, score, threatCoeff, enemyDone, isStompPursuer, finalCrisis };
+        })
+        .sort((a, b) => b.score - a.score);
 
-        const best = scored[0];
-        const emergency =
-          best.t.plane.pos >= 44 ||
-          (best.threatCoeff >= 2.2 && !best.t.plane.shielded && best.t.plane.pos >= 22);
-        const canFireThisTurn = held >= 2 || (held >= 1 && (emergency || best.isStompPursuer)) || emergency;
+      const best = scored[0];
+      const emergency =
+        best.finalCrisis ||
+        best.t.plane.pos >= 44 ||
+        (best.threatCoeff >= 2.2 && !best.t.plane.shielded && best.t.plane.pos >= 22);
+      const canFireThisTurn =
+        best.finalCrisis ||
+        isChillSpree ||
+        held >= 2 ||
+        (held >= 1 && (emergency || best.isStompPursuer)) ||
+        emergency;
 
-        const shouldFire =
-          canFireThisTurn &&
-          (personality === 'vengeful'
+      const shouldFire =
+        canFireThisTurn &&
+        (best.finalCrisis
+          ? personality === 'chill'
+            ? best.t.plane.pos >= 38 || Math.random() < 0.9
+            : true
+          : personality === 'vengeful'
             ? (best.threatCoeff >= 1.8 && best.t.plane.pos >= 10) ||
               best.t.plane.pos >= 28 ||
               best.isStompPursuer
             : personality === 'chill'
-              ? !best.t.plane.shielded &&
-                (best.t.plane.pos >= 40 || best.enemyDone >= 3 || (best.isStompPursuer && maxUnshieldedRisk >= 34))
+              ? isChillSpree
+                ? best.t.plane.pos >= 12 || !best.t.plane.shielded
+                : !best.t.plane.shielded &&
+                  (best.t.plane.pos >= 44 || (best.isStompPursuer && maxUnshieldedRisk >= 38))
               : personality === 'rusher'
                 ? (!best.t.plane.shielded && best.t.plane.pos >= 20) || best.t.plane.pos >= 32
                 : !best.t.plane.shielded &&
                   (best.t.plane.pos >= 26 || best.t.stackCount >= 2 || best.isStompPursuer || best.threatCoeff >= 1.85));
 
-        if (shouldFire && !this.turnUsedAtkDef) {
-          inv.missile -= 1;
-          this.turnUsedAtkDef = true;
-          usedAnyItem = true;
-          await this.fireMissile(me, best.t.plane);
-          if (this.disposed) return true;
-        }
+      if (shouldFire && !this.turnUsedAtkDef) {
+        inv.missile -= 1;
+        this.turnUsedAtkDef = true;
+        usedAnyItem = true;
+        await this.fireMissile(me, best.t.plane);
+        if (this.disposed) return true;
       }
     }
 
-    // 2) 每回合最多 1 张攻击/防御类道具（需评估被踩风险 + 持有回合 + 性格策略）
+    // 2) 每回合攻击/防御类道具策略：结合性格、被踩风险、持有节奏决定
     if (!this.turnUsedAtkDef || !this.turnUsedDef) {
-      const tryShield = async (minRisk: number): Promise<boolean> => {
+      const tryShield = async (minRisk: number, allowEvenLowRisk = false): Promise<boolean> => {
         if (inv.shield <= 0 || this.turnUsedDef) return false;
         const shieldCands = this.buildTargetChoices('shield', me);
+        if (!shieldCands.length) return false;
         const endangered = shieldCands
           .map((c) => {
             const r = this.evaluatePlaneStompRisk(c.plane);
-            return { c, valueRisk: r.valueRisk, rawProb: r.rawProb };
+            return { c, valueRisk: r.valueRisk, rawProb: r.rawProb, pos: c.plane.pos };
           })
-          .sort((a, b) => b.valueRisk - a.valueRisk);
+          .sort((a, b) => b.valueRisk - a.valueRisk || b.pos - a.pos);
 
-        if (endangered.length > 0 && endangered[0].rawProb > 0 && endangered[0].valueRisk >= minRisk) {
+        const top = endangered[0];
+        const meetsRisk =
+          (top.rawProb > 0 && top.valueRisk >= minRisk) ||
+          (allowEvenLowRisk && top.pos >= 12);
+        if (meetsRisk) {
           inv.shield -= 1;
-          endangered[0].c.plane.shielded = true;
+          top.c.plane.shielded = true;
           this.turnUsedDef = true;
-          if (this.isAI()) this.turnUsedAtkDef = true;
+          // 佛系后期爆发时可同回合套泡泡罩并接着使用手里的骰子/攻击卡
+          if (this.isAI() && !isChillSpree) this.turnUsedAtkDef = true;
           this.syncShieldVisuals();
-          const cPos = this.posToCell(P, endangered[0].c.plane.pos);
+          const cPos = this.posToCell(P, top.c.plane.pos);
           this.spawnShieldBreak(cPos[0], cPos[1]);
           this.setMsg('🫧 香布布~香布布~浑身香香的布布~', P.uiColor);
           this.showItemSplash(P, 'shield');
@@ -3360,20 +4776,42 @@ export class FlightChessEngine {
         this.emitSnapshot();
       };
 
-      // 刚在本回合（例如连投前）或才拿到还没隔一轮时，谨慎持有，除非遇到极高风险/绝杀
       const shieldUrgent = maxUnshieldedRisk >= 44;
       const shieldFloor =
         personality === 'chill'
-          ? 18
+          ? isChillSpree
+            ? 10
+            : chillHoarding
+              ? 40
+              : 18
           : personality === 'vengeful'
             ? 22
             : personality === 'tactician'
               ? 24
               : 34;
 
-      // 1) 先根据性格与被踩风险决定是否交护盾
-      if (
-        (personality === 'chill' || personality === 'tactician' || personality === 'vengeful') &&
+      // 防护逻辑：佛系屯牌期仅在极高风险或盾溢出时套盾；激进型主要靠冲刺，少用盾
+      if (personality === 'chill') {
+        if (isChillSpree) {
+          const poppedShield = await tryShield(shieldFloor, true);
+          if (
+            poppedShield &&
+            !this.disposed &&
+            !this.turnUsedAtkDef &&
+            (inv.sixDie > 0 || inv.twinDice > 0 || inv.refuel > 0)
+          ) {
+            await this.sleep(900);
+            if (this.disposed) return usedAnyItem;
+          }
+        } else if (
+          (!chillHoarding || inv.shield >= 2 || shieldUrgent) &&
+          (turnsHeld('shield') >= 1 || shieldUrgent) &&
+          (await tryShield(shieldFloor))
+        ) {
+          return usedAnyItem;
+        }
+      } else if (
+        (personality === 'tactician' || personality === 'vengeful') &&
         (turnsHeld('shield') >= 1 || shieldUrgent) &&
         (await tryShield(shieldFloor))
       ) {
@@ -3382,10 +4820,10 @@ export class FlightChessEngine {
 
       if (this.turnUsedAtkDef) return usedAnyItem;
 
-      // 2) 评估加速/进攻卡使用时机（不能刚拿就无脑丢）
+      // 评估骰子类道具收益与使用时机
       const twinEval = () => {
         if (onBoardCount === 0 && hasInBase) {
-          // 双骰起飞率 20/36 (55.6%)，若无 6 数骰可作为起飞备选
+          // 双骰总和 >= 5 起飞率 30/36 (83.3%)，若无 6 数骰可作为起飞备选
           return { expectedScore: 18, shouldTakeoff: true, highOvershootRisk: false };
         }
         const safeCount = activeBoard.filter((p) => p.pos >= 46).length;
@@ -3421,25 +4859,28 @@ export class FlightChessEngine {
       const escapeNeed = maxUnshieldedRisk >= 28;
 
       // 棋盘上无任何可移动棋子且没有幸运草莓蛋糕时，用双倍珍珠奶茶提高起飞概率
-      if (onBoardCount === 0 && hasInBase && inv.twinDice > 0 && stwin.shouldTakeoff) {
+      if (!chillHoarding && onBoardCount === 0 && hasInBase && inv.twinDice > 0 && stwin.shouldTakeoff) {
         await useTwinDice();
         return usedAnyItem;
       }
 
       if (personality === 'rusher') {
+        // 激进型：大概率主动使用骰子类道具，节奏能快则快
         if (
           inv.sixDie > 0 &&
           (s6.exactGoal ||
-            (sixHeld >= 1 && (s6.flyOrThreatStomp || onBoardCount === 0)) ||
-            (sixHeld >= 2 && hasInBase && onBoardCount <= 2))
+            s6.flyOrThreatStomp ||
+            onBoardCount === 0 ||
+            sixHeld >= 1 ||
+            (activeBoard.some((p) => p.pos <= 48) && Math.random() < 0.85))
         ) {
           await useSixDie();
           return usedAnyItem;
         }
         if (
           inv.refuel > 0 &&
-          ((refuelHeld >= 1 && (escapeNeed || activeBoard.some((p) => p.pos >= 10))) ||
-            (refuelHeld >= 2 && activeBoard.length > 0))
+          (escapeNeed ||
+            (activeBoard.length > 0 && (refuelHeld >= 1 || Math.random() < 0.82)))
         ) {
           await useRefuel();
           return usedAnyItem;
@@ -3448,36 +4889,60 @@ export class FlightChessEngine {
           inv.twinDice > 0 &&
           !stwin.highOvershootRisk &&
           (stwin.shouldTakeoff ||
-            (twinHeld >= 1 && (escapeNeed || stwin.expectedScore >= 16)) ||
-            (twinHeld >= 2 && activeBoard.some((p) => p.pos >= 4 && p.pos <= 44)))
+            escapeNeed ||
+            (activeBoard.some((p) => p.pos <= 45) && (twinHeld >= 1 || Math.random() < 0.8)))
         ) {
           await useTwinDice();
           return usedAnyItem;
         }
         if ((turnsHeld('shield') >= 1 || shieldUrgent) && (await tryShield(shieldFloor))) return usedAnyItem;
       } else if (personality === 'chill') {
-        if (
-          inv.sixDie > 0 &&
-          (s6.exactGoal || (sixHeld >= 2 && hasInBase && onBoardCount === 0))
-        ) {
-          await useSixDie();
-          return usedAnyItem;
-        }
-        if (
-          inv.refuel > 0 &&
-          ((refuelHeld >= 1 && escapeNeed) ||
-            (refuelHeld >= 2 && activeBoard.some((p) => p.pos >= 18) && Math.random() < 0.7))
-        ) {
-          await useRefuel();
-          return usedAnyItem;
-        }
-        if (
-          inv.twinDice > 0 &&
-          ((twinHeld >= 1 && escapeNeed) ||
-            (twinHeld >= 2 && activeBoard.some((p) => p.pos >= 16 && p.pos <= 38) && Math.random() < 0.65))
-        ) {
-          await useTwinDice();
-          return usedAnyItem;
+        if (isChillSpree) {
+          // 佛系后期爆发阶段：连续倾泻囤积的道具卡
+          if (inv.sixDie > 0 && (s6.exactGoal || hasInBase || activeBoard.some((p) => p.pos <= 50))) {
+            await useSixDie();
+            return usedAnyItem;
+          }
+          if (inv.twinDice > 0 && !stwin.highOvershootRisk && (stwin.shouldTakeoff || activeBoard.length > 0)) {
+            await useTwinDice();
+            return usedAnyItem;
+          }
+          if (inv.refuel > 0 && activeBoard.length > 0) {
+            await useRefuel();
+            return usedAnyItem;
+          }
+        } else if (!chillHoarding) {
+          // 靠后但尚未完全进入连续爆发时，小概率慢慢用
+          if (
+            inv.sixDie > 0 &&
+            (s6.exactGoal || (sixHeld >= 2 && hasInBase && onBoardCount === 0))
+          ) {
+            await useSixDie();
+            return usedAnyItem;
+          }
+          if (
+            inv.refuel > 0 &&
+            ((refuelHeld >= 1 && escapeNeed) ||
+              (refuelHeld >= 2 && activeBoard.some((p) => p.pos >= 18) && Math.random() < 0.5))
+          ) {
+            await useRefuel();
+            return usedAnyItem;
+          }
+          if (
+            inv.twinDice > 0 &&
+            !stwin.highOvershootRisk &&
+            ((twinHeld >= 1 && escapeNeed) ||
+              (twinHeld >= 2 && activeBoard.some((p) => p.pos >= 16 && p.pos <= 38) && Math.random() < 0.45))
+          ) {
+            await useTwinDice();
+            return usedAnyItem;
+          }
+        } else {
+          // 前中期佛系屯牌：仅在 6 点直接进终点或全部卡在家里且屯了 2 张蛋糕时才用
+          if (inv.sixDie > 0 && (s6.exactGoal || (onBoardCount === 0 && hasInBase && inv.sixDie >= 2))) {
+            await useSixDie();
+            return usedAnyItem;
+          }
         }
       } else if (personality === 'vengeful') {
         const hasHotThreat = this.getTopThreatPid(me) >= 0;
@@ -3492,6 +4957,7 @@ export class FlightChessEngine {
         }
         if (
           inv.twinDice > 0 &&
+          !stwin.highOvershootRisk &&
           ((twinHeld >= 1 && (escapeNeed || (hasHotThreat && activeBoard.some((p) => p.pos >= 6 && p.pos <= 42)))) ||
             (twinHeld >= 2 && activeBoard.some((p) => p.pos >= 8 && p.pos <= 42)))
         ) {
@@ -3527,6 +4993,7 @@ export class FlightChessEngine {
         }
         if (
           inv.twinDice > 0 &&
+          !stwin.highOvershootRisk &&
           ((twinHeld >= 1 && escapeNeed && activeBoard.some((p) => p.pos <= 43)) ||
             (twinHeld >= 2 && activeBoard.some((p) => p.pos >= 16 && p.pos <= 40)))
         ) {
@@ -4672,7 +6139,8 @@ export class FlightChessEngine {
     }
 
     this.pendingExtraRoll = this.pendingExtraRoll || usedRefuel;
-    this.suppressSixBonusThisRoll = usedSixDie || usedTwinDice;
+    const isLanternRoll = this.lanternExtraRollActive;
+    this.suppressSixBonusThisRoll = usedSixDie || usedTwinDice || isLanternRoll;
     this.twinDice = null;
     this.twinDiceUsedForRoll = usedTwinDice;
     this.emitSnapshot();
@@ -4689,14 +6157,20 @@ export class FlightChessEngine {
       await this.animTwinDice(d1, d2);
       if (this.disposed) return;
 
-      if (d1 === 6 || d2 === 6) {
-        this.sixChain = this.pendingExtraRoll ? this.sixChain + 1 : 0;
-      } else if (!this.pendingExtraRoll) {
-        this.sixChain = 0;
+      if (!isLanternRoll) {
+        if (d1 === 6 || d2 === 6) {
+          this.sixChain = this.pendingExtraRoll ? this.sixChain + 1 : 0;
+        } else if (!this.pendingExtraRoll) {
+          this.sixChain = 0;
+        }
       }
       this.recordRollQuest(this.turn, [d1, d2]);
       if (d1 === 6 || d2 === 6) {
-        this.setMsg(`⚙️ 双倍珍珠奶茶掷出 ${d1} + ${d2} = ${this.die} 点（含 6 无连投）`);
+        this.setMsg(
+          isLanternRoll
+            ? `⚙️ 吉星连掷双倍奶茶掷出 ${d1} + ${d2} = ${this.die} 点（不计入连 6）`
+            : `⚙️ 双倍珍珠奶茶掷出 ${d1} + ${d2} = ${this.die} 点（含 6 无连投）`,
+        );
       } else {
         this.setMsg(`⚙️ 双倍珍珠奶茶掷出 ${d1} + ${d2} = ${this.die} 点`);
       }
@@ -4718,21 +6192,43 @@ export class FlightChessEngine {
 
     this.recordRollQuest(this.turn, [die]);
 
-    if (die === 6) {
+    if (isLanternRoll) {
+      // 吉星连掷独立结算：不计入连 6 次数，也不触发连 6 再投
+      if (die === 6) {
+        this.setMsg('🎲 吉星连掷掷出 6 点（不计入连 6，不触发连 6 再投）');
+      }
+    } else if (die === 6) {
       this.sixChain++;
+      const hasQueuedFollowup = this.pendingLanternExtraRoll || this.pendingExtraRoll;
       if (this.suppressSixBonusThisRoll) {
         this.setMsg(
           this.sixChain >= 3
-            ? '⚠️ 累计已达 3 个 6！本次可移动，但不再触发连投'
+            ? '⚠️ 累计已达 3 个 6！本次可移动，不再触发连 6 再投'
             : '🎲 掷出 6 点（本回合道具效果，不额外送连投）',
         );
         if (this.sixChain >= 3 && !this.isAI()) {
-          this.showTurnEndSplash(this.cur(), '⚠️ 连 6 已达上限，本次移动后回合结束', 2300);
+          this.showTurnEndSplash(
+            this.cur(),
+            hasQueuedFollowup
+              ? '⚠️ 连 6 已达上限，本次移动后将继续奇遇/道具连投'
+              : '⚠️ 连 6 已达上限，本次移动后回合结束',
+            2300,
+          );
         }
       } else if (this.sixChain >= 3) {
-        this.setMsg('⚠️ 连续三个 6！本次可移动，但不再掷');
+        this.setMsg(
+          hasQueuedFollowup
+            ? '⚠️ 连续三个 6 已达上限！移动后将继续奇遇/道具再投'
+            : '⚠️ 连续三个 6！本次可移动，但不再掷',
+        );
         if (!this.isAI()) {
-          this.showTurnEndSplash(this.cur(), '⚠️ 连 6 已达上限，本次移动后回合结束', 2300);
+          this.showTurnEndSplash(
+            this.cur(),
+            hasQueuedFollowup
+              ? '⚠️ 连 6 已达上限，本次移动后将继续奇遇/道具连投'
+              : '⚠️ 连 6 已达上限，本次移动后回合结束',
+            2300,
+          );
         }
       }
     } else if (!this.pendingExtraRoll) {
@@ -4743,14 +6239,26 @@ export class FlightChessEngine {
   }
 
   private consumeExtraRoll(die: number): boolean {
+    const isLanternRoll = this.lanternExtraRollActive;
+    this.lanternExtraRollActive = false;
     const gotSixBonus =
-      !this.suppressSixBonusThisRoll && die === 6 && this.sixChain < 3;
+      !this.suppressSixBonusThisRoll &&
+      !isLanternRoll &&
+      die === 6 &&
+      this.sixChain < 3;
     this.suppressSixBonusThisRoll = false;
     if (gotSixBonus) {
-      // 投出 6 本身触发免费连投，保留尚未消耗的连投道具次数（不被吞掉）
+      // 1) 连 6 优先消耗，保留尚未消耗的吉星连掷与道具再投次数
+      return true;
+    }
+    if (this.pendingLanternExtraRoll) {
+      // 2) 连 6 消耗完后触发奇遇「吉星连掷」，优先于道具再投，且保留道具再投
+      this.pendingLanternExtraRoll = false;
+      this.lanternExtraRollActive = true;
       return true;
     }
     if (this.pendingExtraRoll) {
+      // 3) 最后消耗道具「再来一口小饼干」的再投次数
       this.pendingExtraRoll = false;
       return true;
     }
@@ -5449,7 +6957,7 @@ export class FlightChessEngine {
     plane.animating = false;
   }
 
-  private async captureAt(plane: PlaneData): Promise<number> {
+  private async captureAt(plane: PlaneData, creditPidOverride?: number): Promise<number> {
     this.lastCaptureRecoilTriggered = false;
     if (plane.pos < 1 || plane.pos > 50) return 0;
     const r = this.ringIndexOf(plane);
@@ -5477,18 +6985,24 @@ export class FlightChessEngine {
     const c = this.posToCell(this.players[plane.pid], plane.pos);
 
     const attackerName = this.players[plane.pid].name;
+    let creditedHitCount = 0;
     for (const [vPid, grp] of byPid.entries()) {
+      const creditPid =
+        creditPidOverride !== undefined && vPid !== creditPidOverride
+          ? creditPidOverride
+          : plane.pid;
+      const creditName = this.players[creditPid]?.name ?? attackerName;
       const shieldedUnit = grp.find((v) => v.shielded);
       if (shieldedUnit) {
         grp.forEach((v) => (v.shielded = false));
-        if (this.playerKda[plane.pid]) this.playerKda[plane.pid].shieldBreaks += 1;
+        if (this.playerKda[creditPid]) this.playerKda[creditPid].shieldBreaks += 1;
         this.syncShieldVisuals();
         defendedPids.push(vPid);
         this.spawnShieldBreak(c[0], c[1]);
         this.triggerShake();
-        this.recordOffense(vPid, plane.pid, 0.5);
+        this.recordOffense(vPid, creditPid, 0.5);
         if (this.players[vPid].type === 'ai') {
-          this.emitAiEmote(vPid, 'gotStomped', 1800, attackerName, {
+          this.emitAiEmote(vPid, 'gotStomped', 1800, creditName, {
             probMult: 1.0,
             delayMinMs: 1100,
             delayMaxMs: 3600,
@@ -5504,23 +7018,26 @@ export class FlightChessEngine {
             toSplitRetreat.push({ plane: v, newPos: Math.max(0, v.pos - (6 + idx)) });
           });
         }
-        if (this.playerKda[plane.pid]) this.playerKda[plane.pid].stomps += grp.length;
+        if (this.playerKda[creditPid]) this.playerKda[creditPid].stomps += grp.length;
         if (this.playerKda[vPid]) this.playerKda[vPid].stomped += grp.length;
+        if (creditPidOverride === undefined || vPid !== creditPidOverride) {
+          creditedHitCount += grp.length;
+        }
         this.recordStompQuest(vPid, 1);
-        this.recordOffense(vPid, plane.pid, 1.0);
-        if (this.players[plane.pid].type === 'ai') {
-          const hadGrudge = (this.offenseScores[plane.pid]?.[vPid] ?? 0) >= 0.95;
+        this.recordOffense(vPid, creditPid, 1.0);
+        if (this.players[creditPid]?.type === 'ai') {
+          const hadGrudge = (this.offenseScores[creditPid]?.[vPid] ?? 0) >= 0.95;
           this.emitAiEmote(
-            plane.pid,
+            creditPid,
             hadGrudge ? 'stompRevenge' : 'stompedEnemy',
             1800,
             this.players[vPid].name,
             { probMult: hadGrudge ? 1.25 : 1.0, delayMinMs: 700, delayMaxMs: 2800 },
           );
-          this.onRetaliationSuccess(plane.pid, vPid, 'stomp');
+          this.onRetaliationSuccess(creditPid, vPid, 'stomp');
         }
         if (this.players[vPid].type === 'ai') {
-          this.emitAiEmote(vPid, 'gotStomped', 1600, attackerName, {
+          this.emitAiEmote(vPid, 'gotStomped', 1600, creditName, {
             probMult: 1.3,
             delayMinMs: 1200,
             delayMaxMs: 4100,
@@ -5556,8 +7073,17 @@ export class FlightChessEngine {
         if (this.disposed) return;
       }
       await Promise.all(attackerStack.map((a) => this.knockBackTo(a, recoilPos)));
+      if (this.disposed) return;
       this.relayout();
       this.syncShieldVisuals();
+      if (attackerStack[0] && attackerStack[0].pos >= 1 && attackerStack[0].pos <= 50) {
+        await this.checkMysteryLanternLanding(
+          attackerStack[0],
+          this.planesOf(attackerStack[0].pid).filter(
+            (q) => q.pos === attackerStack[0].pos && !q.animating,
+          ),
+        );
+      }
     };
 
     if (defendedPids.length > 0 && hitCount === 0) {
@@ -5585,7 +7111,13 @@ export class FlightChessEngine {
       } else {
         this.setMsg(`💥 踩中敌方小熊，直接送回基地！`);
       }
-      this.recordTurnKillStreak(plane.pid, hitCount);
+      if (creditPidOverride !== undefined) {
+        if (creditedHitCount > 0) {
+          this.recordTurnKillStreak(creditPidOverride, creditedHitCount);
+        }
+      } else {
+        this.recordTurnKillStreak(plane.pid, hitCount);
+      }
       this.spawnImpact(c[0], c[1]);
       this.triggerShake();
       await Promise.all([
@@ -5598,8 +7130,18 @@ export class FlightChessEngine {
         ...toSplitRetreat.map(({ plane: v, newPos }) => this.knockBackTo(v, newPos)),
         ...(mochaDefPid !== undefined ? [triggerMochaRecoil()] : []),
       ]);
+      if (this.disposed) return hitCount;
       this.relayout();
       this.syncShieldVisuals();
+      for (const { plane: v } of toSplitRetreat) {
+        if (this.disposed) break;
+        if (v.pos >= 1 && v.pos <= 50) {
+          await this.checkMysteryLanternLanding(
+            v,
+            this.planesOf(v.pid).filter((q) => q.pos === v.pos && !q.animating),
+          );
+        }
+      }
     }
     return hitCount;
   }
@@ -5672,9 +7214,184 @@ export class FlightChessEngine {
       await Promise.all(
         sorted.map((v, idx) => this.knockBackTo(v, Math.max(0, v.pos - (6 + idx)))),
       );
+      if (this.disposed) return;
       this.relayout();
+      for (const v of sorted) {
+        if (this.disposed) break;
+        if (v.pos >= 1 && v.pos <= 50) {
+          await this.checkMysteryLanternLanding(
+            v,
+            this.planesOf(v.pid).filter((q) => q.pos === v.pos && !q.animating),
+          );
+        }
+      }
     }
     this.syncShieldVisuals();
+  }
+
+  private async runSameColorAndFlightForStack(
+    plane: PlaneData,
+    stack: PlaneData[],
+    includeCaomeiTalent = true,
+  ): Promise<void> {
+    if (this.disposed || this.lastCaptureRecoilTriggered) return;
+    const P = this.players[plane.pid];
+    const setPos = (v: number) =>
+      stack.forEach((p) => {
+        p.pos = v;
+        this.stampArrival(p);
+      });
+    const hopStack = (
+      c: Point2D,
+      yaw: number,
+      arc: number,
+      dur: number,
+      sign: number,
+      targetPos: number,
+      flipMode: 'none' | 'frontFlip' | 'spinLeft' | 'spinRight' = 'none',
+      onImpact?: () => void,
+    ) => {
+      const baseStackCount =
+        targetPos !== HOME_END
+          ? this.planes.filter(
+              (q) => !stack.includes(q) && q.pid === plane.pid && q.pos === targetPos,
+            ).length
+          : 0;
+      return Promise.all(
+        stack.map((p, idx) =>
+          this.hopTo(
+            p,
+            c[0],
+            c[1],
+            yaw,
+            arc,
+            dur,
+            sign,
+            0.12 + (baseStackCount + idx) * STACK_STEP_Y,
+            flipMode,
+            idx === 0 ? onImpact : undefined,
+          ),
+        ),
+      );
+    };
+
+    if (
+      includeCaomeiTalent &&
+      P.key === 'caomei' &&
+      (this.talentCharges[plane.pid] ?? 0) > 0 &&
+      plane.pos >= 1 &&
+      plane.pos <= 48 &&
+      plane.pos % 4 !== 2
+    ) {
+      const rem = plane.pos % 4;
+      const delta = rem < 2 ? 2 - rem : 6 - rem;
+      const nextOwn = plane.pos + delta;
+      if (nextOwn <= 49) {
+        this.talentCharges[plane.pid] -= 1;
+        await this.sleep(240);
+        if (this.disposed) return;
+        this.setMsg(`🍓 ${P.name} 触发「元气蹦跳」，补步至同色格！`, P.uiColor);
+        this.showPieceSpeech(plane, '🍓 触发天赋，补步踩上同色格', 2800);
+        beep(660, 0.12, 'triangle', 0.14);
+        setPos(nextOwn);
+        let talentCap: Promise<number> | null = null;
+        await hopStack(
+          this.posToCell(P, nextOwn),
+          this.faceTravelDir(plane),
+          0.72,
+          460,
+          1,
+          nextOwn,
+          'none',
+          () => {
+            talentCap = this.captureAt(plane);
+          },
+        );
+        if (talentCap) await talentCap;
+        if (this.disposed || this.lastCaptureRecoilTriggered) return;
+      }
+    }
+
+    if (plane.pos >= 1 && plane.pos <= 49 && plane.pos % 4 === 2) {
+      await this.sleep(320);
+      if (this.disposed || this.lastCaptureRecoilTriggered) return;
+      if (plane.pos === FLIGHT_FROM && !this.hasGlobalEvent('flightRest')) {
+        this.setMsg('🌀 踏上飞行航线，直飞对面！');
+        sndCap();
+        const cFrom = this.posToCell(P, plane.pos);
+        setPos(plane.pos + FLIGHT_STEP);
+        const cTo = this.posToCell(P, plane.pos);
+        await Promise.all([
+          this.flyAsPlane(stack, cFrom, cTo, lineOf(P), 2200),
+          new Promise<void>((res) =>
+            this.after(980, () => {
+              this.captureFlyCross(plane.pid).then(res);
+            }),
+          ),
+        ]);
+        await this.captureAt(plane);
+        await this.sleep(320);
+        if (this.disposed || this.lastCaptureRecoilTriggered) return;
+        this.setMsg('⚡ 同色顺风再跳 4 格！');
+        beep(540, 0.12, 'triangle', 0.14);
+        setPos(plane.pos + 4);
+        let jumpCapture1: Promise<number> | null = null;
+        await hopStack(
+          this.posToCell(P, plane.pos),
+          this.faceTravelDir(plane),
+          1.95,
+          920,
+          1,
+          plane.pos,
+          stack.length >= 2 ? (Math.random() < 0.5 ? 'spinLeft' : 'spinRight') : 'frontFlip',
+          () => {
+            jumpCapture1 = this.captureAt(plane);
+          },
+        );
+        if (jumpCapture1) await jumpCapture1;
+      } else {
+        this.setMsg('⚡ 落在己方颜色格，跳跃前进 4 格！');
+        beep(540, 0.12, 'triangle', 0.14);
+        setPos(plane.pos + 4);
+        let jumpCapture2: Promise<number> | null = null;
+        await hopStack(
+          this.posToCell(P, plane.pos),
+          this.faceTravelDir(plane),
+          1.95,
+          920,
+          1,
+          plane.pos,
+          stack.length >= 2 ? (Math.random() < 0.5 ? 'spinLeft' : 'spinRight') : 'frontFlip',
+          () => {
+            jumpCapture2 = this.captureAt(plane);
+          },
+        );
+        if (jumpCapture2) await jumpCapture2;
+        if (
+          !this.disposed &&
+          !this.lastCaptureRecoilTriggered &&
+          plane.pos === FLIGHT_FROM &&
+          !this.hasGlobalEvent('flightRest')
+        ) {
+          await this.sleep(320);
+          if (this.disposed) return;
+          this.setMsg('🌀 连跳触发飞行航线，直飞对面！');
+          sndCap();
+          const cFrom = this.posToCell(P, plane.pos);
+          setPos(plane.pos + FLIGHT_STEP);
+          const cTo = this.posToCell(P, plane.pos);
+          await Promise.all([
+            this.flyAsPlane(stack, cFrom, cTo, lineOf(P), 2200),
+            new Promise<void>((res) =>
+              this.after(980, () => {
+                this.captureFlyCross(plane.pid).then(res);
+              }),
+            ),
+          ]);
+          await this.captureAt(plane);
+        }
+      }
+    }
   }
 
   private async performMove(rawPlane: PlaneData, die: number): Promise<void> {
@@ -5893,120 +7610,11 @@ export class FlightChessEngine {
         );
       }
 
-      const lanternMovedBear = this.checkMysteryLanternLanding(plane, stack);
+      const lanternMovedBear = await this.checkMysteryLanternLanding(plane, stack);
 
       const runSameColorAndFlight = async () => {
         if (this.disposed || this.lastCaptureRecoilTriggered || lanternMovedBear) return;
-        if (
-          P.key === 'caomei' &&
-          (this.talentCharges[plane.pid] ?? 0) > 0 &&
-          plane.pos >= 1 &&
-          plane.pos <= 48 &&
-          plane.pos % 4 !== 2
-        ) {
-          const rem = plane.pos % 4;
-          const delta = rem < 2 ? 2 - rem : 6 - rem;
-          const nextOwn = plane.pos + delta;
-          if (nextOwn <= 49) {
-            this.talentCharges[plane.pid] -= 1;
-            await this.sleep(240);
-            if (this.disposed) return;
-            this.setMsg(`🍓 ${P.name} 触发「元气蹦跳」，补步至同色格！`, P.uiColor);
-            this.showPieceSpeech(plane, '🍓 触发天赋，补步踩上同色格', 2800);
-            beep(660, 0.12, 'triangle', 0.14);
-            setPos(nextOwn);
-            let talentCap: Promise<number> | null = null;
-            await hopAll(
-              this.posToCell(P, nextOwn),
-              this.faceTravelDir(plane),
-              0.72,
-              460,
-              1,
-              nextOwn,
-              'none',
-              () => {
-                talentCap = this.captureAt(plane);
-              },
-            );
-            if (talentCap) await talentCap;
-            if (this.disposed || this.lastCaptureRecoilTriggered) return;
-          }
-        }
-        if (plane.pos >= 1 && plane.pos <= 49 && plane.pos % 4 === 2) {
-          await this.sleep(320);
-          if (this.disposed) return;
-          if (plane.pos === FLIGHT_FROM && !this.hasGlobalEvent('flightRest')) {
-            this.setMsg('🌀 踏上飞行航线，直飞对面！');
-            sndCap();
-            const cFrom = this.posToCell(P, plane.pos);
-            setPos(plane.pos + FLIGHT_STEP);
-            const cTo = this.posToCell(P, plane.pos);
-            await Promise.all([
-              this.flyAsPlane(stack, cFrom, cTo, lineOf(P), 2200),
-              new Promise<void>((res) =>
-                this.after(980, () => {
-                  this.captureFlyCross(plane.pid).then(res);
-                }),
-              ),
-            ]);
-            await this.captureAt(plane);
-            await this.sleep(320);
-            if (this.disposed) return;
-            this.setMsg('⚡ 同色顺风再跳 4 格！');
-            beep(540, 0.12, 'triangle', 0.14);
-            setPos(plane.pos + 4);
-            let jumpCapture1: Promise<number> | null = null;
-            await hopAll(
-              this.posToCell(P, plane.pos),
-              this.faceTravelDir(plane),
-              1.95,
-              920,
-              1,
-              plane.pos,
-              stack.length >= 2 ? (Math.random() < 0.5 ? 'spinLeft' : 'spinRight') : 'frontFlip',
-              () => {
-                jumpCapture1 = this.captureAt(plane);
-              },
-            );
-            if (jumpCapture1) await jumpCapture1;
-          } else {
-            this.setMsg('⚡ 落在己方颜色格，跳跃前进 4 格！');
-            beep(540, 0.12, 'triangle', 0.14);
-            setPos(plane.pos + 4);
-            let jumpCapture2: Promise<number> | null = null;
-            await hopAll(
-              this.posToCell(P, plane.pos),
-              this.faceTravelDir(plane),
-              1.95,
-              920,
-              1,
-              plane.pos,
-              stack.length >= 2 ? (Math.random() < 0.5 ? 'spinLeft' : 'spinRight') : 'frontFlip',
-              () => {
-                jumpCapture2 = this.captureAt(plane);
-              },
-            );
-            if (jumpCapture2) await jumpCapture2;
-            if (plane.pos === FLIGHT_FROM && !this.hasGlobalEvent('flightRest')) {
-              await this.sleep(320);
-              if (this.disposed) return;
-              this.setMsg('🌀 连跳触发飞行航线，直飞对面！');
-              sndCap();
-              const cFrom = this.posToCell(P, plane.pos);
-              setPos(plane.pos + FLIGHT_STEP);
-              const cTo = this.posToCell(P, plane.pos);
-              await Promise.all([
-                this.flyAsPlane(stack, cFrom, cTo, lineOf(P), 2200),
-                new Promise<void>((res) =>
-                  this.after(980, () => {
-                    this.captureFlyCross(plane.pid).then(res);
-                  }),
-                ),
-              ]);
-              await this.captureAt(plane);
-            }
-          }
-        }
+        await this.runSameColorAndFlightForStack(plane, stack, true);
       };
 
       const continueAfterDirectShop = async () => {
@@ -6016,6 +7624,8 @@ export class FlightChessEngine {
         this.emitSnapshot();
         const willRollAgainAfter = this.consumeExtraRoll(die);
         await this.sleep(450);
+        if (this.disposed) return;
+        await this.waitForActionSpeech(160);
         if (this.disposed) return;
         if (this.camFollowPlane && this.camMode === 'follow' && !this.camUserInteracting) {
           const home = this.getHomeCameraPose();
@@ -6103,9 +7713,19 @@ export class FlightChessEngine {
       this.relayout();
       this.syncTimeOfDay();
       await Promise.all(stack.map((p) => this.celebrateGoal(p)));
+      if (!this.disposed && !this.planesOf(plane.pid).every((p) => p.pos === HOME_END)) {
+        const nextStage = this.getProgressStage();
+        if (nextStage !== this.eventStage) {
+          this.eventStage = nextStage;
+          this.stageRounds = 0;
+          if (this.activeGlobalEvent?.isFallback) {
+            this.endCityFireworks(P.name, P.key, '冲线破局');
+          }
+        }
+      }
     }
     this.relayout();
-    this.checkMysteryLanternLanding(plane, stack);
+    await this.checkMysteryLanternLanding(plane, stack);
     this.emitSnapshot();
 
     const willRollAgain = this.consumeExtraRoll(die);
@@ -6117,6 +7737,8 @@ export class FlightChessEngine {
       const rank = this.finishedOrder.length;
       const finishLimit = Math.min(3, Math.max(1, this.players.length - 1));
       if (rank >= finishLimit) {
+        await this.waitForActionSpeech(160);
+        if (this.disposed) return;
         this.camFollowPlane = null;
         this.camFollowObj = null;
         this.camFollowCloseup = false;
@@ -6129,6 +7751,8 @@ export class FlightChessEngine {
       this.emitSnapshot();
       await this.sleep(700);
       if (this.disposed) return;
+      await this.waitForActionSpeech(160);
+      if (this.disposed) return;
       this.camFollowPlane = null;
       this.camFollowObj = null;
       this.camFollowCloseup = false;
@@ -6137,6 +7761,8 @@ export class FlightChessEngine {
     }
 
     await this.sleep(450);
+    if (this.disposed) return;
+    await this.waitForActionSpeech(160);
     if (this.disposed) return;
     if (this.camFollowPlane && this.camMode === 'follow' && !this.camUserInteracting) {
       const home = this.getHomeCameraPose();
@@ -6195,13 +7821,45 @@ export class FlightChessEngine {
         this.armedRefuel = true;
         this.refuelCarriedOver = true;
       }
-      this.setMsg('🎲 奖励再掷一次！');
+      this.setMsg(this.lanternExtraRollActive ? '🎲 吉星连掷！再摇一次~' : '🎲 奖励再掷一次！');
       this.beginRollPhase(true);
       return;
     }
     const justEndedPid = this.turn;
     this.totalCompletedTurns += 1;
     this.updateMegaStackMissileBoost(justEndedPid);
+
+    // 全局事件全员等回合计数：确保场上所有未完赛玩家各自经历完整的 N 轮行动
+    if (this.activeGlobalEvent && !this.activeGlobalEvent.isFallback) {
+      if (this.activeGlobalEvent.skipFirstTurnTick) {
+        this.activeGlobalEvent.skipFirstTurnTick = false;
+      } else {
+        const acted = (this.activeGlobalEvent.actedPidsThisRound ??= new Set<number>());
+        acted.add(justEndedPid);
+        let allActiveDone = true;
+        for (let pid = 0; pid < this.players.length; pid++) {
+          if (!this.finishedOrder.includes(pid) && !acted.has(pid)) {
+            allActiveDone = false;
+            break;
+          }
+        }
+        if (allActiveDone) {
+          acted.clear();
+          this.activeGlobalEvent.remainingRounds -= 1;
+          if (this.activeGlobalEvent.remainingRounds <= 0) {
+            const endedDef = RANDOM_EVENT_DEFS[this.activeGlobalEvent.id];
+            this.activeGlobalEvent = null;
+            this.syncFlightRouteVisuals();
+            this.setMsg(
+              `${endedDef.icon} 「${endedDef.name}」已结束，棋盘恢复常态~`,
+              endedDef.accentColor,
+              3400,
+            );
+          }
+        }
+      }
+    }
+
     let steps = 0;
     do {
       this.turn = (this.turn + 1) % this.players.length;
@@ -6219,11 +7877,14 @@ export class FlightChessEngine {
     this.armedRefuel = false;
     this.refuelCarriedOver = false;
     this.pendingExtraRoll = false;
+    this.pendingLanternExtraRoll = false;
+    this.lanternExtraRollActive = false;
     this.suppressSixBonusThisRoll = false;
     this.pendingItemTarget = null;
     this.targetChoices = [];
     this.twinDice = null;
     this.twinDiceUsedForRoll = false;
+    this.actionSpeechUntilMs = 0;
     this.beginRollPhase(false);
   }
 
@@ -8124,22 +9785,29 @@ export class FlightChessEngine {
         }
       }
       if (this.world.flightHoverPlanes) {
+        const flightResting = this.hasGlobalEvent('flightRest');
         for (const fh of this.world.flightHoverPlanes) {
           const occupied = this.planes.some(
             (q) => q.pos >= 1 && q.pos <= 50 && this.ringIndexOf(q) === fh.ringIdx,
           );
-          const targetSc = occupied ? 0 : 1;
+          const targetSc = occupied ? 0 : flightResting ? 0.84 : 1;
           fh.curScale = THREE.MathUtils.lerp(fh.curScale, targetSc, Math.min(1, dt * 10));
           const vis = fh.curScale > 0.02;
           fh.group.visible = vis;
-          fh.ringMat.opacity = vis ? fh.curScale * (0.28 + Math.sin(t * 3.0 + fh.phase) * 0.12) : 0;
+          fh.ringMat.opacity = vis
+            ? fh.curScale * (flightResting ? 0.12 : 0.28 + Math.sin(t * 3.0 + fh.phase) * 0.12)
+            : 0;
           if (vis) {
-            const bob = Math.sin(t * 2.8 + fh.phase) * 0.06;
+            const bob = flightResting
+              ? Math.sin(t * 1.1 + fh.phase) * 0.015 - 0.14
+              : Math.sin(t * 2.8 + fh.phase) * 0.06;
             fh.group.position.y = fh.baseY + bob + (1 - fh.curScale) * 0.25;
             fh.group.scale.setScalar(fh.curScale);
-            fh.model.rotation.z = Math.sin(t * 2.1 + fh.phase) * 0.14;
+            fh.model.rotation.z = flightResting
+              ? Math.sin(t * 0.9 + fh.phase) * 0.03
+              : Math.sin(t * 2.1 + fh.phase) * 0.14;
             const prop = fh.model.userData.prop as THREE.Object3D | undefined;
-            if (prop) prop.rotation.z += dt * 15;
+            if (prop) prop.rotation.z += dt * (flightResting ? 1.2 : 15);
           }
         }
       }
@@ -8147,13 +9815,29 @@ export class FlightChessEngine {
       if (this.world.mysteryLanterns) {
         for (const ml of this.world.mysteryLanterns) {
           if (!ml.group.visible) continue;
-          ml.lanternBody.position.y = 0.48 + Math.sin(t * 2.4 + ml.phase) * 0.055;
-          ml.lanternBody.rotation.y = t * 0.85 + ml.phase;
-          ml.lanternBody.rotation.z = Math.sin(t * 1.7 + ml.phase) * 0.06;
+          const age = Math.max(0, (this.timeMs - ml.spawnAtMs) / 380);
+          if (age < 1) {
+            const easeOut = 1 - Math.pow(1 - age, 3);
+            const popScale = easeOut + Math.sin(age * Math.PI) * 0.16;
+            ml.group.scale.setScalar(Math.max(0.01, popScale));
+          } else {
+            ml.group.scale.setScalar(1);
+          }
+          const isGood = ml.kind === 'good';
+          ml.lanternBody.position.y = 0.48 + Math.sin(t * (isGood ? 2.2 : 2.7) + ml.phase) * 0.055;
+          ml.lanternBody.rotation.y = t * (isGood ? 0.78 : 1.02) + ml.phase;
+          ml.lanternBody.rotation.z = Math.sin(t * (isGood ? 1.5 : 2.1) + ml.phase) * (isGood ? 0.045 : 0.085);
+          if (isGood) {
+            ml.haloRing.rotation.z = t * 1.45 + ml.phase;
+          } else {
+            ml.haloRing.rotation.z = -t * 1.9 + ml.phase;
+            ml.haloRing.rotation.x = Math.PI / 2.6 + Math.sin(t * 2.1 + ml.phase) * 0.16;
+          }
           const pulse = 0.5 + 0.5 * Math.sin(t * 3.1 + ml.phase);
-          ml.ringMat.opacity = 0.36 + pulse * 0.24;
-          ml.outerRingMat.opacity = 0.16 + pulse * 0.18;
-          ml.groundRing.scale.setScalar(0.95 + pulse * 0.12);
+          ml.ringMat.opacity = 0.38 + pulse * 0.28;
+          ml.outerRingMat.opacity = 0.2 + pulse * 0.22;
+          ml.haloRingMat.opacity = 0.52 + pulse * 0.28;
+          ml.groundRing.scale.setScalar(0.94 + pulse * 0.14);
         }
       }
       if (this.lanternBurstFx.length > 0) {
@@ -8180,6 +9864,19 @@ export class FlightChessEngine {
             pt.mesh.scale.setScalar(sc);
             (pt.mesh.material as THREE.MeshBasicMaterial).opacity = Math.max(0, 1 - k * 1.05);
           }
+        }
+      }
+      if (this.eventFxList.length > 0) {
+        for (let ei = this.eventFxList.length - 1; ei >= 0; ei--) {
+          const fx = this.eventFxList[ei];
+          const k = (this.timeMs - fx.startMs) / fx.durMs;
+          if (k >= 1) {
+            this.scene.remove(fx.group);
+            this.disposeObject3D(fx.group);
+            this.eventFxList.splice(ei, 1);
+            continue;
+          }
+          fx.onUpdate(k, dt);
         }
       }
 
@@ -10280,7 +11977,12 @@ export class FlightChessEngine {
 
     if (!this.camGoalActive) return;
 
-    const rate = this.camMode === 'follow' && this.camFollowPlane ? (this.camFollowCloseup ? 8.5 : 7.0) : 3.8;
+    const rate =
+      this.camMode === 'follow' && (this.camFollowPlane || this.camDualFocusActive)
+        ? this.camFollowCloseup
+          ? 8.5
+          : 7.0
+        : 3.8;
     const alpha = 1 - Math.exp(-rate * Math.min(dt, 0.1));
     this.controls.target.lerp(this.camGoalTarget, alpha);
 
@@ -10408,6 +12110,9 @@ export class FlightChessEngine {
     if (this.splashTimer !== null) window.clearTimeout(this.splashTimer);
     if (this.giftQuestTimer !== null) window.clearTimeout(this.giftQuestTimer);
     if (this.killBannerTimer !== null) window.clearTimeout(this.killBannerTimer);
+    if (this.randomEventBannerTimer !== null) window.clearTimeout(this.randomEventBannerTimer);
+    this.eventFxList = [];
+    this.lanternBurstFx = [];
 
     window.removeEventListener('resize', this.boundResize);
     document.removeEventListener('visibilitychange', this.boundVisibilityChange);
