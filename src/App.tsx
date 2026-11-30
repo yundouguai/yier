@@ -89,6 +89,7 @@ const INITIAL_SNAPSHOT: GameHudSnapshot = {
   armedSixDie: false,
   armedTwinDice: false,
   armedRefuel: false,
+  lanternExtraRoll: false,
   pendingItemTarget: null,
   targetChoices: [],
   shopOffer: null,

@@ -11,7 +11,10 @@ import {
   ITEM_ORDER,
   ItemType,
   LanternKind,
+  RANDOM_EVENT_DEFS,
+  RANDOM_EVENT_ORDER,
   RandomEventId,
+  RandomEventTheme,
   TimeOfDay,
 } from '../game/constants';
 import { CharacterAvatar } from './CharacterAvatar';
@@ -1299,10 +1302,10 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                 </div>
                 <div className="mb-1 flex flex-wrap gap-1">
                   {([
-                    ['koiTailwind', '🎏全局顺风'],
-                    ['wishDirect', '✨全局直达'],
-                    ['headwind', '🍃全局逆风'],
-                    ['flightRest', '☁️航线午歇'],
+                    ['koiTailwind', '🎏锦鲤衔风'],
+                    ['wishDirect', '🏮花灯许愿'],
+                    ['headwind', '🍃穿堂风'],
+                    ['flightRest', '☁️仙鹤歇翅'],
                     ['cityFireworks', '🎆满城烟火'],
                   ] as [RandomEventId, string][]).map(([evId, evLabel]) => (
                     <button
@@ -1317,12 +1320,12 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                 </div>
                 <div className="flex flex-wrap gap-1">
                   {([
-                    ['swapPos', '🔀乾坤换位'],
-                    ['windBoost', '🌪️顺风+4'],
-                    ['luckyExtra', '🎲福运连投'],
-                    ['gardenBox', '🎁游园盲盒'],
-                    ['beeDetour', '🐝蜂群绕路'],
-                    ['honeyNap', '🍯贪吃打盹'],
+                    ['swapPos', '✨星光换位'],
+                    ['windBoost', '🌪️清风踏云'],
+                    ['luckyExtra', '🎲吉星连掷'],
+                    ['gardenBox', '🎁百宝箱'],
+                    ['beeDetour', '🐝小黄蜂'],
+                    ['honeyNap', '🍯醉蜂蜜'],
                   ] as [RandomEventId, string][]).map(([evId, evLabel]) => (
                     <button
                       key={evId}
@@ -1375,9 +1378,13 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                   setEmoteOpen(false);
                   onActionPod();
                 }}
-                title="点击掷骰子"
+                title={snap.lanternExtraRoll ? '吉星连掷！免费再掷一次' : '点击掷骰子'}
                 key={`die-${snap.hudDiePopKey}`}
-                className={`grid h-12 w-12 md:h-[52px] md:w-[52px] shrink-0 grid-cols-3 grid-rows-3 gap-1 rounded-[13px] border-2 border-[#d5c7b0] bg-gradient-to-b from-[#fffdf9] to-[#f3ebdc] p-1.5 shadow-[inset_0_-3px_0_#dfd2bc,0_3px_8px_rgba(0,0,0,0.12)] transition-transform hover:scale-105 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:scale-100 ${
+                className={`relative grid h-12 w-12 md:h-[52px] md:w-[52px] shrink-0 grid-cols-3 grid-rows-3 gap-1 rounded-[13px] border-2 bg-gradient-to-b from-[#fffdf9] to-[#f3ebdc] p-1.5 transition-transform hover:scale-105 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:scale-100 ${
+                  snap.lanternExtraRoll
+                    ? 'border-amber-400 ring-2 ring-amber-300/80 shadow-[0_0_18px_rgba(245,158,11,0.55),inset_0_-3px_0_#dfd2bc]'
+                    : 'border-[#d5c7b0] shadow-[inset_0_-3px_0_#dfd2bc,0_3px_8px_rgba(0,0,0,0.12)]'
+                } ${
                   snap.hudDieRolling
                     ? 'anim-die-spin'
                     : snap.hudDiePopKey > 0
@@ -1395,6 +1402,11 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                     }`}
                   />
                 ))}
+                {snap.lanternExtraRoll && (
+                  <span className="pointer-events-none absolute -top-2 -right-2 rounded-full border border-amber-200 bg-gradient-to-r from-amber-500 to-orange-500 px-1.5 py-0.5 text-[9px] font-black text-white shadow">
+                    吉星
+                  </span>
+                )}
               </button>
 
               {secondDieFace !== null && (
@@ -1484,7 +1496,11 @@ export const GameHUD: React.FC<GameHUDProps> = ({
               {snap.armedRefuel && snap.turnUsedAtkDef && (
                 <span className="inline-flex items-center gap-1 rounded-xl border border-emerald-400 bg-emerald-50 px-2.5 py-1 text-[10px] font-extrabold text-emerald-800 ring-2 ring-emerald-200">
                   <ItemIcon item="refuel" size={16} />
-                  <span>再来一口小饼干（已自动选中 · 本次投骰生效）</span>
+                  <span>
+                    {snap.lanternExtraRoll
+                      ? '再来一口小饼干（已备好 · 吉星连掷后触发）'
+                      : '再来一口小饼干（已备好 · 奖励连掷后触发）'}
+                  </span>
                 </span>
               )}
 
@@ -2011,8 +2027,74 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                 </section>
 
                 <section className="border-t border-slate-100 pt-4">
+                  <h4 className="mb-2 text-xs font-bold tracking-wide text-emerald-700">
+                    04. 问号奇遇灯笼图鉴
+                  </h4>
+                  <ul className="space-y-1.5 text-slate-600">
+                    <li className="flex gap-2.5">
+                      <span className="shrink-0 font-semibold text-amber-700">双色灯笼</span>
+                      <span>
+                        踩中棋盘上的灯笼即可触发。<b className="text-amber-700">金色灯笼</b>必出好事（增益/祝福）；<b className="text-purple-700">紫色灯笼</b>为随机盲盒（增益、整蛊或全局事件均有机会出现）。
+                      </span>
+                    </li>
+                    <li className="flex gap-2.5">
+                      <span className="shrink-0 font-semibold text-slate-800">生效范围</span>
+                      <span>
+                        <b className="text-slate-900">个人事件</b>仅对触发的小熊（或整叠叠叠乐）生效；<b className="text-slate-900">全局事件</b>对全员生效，场上同时最多存在 1 个。
+                      </span>
+                    </li>
+                  </ul>
+                  <div className="mt-3 overflow-hidden rounded-xl border border-slate-200">
+                    <table className="w-full border-collapse text-left text-xs">
+                      <thead>
+                        <tr className="bg-slate-50 text-slate-700 border-b border-slate-200">
+                          <th className="px-2.5 py-2 font-bold whitespace-nowrap">奇遇</th>
+                          <th className="px-2.5 py-2 font-bold whitespace-nowrap">性质</th>
+                          <th className="px-2.5 py-2 font-bold">效果</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100 bg-white">
+                        {RANDOM_EVENT_ORDER.map((evId) => {
+                          const ev = RANDOM_EVENT_DEFS[evId];
+                          const pillClass =
+                            ev.scope === 'global'
+                              ? ev.tendency === 'boost'
+                                ? 'bg-amber-50 text-amber-700 border-amber-200'
+                                : 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                              : ev.tendency === 'boost'
+                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                : ev.tendency === 'brake'
+                                  ? 'bg-rose-50 text-rose-700 border-rose-200'
+                                  : 'bg-purple-50 text-purple-700 border-purple-200';
+                          return (
+                            <tr key={evId}>
+                              <td className="px-2.5 py-2 font-bold text-slate-800 whitespace-nowrap">
+                                <span className="inline-flex items-center gap-1.5">
+                                  <span>{ev.icon}</span>
+                                  <span>{ev.name}</span>
+                                </span>
+                              </td>
+                              <td className="px-2.5 py-2 whitespace-nowrap">
+                                <span
+                                  className={`inline-block rounded border px-1.5 py-0.5 text-[10px] font-bold ${pillClass}`}
+                                >
+                                  {ev.badgeText}
+                                </span>
+                              </td>
+                              <td className="px-2.5 py-2 text-slate-600 leading-snug">
+                                {ev.shortDesc}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+
+                <section className="border-t border-slate-100 pt-4">
                   <h4 className="mb-2.5 text-xs font-bold tracking-wide text-emerald-700">
-                    04. 快捷操控与视角
+                    05. 快捷操控与视角
                   </h4>
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 text-xs text-slate-600">
                     <div className="flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2">
@@ -2115,83 +2197,150 @@ export const GameHUD: React.FC<GameHUDProps> = ({
           </div>
         )}
 
-        {/* 全局奇遇 BUFF 常驻状态栏（只要全局效果生效就一直显示详情与剩余轮数） */}
+        {/* 全局奇遇 BUFF 常驻状态栏（降噪单行磨砂质感，等宽倒计时清晰展示） */}
         {snap.activeGlobalEvent && (
           <div className="pointer-events-none fixed inset-x-0 top-2.5 md:top-3 z-30 flex justify-center px-3">
             <div
-              className="pointer-events-auto flex max-w-[92vw] items-center gap-2 rounded-2xl px-3.5 py-1.5 md:px-4 md:py-2 text-white shadow-xl backdrop-blur-md"
+              className="pointer-events-auto flex max-w-[92vw] items-center gap-2 rounded-xl px-3.5 py-1.5 md:px-4 md:py-2 text-white shadow-xl backdrop-blur-md"
               style={{
-                background: `linear-gradient(135deg, ${snap.activeGlobalEvent.accentColor}ee, rgba(32, 22, 48, 0.94))`,
-                border: '1.5px solid rgba(255, 232, 168, 0.85)',
-                boxShadow: `0 8px 24px rgba(0,0,0,0.28), 0 0 18px ${snap.activeGlobalEvent.accentColor}44`,
+                background: 'rgba(18, 22, 34, 0.86)',
+                border: `1.5px solid ${snap.activeGlobalEvent.accentColor}cc`,
+                boxShadow: `0 8px 24px rgba(0,0,0,0.28), 0 0 18px ${snap.activeGlobalEvent.accentColor}38`,
               }}
             >
               <span className="text-base md:text-lg leading-none">{snap.activeGlobalEvent.icon}</span>
-              <span className="shrink-0 rounded-full bg-white/20 px-1.5 py-0.5 text-[10px] font-extrabold tracking-wide">
-                全局 BUFF
+              <span
+                className="shrink-0 text-[11px] font-bold tracking-wide"
+                style={{ color: snap.activeGlobalEvent.accentColor }}
+              >
+                {snap.activeGlobalEvent.isFallback ? '盛景奇遇' : '全局奇遇'}
               </span>
-              <span className="shrink-0 text-[12px] md:text-[13px] font-black">
+              <span aria-hidden="true" className="text-white/30">·</span>
+              <span className="shrink-0 text-[12px] md:text-[13px] font-black text-white">
                 {snap.activeGlobalEvent.name}
               </span>
-              <span className="truncate text-[11px] md:text-[12px] font-semibold text-amber-50/95">
+              <span aria-hidden="true" className="hidden sm:inline text-white/30">·</span>
+              <span className="hidden sm:inline truncate text-[11px] md:text-[12px] font-medium text-slate-200/95">
                 {snap.activeGlobalEvent.shortDesc}
               </span>
-              <span className="shrink-0 rounded-full bg-black/30 px-2 py-0.5 text-[10.5px] font-extrabold tabular-nums text-amber-200">
-                {snap.activeGlobalEvent.isFallback ? '本阶段常驻' : `剩 ${snap.activeGlobalEvent.remainingRounds} 轮`}
+              <span className="ml-1 shrink-0 rounded-md bg-white/12 px-2 py-0.5 text-[11px] font-extrabold tabular-nums text-amber-200">
+                {snap.activeGlobalEvent.isFallback
+                  ? '加速中'
+                  : `全员剩 ${snap.activeGlobalEvent.remainingRounds} 轮`}
               </span>
             </div>
           </div>
         )}
 
-        {/* 问号奇遇灯笼 · 非阻塞古风流光过场横幅（绝不拦截点击，不占用下家操作时间） */}
+        {/* 问号奇遇灯笼 · 主题化非阻塞流光过场横幅（4套包装皮肤，绝不拦截点击） */}
         {snap.randomEventBanner && (() => {
           const b = snap.randomEventBanner;
-          const isGood = b.lanternKind === 'good';
+          const themeMap: Record<
+            RandomEventTheme,
+            {
+              bg: string;
+              border: string;
+              shadow: string;
+              shimmer: string;
+              line: string;
+              orbBg: string;
+              svgFill: string;
+              svgStroke: string;
+              qStroke: string;
+              metaColor: string;
+              textShadow: string;
+              label: string;
+            }
+          > = {
+            auspicious: {
+              bg: 'linear-gradient(135deg, rgba(56, 29, 10, 0.94) 0%, rgba(96, 51, 14, 0.95) 52%, rgba(44, 22, 8, 0.94) 100%)',
+              border: '1.5px solid rgba(255, 214, 102, 0.92)',
+              shadow: '0 14px 36px rgba(0,0,0,0.36), 0 0 28px rgba(255, 196, 62, 0.42)',
+              shimmer: 'linear-gradient(90deg, transparent, rgba(255, 240, 178, 0.44), transparent)',
+              line: 'linear-gradient(90deg, transparent, #ffe28a, transparent)',
+              orbBg: 'radial-gradient(circle, rgba(255, 214, 92, 0.36) 0%, rgba(255, 168, 38, 0.08) 72%)',
+              svgFill: 'rgba(255, 212, 92, 0.5)',
+              svgStroke: '#ffe285',
+              qStroke: '#b86200',
+              metaColor: '#ffe494',
+              textShadow: '0 2px 10px rgba(255, 196, 62, 0.55)',
+              label: '金色福运灯',
+            },
+            festival: {
+              bg: 'linear-gradient(135deg, rgba(72, 16, 22, 0.95) 0%, rgba(118, 28, 34, 0.95) 52%, rgba(62, 18, 20, 0.95) 100%)',
+              border: '1.5px solid rgba(255, 178, 128, 0.92)',
+              shadow: '0 14px 36px rgba(0,0,0,0.4), 0 0 30px rgba(239, 68, 68, 0.48)',
+              shimmer: 'linear-gradient(90deg, transparent, rgba(255, 220, 180, 0.45), transparent)',
+              line: 'linear-gradient(90deg, transparent, #ffb4a2, #ffe08a, transparent)',
+              orbBg: 'radial-gradient(circle, rgba(255, 130, 100, 0.38) 0%, rgba(235, 70, 70, 0.08) 72%)',
+              svgFill: 'rgba(255, 118, 102, 0.52)',
+              svgStroke: '#ffd3a8',
+              qStroke: '#9c2020',
+              metaColor: '#ffd2b8',
+              textShadow: '0 2px 12px rgba(255, 115, 95, 0.6)',
+              label: '盛景庆典灯',
+            },
+            weather: {
+              bg: 'linear-gradient(135deg, rgba(19, 32, 58, 0.95) 0%, rgba(34, 58, 98, 0.95) 52%, rgba(20, 36, 62, 0.95) 100%)',
+              border: '1.5px solid rgba(147, 197, 253, 0.88)',
+              shadow: '0 14px 36px rgba(0,0,0,0.38), 0 0 26px rgba(96, 165, 250, 0.4)',
+              shimmer: 'linear-gradient(90deg, transparent, rgba(191, 219, 254, 0.38), transparent)',
+              line: 'linear-gradient(90deg, transparent, #93c5fd, #bae6fd, transparent)',
+              orbBg: 'radial-gradient(circle, rgba(125, 185, 255, 0.34) 0%, rgba(96, 165, 250, 0.06) 72%)',
+              svgFill: 'rgba(130, 182, 255, 0.46)',
+              svgStroke: '#dbeafe',
+              qStroke: '#1e3a8a',
+              metaColor: '#bfdbfe',
+              textShadow: '0 2px 10px rgba(96, 165, 250, 0.5)',
+              label: '天象星灯',
+            },
+            mischief: {
+              bg: 'linear-gradient(135deg, rgba(28, 19, 54, 0.95) 0%, rgba(56, 33, 98, 0.95) 50%, rgba(22, 42, 68, 0.95) 100%)',
+              border: '1.5px solid rgba(190, 142, 255, 0.92)',
+              shadow: '0 14px 36px rgba(0,0,0,0.38), 0 0 28px rgba(164, 112, 255, 0.46)',
+              shimmer: 'linear-gradient(90deg, transparent, rgba(160, 232, 255, 0.38), transparent)',
+              line: 'linear-gradient(90deg, transparent, #c79bff, #7ae6ff, transparent)',
+              orbBg: 'radial-gradient(circle, rgba(186, 126, 255, 0.38) 0%, rgba(92, 216, 255, 0.08) 72%)',
+              svgFill: 'rgba(176, 122, 255, 0.48)',
+              svgStroke: '#b4f0ff',
+              qStroke: '#4a2388',
+              metaColor: '#dfc6ff',
+              textShadow: '0 2px 10px rgba(164, 118, 255, 0.6)',
+              label: '星紫奇遇灯',
+            },
+          };
+          const st = themeMap[b.theme ?? (b.lanternKind === 'good' ? 'auspicious' : 'mischief')];
           return (
             <div
               key={b.key}
               className="pointer-events-none fixed inset-x-0 top-16 md:top-20 z-40 flex justify-center px-3"
             >
               <div
-                className="relative overflow-hidden rounded-[22px] px-4 py-2.5 md:px-6 md:py-3.5 max-w-[92vw] md:max-w-[520px]"
+                className="relative overflow-hidden rounded-[20px] px-4 py-2.5 md:px-6 md:py-3.5 max-w-[92vw] md:max-w-[520px]"
                 style={{
-                  background: isGood
-                    ? 'linear-gradient(135deg, rgba(52, 27, 10, 0.94) 0%, rgba(92, 47, 14, 0.95) 52%, rgba(44, 22, 8, 0.94) 100%)'
-                    : 'linear-gradient(135deg, rgba(28, 19, 54, 0.94) 0%, rgba(56, 33, 98, 0.95) 50%, rgba(22, 42, 68, 0.94) 100%)',
-                  border: isGood
-                    ? '2px solid rgba(255, 214, 102, 0.92)'
-                    : '2px solid rgba(190, 142, 255, 0.92)',
-                  boxShadow: isGood
-                    ? '0 14px 36px rgba(0, 0, 0, 0.36), 0 0 28px rgba(255, 196, 62, 0.45), inset 0 1px 0 rgba(255, 244, 200, 0.45)'
-                    : '0 14px 36px rgba(0, 0, 0, 0.38), 0 0 28px rgba(164, 112, 255, 0.46), inset 0 1px 0 rgba(220, 204, 255, 0.42)',
-                  animation: 'mysteryBannerEnter 2.35s cubic-bezier(0.22, 1, 0.36, 1) forwards',
+                  background: st.bg,
+                  border: st.border,
+                  boxShadow: st.shadow,
+                  animation: `mysteryBannerEnter ${b.durationMs ?? 3300}ms cubic-bezier(0.22, 1, 0.36, 1) forwards`,
                 }}
               >
                 <div
                   className="pointer-events-none absolute inset-y-0 left-0 w-1/3"
                   style={{
-                    background: isGood
-                      ? 'linear-gradient(90deg, transparent, rgba(255, 240, 178, 0.42), transparent)'
-                      : 'linear-gradient(90deg, transparent, rgba(160, 232, 255, 0.38), transparent)',
-                    animation: 'mysteryShimmerSweep 1.65s ease-out forwards',
+                    background: st.shimmer,
+                    animation: `mysteryShimmerSweep ${Math.round((b.durationMs ?? 3300) * 0.65)}ms ease-out forwards`,
                   }}
                 />
                 <div
                   className="pointer-events-none absolute inset-x-6 top-1 h-[1.5px] opacity-65"
-                  style={{
-                    background: isGood
-                      ? 'linear-gradient(90deg, transparent, #ffe28a, transparent)'
-                      : 'linear-gradient(90deg, transparent, #c79bff, #7ae6ff, transparent)',
-                  }}
+                  style={{ background: st.line }}
                 />
 
                 <div className="relative flex items-center gap-3 md:gap-4">
                   <div
                     className="relative flex h-12 w-12 md:h-14 md:w-14 shrink-0 items-center justify-center rounded-2xl"
                     style={{
-                      background: isGood
-                        ? 'radial-gradient(circle, rgba(255, 214, 92, 0.36) 0%, rgba(255, 168, 38, 0.08) 72%)'
-                        : 'radial-gradient(circle, rgba(186, 126, 255, 0.38) 0%, rgba(92, 216, 255, 0.08) 72%)',
+                      background: st.orbBg,
                       animation: 'mysteryLanternSwing 1.4s ease-in-out infinite',
                     }}
                   >
@@ -2202,8 +2351,8 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                         cy="26"
                         rx="16"
                         ry="18"
-                        fill={isGood ? 'rgba(255, 212, 92, 0.48)' : 'rgba(176, 122, 255, 0.48)'}
-                        stroke={isGood ? '#ffe285' : '#b4f0ff'}
+                        fill={st.svgFill}
+                        stroke={st.svgStroke}
                         strokeWidth="2.2"
                       />
                       <rect x="17" y="43" width="14" height="4" rx="2" fill="#5c3620" />
@@ -2214,8 +2363,8 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                         textAnchor="middle"
                         fontSize="20"
                         fontWeight="900"
-                        fill={isGood ? '#fff9d6' : '#f2e8ff'}
-                        stroke={isGood ? '#b86200' : '#4a2388'}
+                        fill="#fff9ec"
+                        stroke={st.qStroke}
                         strokeWidth="1.2"
                       >
                         ?
@@ -2230,35 +2379,22 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                   </div>
 
                   <div className="min-w-0 flex-1">
-                    <div className="mb-0.5 flex flex-wrap items-center gap-1.5">
-                      <span
-                        className="rounded-full px-2 py-0.5 text-[10px] md:text-[11px] font-extrabold tracking-wide"
-                        style={{
-                          background: isGood ? 'rgba(255, 206, 74, 0.24)' : 'rgba(176, 126, 255, 0.26)',
-                          color: isGood ? '#ffe694' : '#dfc6ff',
-                          border: isGood
-                            ? '1px solid rgba(255, 214, 102, 0.5)'
-                            : '1px solid rgba(196, 152, 255, 0.5)',
-                        }}
-                      >
-                        {isGood ? '金色福运灯 · ' : '星紫奇遇灯 · '}
-                        {b.badgeText}
-                      </span>
-                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-white/80">
-                        <CharacterAvatar charKey={b.actorCharKey} size={16} />
-                        {b.actorName} 触发
+                    <div className="mb-0.5 flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+                      <span style={{ color: st.metaColor }}>{b.labelOverride ?? st.label}</span>
+                      <span aria-hidden="true" className="text-white/35">·</span>
+                      <span style={{ color: st.metaColor }}>{b.badgeOverride ?? b.badgeText}</span>
+                      <span aria-hidden="true" className="text-white/35">·</span>
+                      <span className="inline-flex items-center gap-1 text-white/85">
+                        <CharacterAvatar charKey={b.actorCharKey} size={15} />
+                        {b.actorName} {b.actionLabel ?? '触发'}
                       </span>
                     </div>
                     <div
                       className="flex items-center gap-1.5 text-[17px] md:text-[20px] font-black tracking-wide text-white"
-                      style={{
-                        textShadow: isGood
-                          ? '0 2px 10px rgba(255, 196, 62, 0.55)'
-                          : '0 2px 10px rgba(164, 118, 255, 0.6)',
-                      }}
+                      style={{ textShadow: st.textShadow }}
                     >
                       <span>{b.icon}</span>
-                      <span>{b.name}</span>
+                      <span>{b.titleOverride ?? b.name}</span>
                     </div>
                     <div className="mt-0.5 text-[12px] md:text-[13px] font-semibold leading-snug text-amber-50/90">
                       {b.detailText}

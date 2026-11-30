@@ -320,6 +320,11 @@ export interface WorldRefs {
     phase: number;
     curScale: number;
   }[];
+  flightRouteLines?: {
+    line: THREE.Line;
+    mat: THREE.LineDashedMaterial;
+    baseColor: number;
+  }[];
   mysteryLanterns?: {
     group: THREE.Group;
     lanternBody: THREE.Group;
@@ -328,7 +333,11 @@ export interface WorldRefs {
     qMat: THREE.MeshBasicMaterial;
     ringMat: THREE.MeshBasicMaterial;
     outerRingMat: THREE.MeshBasicMaterial;
+    haloRing: THREE.Mesh;
+    haloRingMat: THREE.MeshBasicMaterial;
     groundRing: THREE.Mesh;
+    kind: 'good' | 'random';
+    spawnAtMs: number;
     setKind: (kind: 'good' | 'random') => void;
     phase: number;
   }[];
@@ -3460,6 +3469,7 @@ export function buildAncientWorld(
 
   const planeMarks: THREE.Group[] = [];
   const flightHoverPlanes: NonNullable<WorldRefs['flightHoverPlanes']> = [];
+  const flightRouteLines: NonNullable<WorldRefs['flightRouteLines']> = [];
   players.forEach((P, pIdx) => {
     const a = RING[(P.start + 2 + FLIGHT_FROM) % 52];
     const b = RING[(P.start + 2 + FLIGHT_FROM + FLIGHT_STEP) % 52];
@@ -3467,20 +3477,22 @@ export function buildAncientWorld(
     const e = new THREE.Vector3(b[0], 0.15, b[1]);
     const mid = s.clone().lerp(e, 0.5);
     mid.y = 1.15;
+    const lineMat = new THREE.LineDashedMaterial({
+      color: lineOf(P),
+      dashSize: 0.3,
+      gapSize: 0.18,
+      transparent: true,
+      opacity: 0.95,
+    });
     const line = new THREE.Line(
       new THREE.BufferGeometry().setFromPoints(
         new THREE.QuadraticBezierCurve3(s, mid, e).getPoints(36),
       ),
-      new THREE.LineDashedMaterial({
-        color: lineOf(P),
-        dashSize: 0.3,
-        gapSize: 0.18,
-        transparent: true,
-        opacity: 0.95,
-      }),
+      lineMat,
     );
     line.computeLineDistances();
     scene.add(line);
+    flightRouteLines.push({ line, mat: lineMat, baseColor: lineOf(P) });
 
     const fyaw = Math.atan2(b[0] - a[0], b[1] - a[1]);
     const takeoffPadGroup = new THREE.Group();
@@ -7385,37 +7397,30 @@ export function buildAncientWorld(
     const outerRingMat = new THREE.MeshBasicMaterial({
       color: 0xffe49c,
       transparent: true,
-      opacity: 0.28,
+      opacity: 0.34,
       side: THREE.DoubleSide,
       depthWrite: false,
     });
-    const outerRing = new THREE.Mesh(new THREE.RingGeometry(0.32, 0.36, 28), outerRingMat);
+    const outerRing = new THREE.Mesh(new THREE.RingGeometry(0.32, 0.37, 28), outerRingMat);
     outerRing.rotation.x = -Math.PI / 2;
     outerRing.position.y = 0.126;
     group.add(outerRing);
 
+    // 环绕灯身的差异化星环（金灯水平鎏金星环，紫灯斜倾双色魔幻星环）
+    const haloRingMat = new THREE.MeshBasicMaterial({
+      color: 0xffe17d,
+      transparent: true,
+      opacity: 0.68,
+      depthWrite: false,
+    });
+    const haloRing = new THREE.Mesh(new THREE.TorusGeometry(0.31, 0.011, 8, 28), haloRingMat);
+    haloRing.rotation.x = Math.PI / 2;
+    haloRing.renderOrder = 6;
+    lanternBody.add(haloRing);
+
     scene.add(group);
 
-    const setKind = (kind: 'good' | 'random') => {
-      if (kind === 'good') {
-        shellMat.color.setHex(0xffe6ab);
-        shellMat.emissive.setHex(0xffb52e);
-        coreMat.color.setHex(0xffe27a);
-        qMat.map = qTexGood;
-        ringMat.color.setHex(0xffc947);
-        outerRingMat.color.setHex(0xffe7a8);
-      } else {
-        shellMat.color.setHex(0xdac4ff);
-        shellMat.emissive.setHex(0x9b5cff);
-        coreMat.color.setHex(0x8ae6ff);
-        qMat.map = qTexRandom;
-        ringMat.color.setHex(0xa86bff);
-        outerRingMat.color.setHex(0x7be0ff);
-      }
-      qMat.needsUpdate = true;
-    };
-
-    mysteryLanterns.push({
+    const lanternEntry: NonNullable<WorldRefs['mysteryLanterns']>[number] = {
       group,
       lanternBody,
       shellMat,
@@ -7423,10 +7428,40 @@ export function buildAncientWorld(
       qMat,
       ringMat,
       outerRingMat,
+      haloRing,
+      haloRingMat,
       groundRing,
-      setKind,
+      kind: 'good',
+      spawnAtMs: 0,
+      setKind: (kind: 'good' | 'random') => {
+        lanternEntry.kind = kind;
+        if (kind === 'good') {
+          shellMat.color.setHex(0xffe6ab);
+          shellMat.emissive.setHex(0xffb52e);
+          shellMat.emissiveIntensity = 0.65;
+          coreMat.color.setHex(0xffe27a);
+          qMat.map = qTexGood;
+          ringMat.color.setHex(0xffc947);
+          outerRingMat.color.setHex(0xffe7a8);
+          haloRingMat.color.setHex(0xffe17d);
+          haloRing.rotation.set(Math.PI / 2, 0, 0);
+        } else {
+          shellMat.color.setHex(0xdac4ff);
+          shellMat.emissive.setHex(0x9b5cff);
+          shellMat.emissiveIntensity = 0.62;
+          coreMat.color.setHex(0x8ae6ff);
+          qMat.map = qTexRandom;
+          ringMat.color.setHex(0xa86bff);
+          outerRingMat.color.setHex(0x7be0ff);
+          haloRingMat.color.setHex(0x7ee3ff);
+          haloRing.rotation.set(Math.PI / 2.6, 0.35, 0);
+        }
+        qMat.needsUpdate = true;
+      },
       phase: li * 1.57,
-    });
+    };
+
+    mysteryLanterns.push(lanternEntry);
   }
 
   return {
@@ -7465,6 +7500,7 @@ export function buildAncientWorld(
     shopRingIndices,
     shopSignSways,
     flightHoverPlanes,
+    flightRouteLines,
     mysteryLanterns,
     lotusList,
     willowDrapeList,

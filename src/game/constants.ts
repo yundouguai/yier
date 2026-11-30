@@ -504,6 +504,8 @@ export interface HudEmoteEvent {
 
 export type LanternKind = 'good' | 'random';
 
+export type RandomEventTheme = 'auspicious' | 'festival' | 'weather' | 'mischief';
+
 export type RandomEventId =
   | 'headwind'
   | 'flightRest'
@@ -523,8 +525,10 @@ export interface RandomEventDef {
   icon: string;
   scope: 'global' | 'personal';
   tendency: 'brake' | 'fun' | 'boost';
+  theme: RandomEventTheme;
   durationRounds: number;
   shortDesc: string;
+  codexHint: string;
   accentColor: string;
   badgeText: string;
 }
@@ -532,127 +536,163 @@ export interface RandomEventDef {
 export const STAGE_ROUND_BUDGETS = [12, 8, 8, 12] as const;
 export const STAGE_CUM_TARGETS = [12, 20, 28, 40] as const;
 
+export const RANDOM_EVENT_ORDER: RandomEventId[] = [
+  'koiTailwind',
+  'wishDirect',
+  'windBoost',
+  'luckyExtra',
+  'cityFireworks',
+  'gardenBox',
+  'swapPos',
+  'beeDetour',
+  'honeyNap',
+  'headwind',
+  'flightRest',
+];
+
 export const RANDOM_EVENT_DEFS: Record<RandomEventId, RandomEventDef> = {
   headwind: {
     id: 'headwind',
-    name: '逆风轻拂',
+    name: '古城穿堂风',
     icon: '🍃',
     scope: 'global',
     tendency: 'brake',
+    theme: 'weather',
     durationRounds: 2,
-    shortDesc: '全员外圈每次移动步数 -1（最低走 1 格）',
-    accentColor: '#5b82c7',
-    badgeText: '全局 · 2轮',
+    shortDesc: '全员外圈每次步数 -1，最低走 1 格（持续 2 轮）',
+    codexHint: '全员外圈步数 -1（持续 2 轮）',
+    accentColor: '#4f78c4',
+    badgeText: '全局干扰',
   },
   flightRest: {
     id: 'flightRest',
-    name: '航线午歇',
+    name: '仙鹤歇翅中',
     icon: '☁️',
     scope: 'global',
     tendency: 'brake',
+    theme: 'weather',
     durationRounds: 2,
-    shortDesc: '4 条飞行航线临时停飞，落起飞格改为普通同色跳',
-    accentColor: '#6b7ec7',
-    badgeText: '全局 · 2轮',
+    shortDesc: '4 条航线暂停直飞，落格改为普通同色跳（持续 2 轮）',
+    codexHint: '航线暂停直飞（持续 2 轮）',
+    accentColor: '#5c72b8',
+    badgeText: '全局干扰',
   },
   koiTailwind: {
     id: 'koiTailwind',
-    name: '锦鲤顺风',
+    name: '锦鲤衔风来',
     icon: '🎏',
     scope: 'global',
     tendency: 'boost',
+    theme: 'auspicious',
     durationRounds: 2,
-    shortDesc: '全员外圈落点顺风 +2 格，基地 4/5/6 均可起飞',
+    shortDesc: '全员外圈步数 +2，基地掷出 4/5/6 均可起飞（持续 2 轮）',
+    codexHint: '全员外圈 +2 且 4/5/6 可起飞（持续 2 轮）',
     accentColor: '#e58e26',
-    badgeText: '全局 · 2轮',
+    badgeText: '全局增益',
   },
   wishDirect: {
     id: 'wishDirect',
-    name: '许愿直达',
-    icon: '✨',
+    name: '花灯许愿夜',
+    icon: '🏮',
     scope: 'global',
     tendency: 'boost',
+    theme: 'auspicious',
     durationRounds: 2,
-    shortDesc: '终点走廊溢出不再反弹，外圈踩踏改为友好借过',
+    shortDesc: '终点走廊溢出不再反弹，外圈相遇改为友好借过不踩人（持续 2 轮）',
+    codexHint: '终点免反弹、外圈不踩人（持续 2 轮）',
     accentColor: '#e85d75',
-    badgeText: '全局 · 2轮',
+    badgeText: '全局增益',
   },
   beeDetour: {
     id: 'beeDetour',
-    name: '蜂群绕路',
+    name: '小黄蜂追追',
     icon: '🐝',
     scope: 'personal',
     tendency: 'brake',
+    theme: 'mischief',
     durationRounds: 0,
-    shortDesc: '小黄蜂追着绕路，当前小熊后退 3 格（泡泡罩可抵挡）',
+    shortDesc: '当前小熊（含整叠叠叠乐）慌乱后退 3 格（泡泡罩可挡）',
+    codexHint: '触发小熊慌乱后退 3 格',
     accentColor: '#d99a26',
-    badgeText: '个人奇遇',
+    badgeText: '个人整蛊',
   },
   honeyNap: {
     id: 'honeyNap',
-    name: '贪吃打盹',
+    name: '蜂蜜醉昏昏',
     icon: '🍯',
     scope: 'personal',
     tendency: 'brake',
+    theme: 'mischief',
     durationRounds: 0,
-    shortDesc: '偷吃蜂蜜犯困，下 1 次掷骰步数 -2（最低走 1 格）',
+    shortDesc: '下 1 次掷骰步数 -2（最低走 1 格）',
+    codexHint: '下次掷骰步数 -2',
     accentColor: '#c97b3e',
-    badgeText: '个人奇遇',
+    badgeText: '个人整蛊',
   },
   gardenBox: {
     id: 'gardenBox',
-    name: '游园盲盒',
+    name: '灯笼百宝箱',
     icon: '🎁',
     scope: 'personal',
     tendency: 'fun',
+    theme: 'mischief',
     durationRounds: 0,
-    shortDesc: '拆开神秘灯笼盲盒，80% 得随机道具 / 20% 摸到旧靴子',
-    accentColor: '#9b6bff',
-    badgeText: '个人盲盒',
+    shortDesc: '80% 获得随机道具卡，20% 摸出陈年旧靴子',
+    codexHint: '80% 得道具 / 20% 摸空靴',
+    accentColor: '#8f5cf6',
+    badgeText: '个人随机',
   },
   swapPos: {
     id: 'swapPos',
-    name: '乾坤换位',
-    icon: '🔀',
+    name: '星光乾坤移',
+    icon: '✨',
     scope: 'personal',
     tendency: 'fun',
+    theme: 'mischief',
     durationRounds: 0,
-    shortDesc: '星光斗转！与场上随机 1 只其他阵营外圈小熊交换位置',
+    shortDesc: '与场上随机 1 只非终点区对手小熊互换位置（无目标时不触发）',
+    codexHint: '与非终点区对手换位',
     accentColor: '#a855f7',
-    badgeText: '个人换位',
+    badgeText: '个人随机',
   },
   windBoost: {
     id: 'windBoost',
-    name: '顺风加步',
+    name: '清风踏云步',
     icon: '🌪️',
     scope: 'personal',
     tendency: 'boost',
+    theme: 'auspicious',
     durationRounds: 0,
-    shortDesc: '踩中清风顺流，当前小熊立刻向前再滑行 4 格',
+    shortDesc: '当前小熊立刻乘风向前滑行 4 格',
+    codexHint: '立刻向前滑行 4 格',
     accentColor: '#1f9d8b',
-    badgeText: '个人福运',
+    badgeText: '个人增益',
   },
   luckyExtra: {
     id: 'luckyExtra',
-    name: '福运连投',
+    name: '吉星连掷令',
     icon: '🎲',
     scope: 'personal',
     tendency: 'boost',
+    theme: 'auspicious',
     durationRounds: 0,
-    shortDesc: '吉星高照！立刻免费获得 1 次额外摇骰机会',
+    shortDesc: '立刻免费获得 1 次额外摇骰机会',
+    codexHint: '免费再掷一次骰子',
     accentColor: '#e88b26',
-    badgeText: '个人福运',
+    badgeText: '个人增益',
   },
   cityFireworks: {
     id: 'cityFireworks',
-    name: '满城烟火',
+    name: '满城烟火起',
     icon: '🎆',
     scope: 'global',
     tendency: 'boost',
+    theme: 'festival',
     durationRounds: 99,
-    shortDesc: '常驻直至进下一阶段：全员外圈 +2 格且终点走廊免反弹',
+    shortDesc: '战局胶着时燃放烟火：全员外圈 +2 格且终点免反弹，期间不被其他全局事件覆盖',
+    codexHint: '战局胶着时全员加速 +2 且终点免反弹',
     accentColor: '#e84d4d',
-    badgeText: '阶段保底',
+    badgeText: '全局增益',
   },
 };
 
@@ -663,6 +703,7 @@ export interface ActiveGlobalEventSnapshot {
   shortDesc: string;
   remainingRounds: number;
   isFallback: boolean;
+  theme: RandomEventTheme;
   accentColor: string;
 }
 
@@ -673,11 +714,17 @@ export interface RandomEventBannerSnapshot {
   icon: string;
   scope: 'global' | 'personal';
   lanternKind: LanternKind;
+  theme: RandomEventTheme;
   badgeText: string;
   actorName: string;
   actorCharKey: CharKey;
   detailText: string;
   accentColor: string;
+  labelOverride?: string;
+  badgeOverride?: string;
+  actionLabel?: string;
+  titleOverride?: string;
+  durationMs?: number;
 }
 
 export interface GameHudSnapshot {
@@ -723,6 +770,7 @@ export interface GameHudSnapshot {
   armedSixDie: boolean;
   armedTwinDice: boolean;
   armedRefuel: boolean;
+  lanternExtraRoll: boolean;
   pendingItemTarget: 'shield' | 'missile' | null;
   targetChoices: ItemTargetChoice[];
   shopOffer: ItemType[] | null;

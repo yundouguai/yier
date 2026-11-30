@@ -204,3 +204,92 @@ export function announceKillStreak(kills: number, speechText: string): void {
     }
   }
 }
+
+export function sndLanternEvent(
+  theme: 'auspicious' | 'festival' | 'weather' | 'mischief',
+  variant?:
+    | 'beeDetour'
+    | 'beeBlocked'
+    | 'honeyNap'
+    | 'gardenBoxItem'
+    | 'gardenBoxBoot'
+    | 'swapPos'
+    | 'windBoost'
+    | 'luckyExtra'
+    | 'flightRest'
+    | 'headwind'
+    | 'cityFireworks'
+    | 'blessing',
+): void {
+  if (muted || !actx) return;
+  if (variant === 'beeDetour') {
+    beep(360, 0.08, 'sawtooth', 0.09, 430, 0);
+    beep(430, 0.08, 'sawtooth', 0.09, 340, 0.08);
+    beep(390, 0.14, 'sawtooth', 0.085, 210, 0.16);
+    return;
+  }
+  if (variant === 'beeBlocked') {
+    beep(520, 0.07, 'sine', 0.11, 780, 0);
+    beep(740, 0.12, 'triangle', 0.12, 920, 0.06);
+    return;
+  }
+  if (variant === 'honeyNap') {
+    beep(440, 0.13, 'sine', 0.11, 392, 0);
+    beep(370, 0.15, 'sine', 0.1, 311, 0.13);
+    beep(294, 0.22, 'sine', 0.09, 247, 0.27);
+    return;
+  }
+  if (variant === 'gardenBoxItem') {
+    beep(523.25, 0.08, 'triangle', 0.11, 659.25, 0);
+    beep(659.25, 0.09, 'triangle', 0.12, 783.99, 0.09);
+    beep(1046.5, 0.2, 'triangle', 0.14, 1174.66, 0.19);
+    return;
+  }
+  if (variant === 'gardenBoxBoot') {
+    beep(523.25, 0.08, 'triangle', 0.11, 587.33, 0);
+    beep(311.13, 0.13, 'sawtooth', 0.085, 246.94, 0.11);
+    beep(233.08, 0.24, 'sawtooth', 0.08, 155.56, 0.24);
+    return;
+  }
+  if (variant === 'swapPos') {
+    [587.33, 739.99, 880, 1174.66].forEach((f, i) => {
+      beep(f, 0.14, 'triangle', 0.11, f * 1.04, i * 0.065);
+    });
+    return;
+  }
+  if (variant === 'windBoost') {
+    playFilteredNoise(0.22, 1450, 1.5, 0.07, 'bandpass', 0);
+    beep(523.25, 0.1, 'triangle', 0.11, 783.99, 0.02);
+    beep(783.99, 0.16, 'triangle', 0.13, 1046.5, 0.11);
+    return;
+  }
+  if (variant === 'luckyExtra') {
+    [659.25, 783.99, 987.77, 1318.5].forEach((f, i) => {
+      beep(f, 0.13, 'triangle', 0.12, undefined, i * 0.07);
+    });
+    return;
+  }
+  if (variant === 'cityFireworks' || theme === 'festival') {
+    beep(440, 0.16, 'sine', 0.1, 980, 0);
+    playFilteredNoise(0.18, 1800, 1.2, 0.09, 'bandpass', 0.15);
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      beep(f, 0.24, 'triangle', 0.12, undefined, 0.16 + i * 0.07);
+    });
+    return;
+  }
+  if (theme === 'weather' || variant === 'headwind' || variant === 'flightRest') {
+    playFilteredNoise(0.24, 980, 1.4, 0.06, 'bandpass', 0);
+    beep(493.88, 0.13, 'sine', 0.1, 440, 0.03);
+    beep(392, 0.18, 'sine', 0.095, 349.23, 0.14);
+    return;
+  }
+  if (theme === 'auspicious' || variant === 'blessing') {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      beep(f, 0.16, 'triangle', 0.12, undefined, i * 0.075);
+    });
+    return;
+  }
+  beep(520, 0.12, 'triangle', 0.12, 680, 0);
+  beep(680, 0.14, 'sine', 0.1, 820, 0.09);
+}
+
