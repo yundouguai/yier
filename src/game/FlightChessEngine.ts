@@ -35,6 +35,7 @@ import {
   ITEM_ORDER,
   ItemTargetChoice,
   ItemType,
+  LanternSpawnNotice,
   MAPS,
   MapConfig,
   MapId,
@@ -221,6 +222,7 @@ export class FlightChessEngine {
   private actionSpeechUntilMs = 0;
   private winnerPid: number | null = null;
   private finishedOrder: number[] = [];
+  private finishedRound: (number | null)[] = [];
   private gmNextDie: number | null = null;
   private gmAutoPlay = false;
   private gameSpeed = 1.0;
@@ -282,12 +284,18 @@ export class FlightChessEngine {
     id: RandomEventId;
     remainingRounds: number;
     isFallback: boolean;
-    actedPidsThisRound?: Set<number>;
-    skipFirstTurnTick?: boolean;
+    activatedRound?: number;
+    pendingEndInfo?: {
+      actorName: string;
+      actorCharKey: CharKey;
+      actionLabel: string;
+    };
   } | null = null;
   private randomEventBanner: RandomEventBannerSnapshot | null = null;
   private randomEventBannerKey = 0;
   private randomEventBannerTimer: number | null = null;
+  private lanternSpawnNotice: LanternSpawnNotice | null = null;
+  private lanternSpawnNoticeKey = 0;
   private honeyNapPending: Record<number, boolean> = {};
   private boardLanterns: { ringIdx: number; kind: LanternKind }[] = [];
   private lastEventRoundTicked = 0;
@@ -468,6 +476,7 @@ export class FlightChessEngine {
     }
     this.offenseScores = this.players.map(() => this.players.map(() => 0));
     this.playerTurnCount = this.players.map(() => 0);
+    this.finishedRound = this.players.map(() => null);
     this.itemLastGainedTurn = this.players.map(() => ({
       sixDie: -99,
       twinDice: -99,
@@ -591,12 +600,11 @@ export class FlightChessEngine {
       missile: 0,
     }));
     this.talentCharges = this.players.map((P) => CHAR_TALENTS[P.key].maxCharges);
-    const basicPool: ItemType[] = ['sixDie', 'twinDice', 'refuel', 'shield'];
     this.players.forEach((P, pid) => {
       if (P.key === 'xiangyu') {
         const granted: ItemType[] = [];
         for (let k = 0; k < 2; k++) {
-          const it = basicPool[Math.floor(Math.random() * basicPool.length)];
+          const it = ITEM_ORDER[Math.floor(Math.random() * ITEM_ORDER.length)];
           this.playerItems[pid][it] = (this.playerItems[pid][it] ?? 0) + 1;
           granted.push(it);
         }
@@ -1237,6 +1245,7 @@ export class FlightChessEngine {
     this.splashDetail = null;
     this.splashTargetCharKey = null;
     this.splashTargetName = null;
+    this.splashKey++;
     this.splashIsHuman = P.type === 'human';
     this.splashVisible = true;
     this.emitSnapshot();
@@ -1461,8 +1470,8 @@ export class FlightChessEngine {
           }
         : null,
       randomEventBanner: this.randomEventBanner,
+      lanternSpawnNotice: this.lanternSpawnNotice,
       players: this.players.map((pl, i) => {
-        const rankIdx = this.finishedOrder.indexOf(i);
         return {
           charKey: pl.key,
           name: pl.name,
@@ -1471,7 +1480,7 @@ export class FlightChessEngine {
           colorHex: toColorHex(pl.color),
           uiColor: pl.uiColor,
           doneCount: this.planesOf(i).filter((p) => p.pos === HOME_END).length,
-          finishRank: rankIdx >= 0 ? rankIdx + 1 : null,
+          finishRank: this.getFinishRank(i),
           active: this.turn === i && this.phase !== 'over' && P !== undefined,
           items: { ...this.playerItems[i] },
           quest: { ...this.playerQuests[i] },
@@ -1881,7 +1890,10 @@ export class FlightChessEngine {
   }
 
   /** 向棋盘追加一批灯笼（绝不消掉已有灯笼；紫灯上限 4、金灯上限 4；每区严格最多 2 盏且带防扎堆最小环路间距） */
-  private addLanternBatch(kinds: LanternKind[]): void {
+  private addLanternBatch(
+    kinds: LanternKind[],
+    opts?: { fx?: boolean; notice?: boolean },
+  ): void {
     const PER_QUAD_MAX = 2;
     const MAX_GOOD = 4;
     const MAX_RANDOM = 4;
@@ -1900,7 +1912,7 @@ export class FlightChessEngine {
     }
 
     const excluded = this.getExcludedLanternRingSet();
-    let changed = false;
+    const spawned: { ringIdx: number; kind: LanternKind }[] = [];
 
     for (const kind of kinds) {
       if (this.boardLanterns.length >= MAX_TOTAL) break;
@@ -1943,12 +1955,35 @@ export class FlightChessEngine {
         quadCounts[pickedQuad] += 1;
         if (kind === 'good') goodCount += 1;
         else randomCount += 1;
-        changed = true;
+        spawned.push({ ringIdx: picked, kind });
       }
     }
 
-    if (changed) {
+    if (spawned.length > 0) {
       this.syncBoardLanternMeshes();
+      if (opts?.fx) {
+        for (const item of spawned) {
+          const tile = RING_TILES[item.ringIdx];
+          if (tile) this.spawnLanternBurst(tile.cx, tile.cz, item.kind);
+        }
+        beep(880, 0.1, 'triangle', 0.095, undefined, 0);
+        beep(1174.66, 0.14, 'triangle', 0.095, undefined, 0.09);
+      }
+      if (opts?.notice) {
+        const goodAdded = spawned.filter((s) => s.kind === 'good').length;
+        const randomAdded = spawned.filter((s) => s.kind === 'random').length;
+        const parts: string[] = [];
+        if (goodAdded > 0) parts.push(`${goodAdded} 盏金色福运灯`);
+        if (randomAdded > 0) parts.push(`${randomAdded} 盏星紫奇遇灯`);
+        const accentColor = goodAdded > 0 ? '#d97706' : '#7c3aed';
+        const noticeText = `🏮 棋盘新刷出 ${parts.join(' + ')}，踩中可触发奇遇！`;
+        this.lanternSpawnNotice = {
+          key: ++this.lanternSpawnNoticeKey,
+          text: noticeText,
+          accentColor,
+        };
+        this.setMsg(noticeText, accentColor, 4200);
+      }
     }
   }
 
@@ -1970,21 +2005,37 @@ export class FlightChessEngine {
       this.stageRounds += 1;
     }
 
-    // 1) 每个阶段初始（第 1 轮）：刷 4 盏纯随机紫灯（紫灯总上限 4、每区最多 2 盏）
+    const notOpening = curRound > 1;
+    // 1) 每个阶段初始（第 1 轮）：刷 4 盏纯随机紫灯（开局第 1 轮静默生成，其余阶段伴随特效与提示）
     if (this.stageRounds === 1) {
-      this.addLanternBatch(['random', 'random', 'random', 'random']);
+      this.addLanternBatch(['random', 'random', 'random', 'random'], {
+        fx: notOpening,
+        notice: notOpening,
+      });
     }
     // 2) 每个阶段中期（预算一半：阶段0第6轮 / 阶段1第4轮 / 阶段2第4轮 / 阶段3第6轮）：补刷纯随机紫灯（紫灯上限 4）
     else if (this.stageRounds === Math.floor(budget / 2)) {
-      this.addLanternBatch(['random', 'random', 'random', 'random']);
+      this.addLanternBatch(['random', 'random', 'random', 'random'], {
+        fx: true,
+        notice: true,
+      });
     }
     // 3) 超过该阶段设定轮数后，每 3 轮再补刷（2 盏金 + 2 盏紫，金/紫各自上限 4、每区最多 2 盏）
     else if (this.stageRounds > budget && (this.stageRounds - (budget + 1)) % 3 === 0) {
-      this.addLanternBatch(['good', 'good', 'random', 'random']);
+      this.addLanternBatch(['good', 'good', 'random', 'random'], {
+        fx: true,
+        notice: true,
+      });
     }
 
-    // 极端阶段兜底：单阶段滞留达到 B[s] + 4（16/12/12/16）自动点亮「满城烟火起」常驻至进入下阶段，并清退普通全局事件
-    if (this.stageRounds >= budget + 4 && !this.activeGlobalEvent?.isFallback) {
+    // 极端阶段兜底：单阶段滞留达到 B[s] + 4（16/12/12/16）且场上无棋子在终点线（51~55）上，
+    // 才在当前轮开始时点亮「满城烟火起」常驻至进入下阶段，并清退普通全局事件
+    const hasPieceOnFinishLane = this.planes.some((p) => p.pos >= 51 && p.pos < HOME_END);
+    if (
+      this.stageRounds >= budget + 4 &&
+      !hasPieceOnFinishLane &&
+      !this.activeGlobalEvent?.isFallback
+    ) {
       this.activeGlobalEvent = { id: 'cityFireworks', remainingRounds: 99, isFallback: true };
       this.syncFlightRouteVisuals();
       this.spawnFireworksVolleyFx();
@@ -3177,8 +3228,7 @@ export class FlightChessEngine {
           id: resolvedId,
           remainingRounds: def.durationRounds,
           isFallback: false,
-          actedPidsThisRound: new Set<number>(),
-          skipFirstTurnTick: !fromGm,
+          activatedRound: Math.max(1, ...this.playerTurnCount),
         };
         this.syncFlightRouteVisuals();
         if (resolvedId === 'koiTailwind') {
@@ -3516,7 +3566,7 @@ export class FlightChessEngine {
   public gmRespawnLanterns(): void {
     if (this.disposed) return;
     this.boardLanterns = [];
-    this.addLanternBatch(['good', 'good', 'random', 'random']);
+    this.addLanternBatch(['good', 'good', 'random', 'random'], { fx: true, notice: false });
     this.setMsg('🏮 GM 已重新刷出 4 盏问号奇遇灯笼（2 金 2 紫）！');
   }
 
@@ -6003,9 +6053,9 @@ export class FlightChessEngine {
       this.diceRig.dice.rotation.y = THREE.MathUtils.lerp(sy, ty + turnsY, ease);
       this.diceRig.dice.rotation.z = THREE.MathUtils.lerp(sz, tz + turnsZ, ease);
       this.diceRig.dice.position.y = DICE_REST_Y + Math.sin(t * Math.PI) * 1.45;
-      if (t < 0.9 && t - lastHudTick > 0.1) {
+      if (t < 0.9 && t - lastHudTick > 0.06) {
         lastHudTick = t;
-        this.hudDieFace = 1 + Math.floor(Math.random() * 6);
+        this.hudDieFace = 1 + ((this.hudDieFace + Math.floor(Math.random() * 5)) % 6);
         this.emitSnapshot();
       }
     });
@@ -6065,9 +6115,9 @@ export class FlightChessEngine {
         THREE.MathUtils.lerp(sy2, ty2 + tY2, ease),
         THREE.MathUtils.lerp(sz2, tz2 + tZ2, ease),
       );
-      if (t < 0.9 && t - lastHudTick > 0.1) {
+      if (t < 0.9 && t - lastHudTick > 0.06) {
         lastHudTick = t;
-        this.hudDieFace = 1 + Math.floor(Math.random() * 6);
+        this.hudDieFace = 1 + ((this.hudDieFace + Math.floor(Math.random() * 5)) % 6);
         this.emitSnapshot();
       }
     });
@@ -7419,6 +7469,7 @@ export class FlightChessEngine {
         p.pos = v;
         this.stampArrival(p);
       });
+    const stackHadShield = stack.some((p) => p.shielded);
     const countExistingAt = (pos: number, includeOthers = false) => {
       if (pos <= 0) return 0;
       if (includeOthers && pos <= 50) {
@@ -7546,6 +7597,13 @@ export class FlightChessEngine {
             q.pos <= 50 &&
             this.ringIndexOf(q) === this.ringIndexOf(plane),
         );
+      const startedOuterForGlobalBoost = plane.pos <= 50;
+      const boostEventId: RandomEventId | null =
+        startedOuterForGlobalBoost && this.hasGlobalEvent('koiTailwind')
+          ? 'koiTailwind'
+          : startedOuterForGlobalBoost && this.hasGlobalEvent('cityFireworks')
+            ? 'cityFireworks'
+            : null;
       let effectiveSteps = die;
       if (this.honeyNapPending[plane.pid]) {
         this.honeyNapPending[plane.pid] = false;
@@ -7553,76 +7611,206 @@ export class FlightChessEngine {
       }
       if (plane.pos <= 50) {
         if (this.hasGlobalEvent('headwind')) effectiveSteps = Math.max(1, effectiveSteps - 1);
-        if (this.hasGlobalEvent('koiTailwind') || this.hasGlobalEvent('cityFireworks')) {
-          effectiveSteps += 2;
-        }
       }
       const noBounce = this.hasGlobalEvent('wishDirect') || this.hasGlobalEvent('cityFireworks');
-      let curStep = plane.pos;
-      let dir = 1;
-      for (let i = 0; i < effectiveSteps; i++) {
-        if (curStep === HOME_END) {
-          if (noBounce) break;
-          dir = -1;
-        } else if (dir === -1 && curStep <= 51) {
-          dir = 1;
-        }
-        curStep += dir;
-        setPos(curStep);
-        if ((leftStart || leftMixedRing) && i === 0) {
-          stack.forEach((p) => (p.animating = true));
-          this.relayout();
-        }
-        const c = this.posToCell(P, curStep);
-        const yaw = curStep === HOME_END ? P.finalYaw : this.faceTravelDir(plane);
-        sndHop();
-        let stepCapturePromise: Promise<number> | null = null;
-        const isLastStep = i === effectiveSteps - 1 || (noBounce && curStep === HOME_END);
-        await hopAll(
-          c,
-          yaw,
-          0.5,
-          460,
-          i % 2 === 0 ? 1 : -1,
-          curStep,
-          'none',
-          isLastStep
-            ? () => {
-                stepCapturePromise = this.captureAt(plane);
-              }
-            : undefined,
-          !isLastStep,
-        );
-        if (this.disposed) return;
-        if (!isLastStep) {
-          await this.sleep(80);
+      const walkSteps = async (stepsCount: number, isInitialWalk: boolean) => {
+        let curStep = plane.pos;
+        let dir = 1;
+        for (let i = 0; i < stepsCount; i++) {
+          if (curStep === HOME_END) {
+            if (noBounce) break;
+            dir = -1;
+          } else if (dir === -1 && curStep <= 51) {
+            dir = 1;
+          }
+          curStep += dir;
+          setPos(curStep);
+          if (isInitialWalk && (leftStart || leftMixedRing) && i === 0) {
+            stack.forEach((p) => (p.animating = true));
+            this.relayout();
+          }
+          const c = this.posToCell(P, curStep);
+          const yaw = curStep === HOME_END ? P.finalYaw : this.faceTravelDir(plane);
+          sndHop();
+          let stepCapturePromise: Promise<number> | null = null;
+          const isLastStep = i === stepsCount - 1 || (noBounce && curStep === HOME_END);
+          await hopAll(
+            c,
+            yaw,
+            0.5,
+            460,
+            i % 2 === 0 ? 1 : -1,
+            curStep,
+            'none',
+            isLastStep
+              ? () => {
+                  stepCapturePromise = this.captureAt(plane);
+                }
+              : undefined,
+            !isLastStep,
+          );
           if (this.disposed) return;
-        } else if (stepCapturePromise) {
-          await stepCapturePromise;
+          if (!isLastStep) {
+            await this.sleep(80);
+            if (this.disposed) return;
+          } else if (stepCapturePromise) {
+            await stepCapturePromise;
+          }
+          if (isLastStep) break;
         }
-        if (isLastStep) break;
-      }
-      if (dir === -1) {
-        this.setMsg(
-          curStep > 50
-            ? `↩️ 点数超出，回弹至航道第 ${curStep - 50} 格`
-            : `↩️ 点数超出，回弹至第 ${curStep} 格`,
-        );
-      }
+        if (dir === -1) {
+          this.setMsg(
+            curStep > 50
+              ? `↩️ 点数超出，回弹至航道第 ${curStep - 50} 格`
+              : `↩️ 点数超出，回弹至第 ${curStep} 格`,
+          );
+        }
+      };
+
+      await walkSteps(effectiveSteps, true);
+      if (this.disposed) return;
 
       const lanternMovedBear = await this.checkMysteryLanternLanding(plane, stack);
 
-      const runSameColorAndFlight = async () => {
-        if (this.disposed || this.lastCaptureRecoilTriggered || lanternMovedBear) return;
-        await this.runSameColorAndFlightForStack(plane, stack, true);
-      };
-
-      const continueAfterDirectShop = async () => {
-        await runSameColorAndFlight();
+      const finishMoveTail = async () => {
         if (this.disposed) return;
+        if (
+          !this.lastCaptureRecoilTriggered &&
+          P.key === 'haiyan' &&
+          (this.talentCharges[plane.pid] ?? 0) > 0 &&
+          plane.pos >= 50 &&
+          plane.pos < HOME_END
+        ) {
+          this.talentCharges[plane.pid] -= 1;
+          await this.sleep(260);
+          if (this.disposed) return;
+          const goalBear = stack[stack.length - 1];
+          const remainingInStack = stack.filter((p) => p !== goalBear);
+          this.camFollowPlane = goalBear;
+          this.camFollowObj = goalBear.mesh;
+          this.setMsg(
+            `🌊 ${P.name} 触发「顺风破蛋」，${stack.length > 1 ? '顶部 1 只小熊' : '首熊'}顺风滑入终点！`,
+            P.uiColor,
+          );
+          this.showPieceSpeech(goalBear, '🌊 触发天赋，走廊直通终点', 3200);
+          beep(740, 0.18, 'triangle', 0.16);
+          goalBear.pos = HOME_END;
+          goalBear.shielded = false;
+          this.stampArrival(goalBear);
+          if (remainingInStack.length > 0 && stackHadShield) {
+            remainingInStack.forEach((p, idx) => (p.shielded = idx === 0));
+          }
+          this.syncShieldVisuals();
+          if (remainingInStack.length > 0) {
+            this.relayout();
+          }
+          const goalCell = this.posToCell(P, HOME_END);
+          await this.hopTo(
+            goalBear,
+            goalCell[0],
+            goalCell[1],
+            P.finalYaw,
+            1.35,
+            720,
+            1,
+            0.12,
+            'frontFlip',
+          );
+        }
+
+        if (this.disposed) return;
+        const goalBears = stack.filter((p) => p.pos === HOME_END);
+        const remainingStack = stack.filter((p) => p.pos !== HOME_END);
+        if (goalBears.length > 0) {
+          goalBears.forEach((p) => (p.shielded = false));
+          if (remainingStack.length > 0 && stackHadShield) {
+            remainingStack.forEach((p, idx) => (p.shielded = idx === 0));
+          }
+          this.syncShieldVisuals();
+          beep(784, 0.2, 'triangle', 0.16);
+          this.setMsg(
+            goalBears.length > 1 ? `🏁 ${goalBears.length} 只小熊一起到达终点！` : '🏁 一只小熊到达终点！',
+          );
+          if (P.type === 'ai') {
+            this.emitAiEmote(plane.pid, 'goal', 1800, undefined, {
+              probMult: 1.25,
+              delayMinMs: 750,
+              delayMaxMs: 2800,
+              allowBystander: true,
+            });
+          }
+          this.relayout();
+          this.syncTimeOfDay();
+          await Promise.all(goalBears.map((p) => this.celebrateGoal(p)));
+          if (!this.disposed && !this.planesOf(plane.pid).every((p) => p.pos === HOME_END)) {
+            const nextStage = this.getProgressStage();
+            if (nextStage !== this.eventStage) {
+              this.eventStage = nextStage;
+              this.stageRounds = 0;
+              if (this.activeGlobalEvent?.isFallback) {
+                this.activeGlobalEvent.pendingEndInfo = {
+                  actorName: P.name,
+                  actorCharKey: P.key,
+                  actionLabel: '冲线破局',
+                };
+              }
+            }
+          }
+        }
         this.relayout();
+        if (remainingStack.length > 0) {
+          await this.checkMysteryLanternLanding(remainingStack[0], remainingStack);
+        } else if (goalBears.length === 0) {
+          await this.checkMysteryLanternLanding(plane, stack);
+        }
         this.emitSnapshot();
-        const willRollAgainAfter = this.consumeExtraRoll(die);
+
+        const willRollAgain = this.consumeExtraRoll(die);
+
+        if (this.planesOf(plane.pid).every((p) => p.pos === HOME_END)) {
+          const curFinishRound = Math.max(1, this.playerTurnCount[plane.pid] || 1);
+          if (!this.finishedOrder.includes(plane.pid)) {
+            this.finishedOrder.push(plane.pid);
+            this.finishedRound[plane.pid] = curFinishRound;
+          }
+          const rank = this.getFinishRank(plane.pid) ?? this.finishedOrder.length;
+          const tiedCount = this.finishedOrder.filter(
+            (id) => this.finishedRound[id] === curFinishRound,
+          ).length;
+          const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : '🥉';
+          const rankLabel = tiedCount > 1 ? `并列第 ${rank} 名` : `第 ${rank} 名`;
+
+          if (!this.hasPendingRoundFinishers()) {
+            this.setMsg(`${medal} ${P.name} 获得${rankLabel}！`);
+            this.emitSnapshot();
+            await this.waitForActionSpeech(160);
+            if (this.disposed) return;
+            this.camFollowPlane = null;
+            this.camFollowObj = null;
+            this.camFollowCloseup = false;
+            this.showWin(this.finishedOrder[0]);
+            return;
+          }
+
+          const finishLimit = Math.min(3, Math.max(1, this.players.length - 1));
+          this.setMsg(
+            this.finishedOrder.length >= finishLimit
+              ? `${medal} ${P.name} 暂列${rankLabel}，等待本轮其余玩家行动结算~`
+              : `${medal} ${P.name} 获得${rankLabel}！`,
+          );
+          sndWin();
+          this.emitSnapshot();
+          await this.sleep(700);
+          if (this.disposed) return;
+          await this.waitForActionSpeech(160);
+          if (this.disposed) return;
+          this.camFollowPlane = null;
+          this.camFollowObj = null;
+          this.camFollowCloseup = false;
+          this.endTurn(false);
+          return;
+        }
+
         await this.sleep(450);
         if (this.disposed) return;
         await this.waitForActionSpeech(160);
@@ -7631,15 +7819,124 @@ export class FlightChessEngine {
           const home = this.getHomeCameraPose();
           _scratchCamOffset.copy(this.camera.position).sub(this.controls.target);
           _scratchCamSpherical.setFromVector3(_scratchCamOffset);
-          this.setCamGoal(home.tx, home.ty, home.tz, home.radius, home.phi, _scratchCamSpherical.theta);
+          this.setCamGoal(
+            home.tx,
+            home.ty,
+            home.tz,
+            home.radius,
+            home.phi,
+            _scratchCamSpherical.theta,
+          );
         }
         this.camFollowPlane = null;
         this.camFollowObj = null;
         this.camFollowCloseup = false;
-        this.endTurn(willRollAgainAfter);
+
+        // 踩中商店格子：15 秒内从 3 张不重复随机道具卡中选择 1 张
+        if (plane.pos >= 1 && plane.pos <= 50 && this.ringIndexOf(plane) === (P.start + 40) % 52) {
+          const offer = this.pickUniqueShopOffer(plane.pid);
+          if (this.isAI() || this.gmAutoPlay) {
+            const chosen = this.aiChooseShopItem(offer, plane.pid);
+            this.grantItem(plane.pid, chosen);
+            const def = ITEM_DEFS[chosen];
+            beep(740, 0.12, 'triangle', 0.14);
+            this.setMsg(`🏪 ${P.name} 踏入商店，选择了 ${def.icon} ${def.name}！`, P.uiColor);
+            this.showPieceSpeech(plane, `🏪 购入 ${def.icon}${def.name}`, 2600);
+            this.showShopSplash(P, chosen);
+            this.emitAiEmote(plane.pid, 'shopPick', 1400);
+            this.emitSnapshot();
+            await this.sleep(750);
+            if (!this.disposed) this.endTurn(willRollAgain);
+            return;
+          } else {
+            this.shopOffer = offer;
+            this.shopPid = plane.pid;
+            this.shopPendingAgain = willRollAgain;
+            this.shopDeadline = this.timeMs + 15000;
+            this.lastShopSec = 15;
+            this.phase = 'shopChoice';
+            beep(840, 0.14, 'triangle', 0.15);
+            this.setMsg(`🏪 ${P.name} 踏入道具商店，请于 15 秒内挑选 1 张道具卡！`, P.uiColor);
+            this.emitSnapshot();
+            return;
+          }
+        }
+
+        this.endTurn(willRollAgain);
       };
 
-      // 直接踩到商店格子时：先打开商店选购，选购完成后再继续触发同色 +4 大跳/飞行
+      const applyPostMoveBoostAndFinish = async () => {
+        if (
+          !this.disposed &&
+          !this.lastCaptureRecoilTriggered &&
+          !lanternMovedBear &&
+          boostEventId &&
+          plane.pos < HOME_END
+        ) {
+          await this.sleep(260);
+          if (this.disposed) return;
+          const evDef = RANDOM_EVENT_DEFS[boostEventId];
+          this.setMsg(`${evDef.icon} 「${evDef.name}」触发，奇遇额外前进 2 步！`, evDef.accentColor);
+          this.showPieceSpeech(plane, `${evDef.icon} 奇遇加速 +2 步`, 2600);
+          beep(698.46, 0.14, 'triangle', 0.14);
+          await walkSteps(2, false);
+          if (this.disposed) return;
+          if (!this.lastCaptureRecoilTriggered && plane.pos < HOME_END) {
+            const lanternMovedAfterBoost = await this.checkMysteryLanternLanding(plane, stack);
+            if (!this.disposed && !this.lastCaptureRecoilTriggered && !lanternMovedAfterBoost) {
+              const runPostBoostJump = async () => {
+                if (!this.disposed && !this.lastCaptureRecoilTriggered && plane.pos < HOME_END) {
+                  await this.runSameColorAndFlightForStack(plane, stack, false);
+                }
+                await finishMoveTail();
+              };
+              if (plane.pos >= 1 && plane.pos <= 50 && this.ringIndexOf(plane) === (P.start + 40) % 52) {
+                const offer = this.pickUniqueShopOffer(plane.pid);
+                if (this.isAI() || this.gmAutoPlay) {
+                  const chosen = this.aiChooseShopItem(offer, plane.pid);
+                  this.grantItem(plane.pid, chosen);
+                  const def = ITEM_DEFS[chosen];
+                  beep(740, 0.12, 'triangle', 0.14);
+                  this.setMsg(`🏪 ${P.name} 踏入商店，选择了 ${def.icon} ${def.name}！`, P.uiColor);
+                  this.showPieceSpeech(plane, `🏪 购入 ${def.icon}${def.name}`, 2600);
+                  this.showShopSplash(P, chosen);
+                  this.emitAiEmote(plane.pid, 'shopPick', 1400);
+                  this.emitSnapshot();
+                  await this.sleep(750);
+                  await runPostBoostJump();
+                  return;
+                } else {
+                  this.shopOffer = offer;
+                  this.shopPid = plane.pid;
+                  this.shopPendingAgain = false;
+                  this.shopPostAction = runPostBoostJump;
+                  this.shopDeadline = this.timeMs + 15000;
+                  this.lastShopSec = 15;
+                  this.phase = 'shopChoice';
+                  beep(840, 0.14, 'triangle', 0.15);
+                  this.setMsg(`🏪 ${P.name} 踏入道具商店，请于 15 秒内挑选 1 张道具卡！`, P.uiColor);
+                  this.emitSnapshot();
+                  return;
+                }
+              }
+              await this.runSameColorAndFlightForStack(plane, stack, false);
+            }
+          }
+        }
+        await finishMoveTail();
+      };
+
+      const runSameColorAndFlight = async () => {
+        if (this.disposed || this.lastCaptureRecoilTriggered || lanternMovedBear) return;
+        await this.runSameColorAndFlightForStack(plane, stack, true);
+      };
+
+      const continueAfterDirectShop = async () => {
+        await runSameColorAndFlight();
+        await applyPostMoveBoostAndFinish();
+      };
+
+      // 直接踩到商店格子时：先打开商店选购，选购完成后再继续触发同色 +4 大跳/飞行与奇遇加步
       if (plane.pos >= 1 && plane.pos <= 50 && this.ringIndexOf(plane) === (P.start + 40) % 52) {
         const offer = this.pickUniqueShopOffer(plane.pid);
         if (this.isAI() || this.gmAutoPlay) {
@@ -7648,6 +7945,7 @@ export class FlightChessEngine {
           const def = ITEM_DEFS[chosen];
           beep(740, 0.12, 'triangle', 0.14);
           this.setMsg(`🏪 ${P.name} 踏入商店，选择了 ${def.icon} ${def.name}！`, P.uiColor);
+          this.showPieceSpeech(plane, `🏪 购入 ${def.icon}${def.name}`, 2600);
           this.showShopSplash(P, chosen);
           this.emitAiEmote(plane.pid, 'shopPick', 1400);
           this.emitSnapshot();
@@ -7670,96 +7968,14 @@ export class FlightChessEngine {
       }
 
       await runSameColorAndFlight();
-      if (
-        !this.disposed &&
-        !this.lastCaptureRecoilTriggered &&
-        P.key === 'haiyan' &&
-        (this.talentCharges[plane.pid] ?? 0) > 0 &&
-        plane.pos >= 50 &&
-        plane.pos < HOME_END
-      ) {
-        this.talentCharges[plane.pid] -= 1;
-        await this.sleep(260);
-        if (this.disposed) return;
-        this.setMsg(`🌊 ${P.name} 触发「顺风破蛋」，直接顺风滑入终点！`, P.uiColor);
-        this.showPieceSpeech(plane, '🌊 触发天赋，走廊直通终点', 3200);
-        beep(740, 0.18, 'triangle', 0.16);
-        setPos(HOME_END);
-        await hopAll(
-          this.posToCell(P, HOME_END),
-          P.finalYaw,
-          1.35,
-          720,
-          1,
-          HOME_END,
-          'frontFlip',
-        );
-      }
-    }
-
-    if (this.disposed) return;
-    if (plane.pos === HOME_END) {
-      stack.forEach((p) => (p.shielded = false));
-      beep(784, 0.2, 'triangle', 0.16);
-      this.setMsg('🏁 一架飞机到达终点！');
-      if (P.type === 'ai') {
-        this.emitAiEmote(plane.pid, 'goal', 1800, undefined, {
-          probMult: 1.25,
-          delayMinMs: 750,
-          delayMaxMs: 2800,
-          allowBystander: true,
-        });
-      }
-      this.relayout();
-      this.syncTimeOfDay();
-      await Promise.all(stack.map((p) => this.celebrateGoal(p)));
-      if (!this.disposed && !this.planesOf(plane.pid).every((p) => p.pos === HOME_END)) {
-        const nextStage = this.getProgressStage();
-        if (nextStage !== this.eventStage) {
-          this.eventStage = nextStage;
-          this.stageRounds = 0;
-          if (this.activeGlobalEvent?.isFallback) {
-            this.endCityFireworks(P.name, P.key, '冲线破局');
-          }
-        }
-      }
-    }
-    this.relayout();
-    await this.checkMysteryLanternLanding(plane, stack);
-    this.emitSnapshot();
-
-    const willRollAgain = this.consumeExtraRoll(die);
-
-    if (this.planesOf(plane.pid).every((p) => p.pos === HOME_END)) {
-      if (!this.finishedOrder.includes(plane.pid)) {
-        this.finishedOrder.push(plane.pid);
-      }
-      const rank = this.finishedOrder.length;
-      const finishLimit = Math.min(3, Math.max(1, this.players.length - 1));
-      if (rank >= finishLimit) {
-        await this.waitForActionSpeech(160);
-        if (this.disposed) return;
-        this.camFollowPlane = null;
-        this.camFollowObj = null;
-        this.camFollowCloseup = false;
-        this.showWin(this.finishedOrder[0]);
-        return;
-      }
-      const medal = rank === 1 ? '🥇' : '🥈';
-      this.setMsg(`${medal} ${P.name} 获得第 ${rank} 名！`);
-      sndWin();
-      this.emitSnapshot();
-      await this.sleep(700);
-      if (this.disposed) return;
-      await this.waitForActionSpeech(160);
-      if (this.disposed) return;
-      this.camFollowPlane = null;
-      this.camFollowObj = null;
-      this.camFollowCloseup = false;
-      this.endTurn(false);
+      await applyPostMoveBoostAndFinish();
       return;
     }
 
+    if (this.disposed) return;
+    this.relayout();
+    this.emitSnapshot();
+    const willRollAgainAfterTakeoff = this.consumeExtraRoll(die);
     await this.sleep(450);
     if (this.disposed) return;
     await this.waitForActionSpeech(160);
@@ -7780,37 +7996,7 @@ export class FlightChessEngine {
     this.camFollowPlane = null;
     this.camFollowObj = null;
     this.camFollowCloseup = false;
-
-    // 踩中商店格子：15 秒内从 3 张不重复随机道具卡中选择 1 张
-    if (plane.pos >= 1 && plane.pos <= 50 && this.ringIndexOf(plane) === (P.start + 40) % 52) {
-      const offer = this.pickUniqueShopOffer(plane.pid);
-      if (this.isAI() || this.gmAutoPlay) {
-        const chosen = this.aiChooseShopItem(offer, plane.pid);
-        this.grantItem(plane.pid, chosen);
-        const def = ITEM_DEFS[chosen];
-        beep(740, 0.12, 'triangle', 0.14);
-        this.setMsg(`🏪 ${P.name} 踏入商店，选择了 ${def.icon} ${def.name}！`, P.uiColor);
-        this.showShopSplash(P, chosen);
-        this.emitAiEmote(plane.pid, 'shopPick', 1400);
-        this.emitSnapshot();
-        await this.sleep(750);
-        if (!this.disposed) this.endTurn(willRollAgain);
-        return;
-      } else {
-        this.shopOffer = offer;
-        this.shopPid = plane.pid;
-        this.shopPendingAgain = willRollAgain;
-        this.shopDeadline = this.timeMs + 15000;
-        this.lastShopSec = 15;
-        this.phase = 'shopChoice';
-        beep(840, 0.14, 'triangle', 0.15);
-        this.setMsg(`🏪 ${P.name} 踏入道具商店，请于 15 秒内挑选 1 张道具卡！`, P.uiColor);
-        this.emitSnapshot();
-        return;
-      }
-    }
-
-    this.endTurn(willRollAgain);
+    this.endTurn(willRollAgainAfterTakeoff);
   }
 
   private endTurn(again: boolean): void {
@@ -7828,23 +8014,31 @@ export class FlightChessEngine {
     const justEndedPid = this.turn;
     this.totalCompletedTurns += 1;
     this.updateMegaStackMissileBoost(justEndedPid);
+    if (this.finishedOrder.length > 0 && !this.hasPendingRoundFinishers()) {
+      this.camFollowPlane = null;
+      this.camFollowObj = null;
+      this.camFollowCloseup = false;
+      this.showWin(this.finishedOrder[0]);
+      return;
+    }
 
-    // 全局事件全员等回合计数：确保场上所有未完赛玩家各自经历完整的 N 轮行动
-    if (this.activeGlobalEvent && !this.activeGlobalEvent.isFallback) {
-      if (this.activeGlobalEvent.skipFirstTurnTick) {
-        this.activeGlobalEvent.skipFirstTurnTick = false;
-      } else {
-        const acted = (this.activeGlobalEvent.actedPidsThisRound ??= new Set<number>());
-        acted.add(justEndedPid);
-        let allActiveDone = true;
-        for (let pid = 0; pid < this.players.length; pid++) {
-          if (!this.finishedOrder.includes(pid) && !acted.has(pid)) {
-            allActiveDone = false;
-            break;
-          }
+    const curRound = Math.max(1, ...this.playerTurnCount);
+    const isRoundEnd = this.players.every(
+      (_, pid) =>
+        this.finishedOrder.includes(pid) ||
+        (this.playerTurnCount[pid] ?? 0) >= curRound,
+    );
+
+    // 奇遇结束延迟到每轮结束时触发，确保场上所有玩家都能公平完整地体验当前轮
+    if (isRoundEnd && this.activeGlobalEvent) {
+      if (this.activeGlobalEvent.isFallback) {
+        if (this.activeGlobalEvent.pendingEndInfo) {
+          const info = this.activeGlobalEvent.pendingEndInfo;
+          this.endCityFireworks(info.actorName, info.actorCharKey, info.actionLabel);
         }
-        if (allActiveDone) {
-          acted.clear();
+      } else {
+        const activatedRound = this.activeGlobalEvent.activatedRound ?? 0;
+        if (curRound > activatedRound) {
           this.activeGlobalEvent.remainingRounds -= 1;
           if (this.activeGlobalEvent.remainingRounds <= 0) {
             const endedDef = RANDOM_EVENT_DEFS[this.activeGlobalEvent.id];
@@ -8130,7 +8324,7 @@ export class FlightChessEngine {
       const haiyanAutoGoal = P.key === 'haiyan' && (this.talentCharges[me] ?? 0) > 0 && np >= 50;
       if (np === HOME_END || haiyanAutoGoal) {
         // 骰子刚好到达终点，最高优先级（尚未有棋子进终点时额外加权抢先破蛋）
-        s = (personality === 'rusher' ? 400 : 350) + (doneCount === 0 ? 60 : 0) + stackCount * 35;
+        s = (personality === 'rusher' ? 400 : 350) + (doneCount === 0 ? 60 : 0) + (haiyanAutoGoal ? 1 : stackCount) * 35;
       } else if (p.pos >= 51) {
         // 已在终点前安全小路上：若不会回弹，应积极往前逼近终点；只有回弹才扣分留给其他棋子
         const inDanger = p.pos === 54 && crossThreat.immediate;
@@ -8256,6 +8450,37 @@ export class FlightChessEngine {
       }
     }
     return best;
+  }
+
+  private getFinishRank(pid: number): number | null {
+    if (!this.finishedOrder.includes(pid)) return null;
+    const r = this.finishedRound[pid];
+    if (r === null || r === undefined) {
+      return this.finishedOrder.indexOf(pid) + 1;
+    }
+    let earlierCount = 0;
+    for (const otherPid of this.finishedOrder) {
+      const or = this.finishedRound[otherPid];
+      if (or !== null && or !== undefined && or < r) {
+        earlierCount += 1;
+      }
+    }
+    return earlierCount + 1;
+  }
+
+  private hasPendingRoundFinishers(): boolean {
+    const finishLimit = Math.min(3, Math.max(1, this.players.length - 1));
+    if (this.finishedOrder.length < finishLimit) return true;
+    if (this.finishedOrder.length >= this.players.length) return false;
+    const maxFinishRound = Math.max(
+      0,
+      ...this.finishedOrder.map((pid) => this.finishedRound[pid] ?? 0),
+    );
+    return this.players.some(
+      (_, pid) =>
+        !this.finishedOrder.includes(pid) &&
+        (this.playerTurnCount[pid] ?? 0) < maxFinishRound,
+    );
   }
 
   private getRankings(): number[] {

@@ -559,7 +559,7 @@ export const RANDOM_EVENT_DEFS: Record<RandomEventId, RandomEventDef> = {
     tendency: 'brake',
     theme: 'weather',
     durationRounds: 2,
-    shortDesc: '全员外圈每次步数 -1，最低走 1 格（持续 2 轮）',
+    shortDesc: '全员外圈步数 -1（最低走 1 格）',
     codexHint: '全员外圈步数 -1（持续 2 轮）',
     accentColor: '#4f78c4',
     badgeText: '全局干扰',
@@ -572,7 +572,7 @@ export const RANDOM_EVENT_DEFS: Record<RandomEventId, RandomEventDef> = {
     tendency: 'brake',
     theme: 'weather',
     durationRounds: 2,
-    shortDesc: '4 条航线暂停直飞，落格改为普通同色跳（持续 2 轮）',
+    shortDesc: '4 条航线暂停直飞，落格改为同色跳',
     codexHint: '航线暂停直飞（持续 2 轮）',
     accentColor: '#5c72b8',
     badgeText: '全局干扰',
@@ -585,7 +585,7 @@ export const RANDOM_EVENT_DEFS: Record<RandomEventId, RandomEventDef> = {
     tendency: 'boost',
     theme: 'auspicious',
     durationRounds: 2,
-    shortDesc: '全员外圈步数 +2，基地掷出 4/5/6 均可起飞（持续 2 轮）',
+    shortDesc: '全员外圈 +2，掷出 4/5/6 可起飞',
     codexHint: '全员外圈 +2 且 4/5/6 可起飞（持续 2 轮）',
     accentColor: '#e58e26',
     badgeText: '全局增益',
@@ -598,7 +598,7 @@ export const RANDOM_EVENT_DEFS: Record<RandomEventId, RandomEventDef> = {
     tendency: 'boost',
     theme: 'auspicious',
     durationRounds: 2,
-    shortDesc: '终点走廊溢出不再反弹，外圈相遇改为友好借过不踩人（持续 2 轮）',
+    shortDesc: '终点免反弹，外圈相遇友好借过',
     codexHint: '终点免反弹、外圈不踩人（持续 2 轮）',
     accentColor: '#e85d75',
     badgeText: '全局增益',
@@ -689,7 +689,7 @@ export const RANDOM_EVENT_DEFS: Record<RandomEventId, RandomEventDef> = {
     tendency: 'boost',
     theme: 'festival',
     durationRounds: 99,
-    shortDesc: '战局胶着时燃放烟火：全员外圈 +2 格且终点免反弹，期间不被其他全局事件覆盖',
+    shortDesc: '全员外圈 +2 格且终点免反弹',
     codexHint: '战局胶着时全员加速 +2 且终点免反弹',
     accentColor: '#e84d4d',
     badgeText: '全局增益',
@@ -725,6 +725,12 @@ export interface RandomEventBannerSnapshot {
   actionLabel?: string;
   titleOverride?: string;
   durationMs?: number;
+}
+
+export interface LanternSpawnNotice {
+  key: number;
+  text: string;
+  accentColor: string;
 }
 
 export interface GameHudSnapshot {
@@ -780,6 +786,7 @@ export interface GameHudSnapshot {
   killBanner: KillBannerEvent | null;
   activeGlobalEvent: ActiveGlobalEventSnapshot | null;
   randomEventBanner: RandomEventBannerSnapshot | null;
+  lanternSpawnNotice: LanternSpawnNotice | null;
   players: HudPlayerSnapshot[];
 }
 
@@ -951,7 +958,7 @@ export const CHAR_TALENTS: Record<CharKey, CharTalentDef> = {
   xiangyu: {
     name: '星愿百宝袋',
     shortTag: '开局2张卡',
-    desc: '开局自动获得 2 张随机基础道具卡（蛋糕 / 奶茶 / 饼干 / 泡泡罩，不含奶油派炸弹）。',
+    desc: '开局自动获得 2 张完全随机的道具卡（含蛋糕 / 奶茶 / 饼干 / 泡泡罩 / 奶油派炸弹）。',
     maxCharges: 0,
     accentBg: '#f5f3ff',
     accentText: '#6d28d9',
@@ -978,7 +985,7 @@ export const CHAR_TALENTS: Record<CharKey, CharTalentDef> = {
   haiyan: {
     name: '顺风破蛋',
     shortTag: '首熊直达终点',
-    desc: '己方第 1 只小熊到达终点入口及走廊（最后 6 格）时，直接顺风滑入终点完成归位。',
+    desc: '己方第 1 只小熊到达终点入口及走廊（最后 6 格）时，直接顺风滑入终点完成归位（叠叠乐时仅 1 只进终点）。',
     maxCharges: 1,
     accentBg: '#f0f9ff',
     accentText: '#0369a1',

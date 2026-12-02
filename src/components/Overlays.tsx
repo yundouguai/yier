@@ -222,15 +222,22 @@ export const Overlays: React.FC<OverlaysProps> = ({
       {winner && !matchmaking && (() => {
         const maxStomps = Math.max(0, ...players.map((p) => p.kda?.stomps ?? 0));
         const maxShieldBreaks = Math.max(0, ...players.map((p) => p.kda?.shieldBreaks ?? 0));
+        const coWinners = players.filter((p) => p.finishRank === 1);
+        const titleWinners = coWinners.length > 0 ? coWinners : [winner];
+        const isCoWin = titleWinners.length > 1;
         return (
         <div className="fixed inset-0 z-25 flex items-center justify-center bg-slate-950/50 p-4">
           <div className="anim-card-pop w-full max-w-[460px] rounded-[24px] bg-white px-7 py-8 text-center shadow-2xl">
-            <div className="flex items-center justify-center gap-2">
-              <CharacterAvatar charKey={winner.charKey} size={58} />
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              {titleWinners.map((tw) => (
+                <CharacterAvatar key={tw.charKey} charKey={tw.charKey} size={isCoWin ? 48 : 58} />
+              ))}
               <span className="text-[40px]">🏆</span>
             </div>
-            <h2 className="mt-2.5 mb-1 text-[24px] font-bold text-slate-900">
-              {winner.name} 夺冠！
+            <h2 className="mt-2.5 mb-1 text-[22px] sm:text-[24px] font-bold text-slate-900">
+              {isCoWin
+                ? `${titleWinners.map((w) => w.name).join('、')} 并列夺冠！`
+                : `${winner.name} 夺冠！`}
             </h2>
             <p className="mb-4 text-xs text-slate-500">
               本局完整排名与 K/D/A 战绩
@@ -243,26 +250,25 @@ export const Overlays: React.FC<OverlaysProps> = ({
                 const kda = pl.kda ?? { stomps: 0, stomped: 0, shieldBreaks: 0 };
                 const isTopStomper = maxStomps > 0 && kda.stomps === maxStomps;
                 const isTopBreaker = maxShieldBreaks > 0 && kda.shieldBreaks === maxShieldBreaks;
-                const isFierceBear = isTopStomper || isTopBreaker;
-                const fierceReason =
-                  isTopStomper && isTopBreaker
-                    ? '本局最高踩人 & 最高击破护盾'
-                    : isTopStomper
-                      ? '本局最高踩人'
-                      : '本局最高击破护盾';
+                const isFierceBear = isTopStomper;
+                const fierceReason = '本局最高踩人';
+                const displayRank = pl.finishRank ?? rankIdx + 1;
+                const isTiedRank =
+                  pl.finishRank !== null &&
+                  players.filter((x) => x.finishRank === pl.finishRank).length > 1;
                 const medal =
-                  rankIdx === 0
+                  displayRank === 1
                     ? '🥇'
-                    : rankIdx === 1
+                    : displayRank === 2
                       ? '🥈'
-                      : rankIdx === 2
+                      : displayRank === 3
                         ? '🥉'
-                        : '4';
+                        : String(displayRank);
                 return (
                   <div
                     key={pid}
                     className={`flex items-center gap-2.5 rounded-xl border px-3 py-2 ${
-                      rankIdx === 0
+                      displayRank === 1
                         ? 'border-amber-200 bg-amber-50/70'
                         : 'border-slate-100 bg-slate-50/70'
                     }`}
@@ -301,7 +307,11 @@ export const Overlays: React.FC<OverlaysProps> = ({
                       </div>
                     </div>
                     <span className="shrink-0 text-xs font-bold text-slate-500 tabular-nums">
-                      {pl.doneCount === 4 ? '已完赛' : `${pl.doneCount}/4`}
+                      {pl.doneCount === 4
+                        ? isTiedRank
+                          ? `并列第${displayRank}名`
+                          : '已完赛'
+                        : `${pl.doneCount}/4`}
                     </span>
                   </div>
                 );
