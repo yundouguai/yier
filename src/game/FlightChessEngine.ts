@@ -6,6 +6,7 @@ import {
   beep,
   announceKillStreak,
   playWeatherAmbientPulse,
+  sndBoatPoemChime,
   sndCap,
   sndHop,
   sndLanternEvent,
@@ -23,6 +24,8 @@ import {
   CameraMode,
   FLIGHT_FROM,
   FLIGHT_STEP,
+  FireworksDiceSeatSnapshot,
+  FireworksGameSnapshot,
   GIFT_QUEST_ITEM_WEIGHTS,
   GiftQuestEvent,
   GameHudSnapshot,
@@ -51,7 +54,9 @@ import {
   SHOP_ITEM_WEIGHTS,
   STAGE_ROUND_BUDGETS,
   STAGE_CUM_TARGETS,
+  STEP_EXCLUSIVE_GLOBAL_EVENTS,
   RANDOM_EVENT_DEFS,
+  type ActiveGlobalEventSnapshot,
   type LanternKind,
   type RandomEventId,
   type RandomEventBannerSnapshot,
@@ -74,6 +79,7 @@ import {
   buildPlaneMesh,
   buildToyMissileMesh,
   buildTurnArrow,
+  createChibiDiceGeometry,
   makePilotPlaneModel,
   makePlaneModel,
 } from './pieces';
@@ -104,6 +110,8 @@ const _scratchHandleRear = new THREE.Vector3();
 const _scratchHandleFore = new THREE.Vector3();
 const _scratchBoatAnchor = new THREE.Vector3();
 const _scratchProj = new THREE.Vector3();
+const _boardHitPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.12);
+const _scratchBoardHit = new THREE.Vector3();
 
 const ROMANTIC_POEMS: { a: string; b: string }[] = [
   { a: '清风拂柳画船移', b: '春水映花君莫迟' },
@@ -127,6 +135,21 @@ const ROMANTIC_POEMS: { a: string; b: string }[] = [
   { a: '一帘月影清如水', b: '十里花风暖似春' },
   { a: '愿作清风常伴月', b: '甘为飞雪共护花' },
 ];
+
+const BOAT_INTERACT_LINES = {
+  scholar: [
+    '清风拂袖茶烟暖，画舫邀君共听荷',
+    '半船诗卷半船月，忽见芳菲照碧波',
+    '一枝梅影入茶盏，且看人间好春色',
+    '竹影摇风扇底凉，良辰正宜吟新句',
+  ],
+  maiden: [
+    '轻摇罗扇迎风立，笑指花影落清溪',
+    '莫道江南烟水阔，一舟花雨寄相思',
+    '新茶初沸梅花落，君可听得画檐铃',
+    '微风吹动轻纱袖，恰似春波入画图',
+  ],
+};
 
 interface AnimTween {
   t0: number;
@@ -280,25 +303,87 @@ export class FlightChessEngine {
   // 熊熊坊「问号奇遇灯笼」双维控时与状态
   private eventStage = 0;
   private stageRounds = 0;
-  private activeGlobalEvent: {
+  private globalEventTriggerSeq = 0;
+  private activeGlobalEvents: {
     id: RandomEventId;
     remainingRounds: number;
     isFallback: boolean;
-    activatedRound?: number;
+    triggerSeq: number;
+    actedPidsThisRound?: Set<number>;
+    skipFirstTurnTick?: boolean;
     pendingEndInfo?: {
       actorName: string;
       actorCharKey: CharKey;
       actionLabel: string;
     };
-  } | null = null;
+  }[] = [];
   private randomEventBanner: RandomEventBannerSnapshot | null = null;
   private randomEventBannerKey = 0;
   private randomEventBannerTimer: number | null = null;
   private lanternSpawnNotice: LanternSpawnNotice | null = null;
   private lanternSpawnNoticeKey = 0;
-  private honeyNapPending: Record<number, boolean> = {};
+  private honeyNapSkip: Record<number, boolean> = {};
+  private honeyPots: {
+    id: number;
+    ringIdx: number;
+    remainingRounds: number;
+    actedPids: Set<number>;
+    skipFirstTurnTick: boolean;
+    placedByPid: number;
+    spawnAtMs: number;
+  }[] = [];
+  private honeyPotIdSeq = 0;
+  private honeyPotMeshes: {
+    group: THREE.Group;
+    potBody: THREE.Group;
+    badgeSprite: THREE.Sprite;
+    badgeMat: THREE.SpriteMaterial;
+    ringMat: THREE.MeshBasicMaterial;
+    lastRounds: number;
+    phase: number;
+    spawnAtMs: number;
+  }[] = [];
+  private honeyPotHintMeshes: {
+    group: THREE.Group;
+    ring: THREE.Mesh;
+    ringMat: THREE.MeshBasicMaterial;
+    fill: THREE.Mesh;
+    fillMat: THREE.MeshBasicMaterial;
+    ringIdx: number;
+  }[] = [];
+  private honeyBadgeTexCache = new Map<number, THREE.CanvasTexture>();
+  private honeyPotDeadline: number | null = null;
+  private lastHoneyPotSec = -1;
+  private honeyPotPlacerPid: number | null = null;
+  private honeyPotFromGm = false;
+  private honeyPotPrevPhase: GamePhase = 'moving';
+  private honeyPotPlaceResolver: ((ringIdx: number) => void) | null = null;
+  private validHoneyPotRingSet = new Set<number>();
+  private hoveredHoneyPotRingIdx = -1;
   private boardLanterns: { ringIdx: number; kind: LanternKind }[] = [];
+  private lanternsUnlocked = false;
   private lastEventRoundTicked = 0;
+  private zzzTexCache: THREE.CanvasTexture | null = null;
+  private fireworksDiceRig: {
+    group: THREE.Group;
+    dice: {
+      mesh: THREE.Mesh;
+      hitMesh: THREE.Mesh;
+      shadow: THREE.Mesh;
+      ring: THREE.Mesh;
+      ringMat: THREE.MeshBasicMaterial;
+      homeX: number;
+      homeZ: number;
+    }[];
+  } | null = null;
+  private fireworksDeadline: number | null = null;
+  private lastFireworksSec = -1;
+  private fireworksState: {
+    targetSum: number;
+    status: 'rolling' | 'success' | 'fail';
+    seats: { pid: number; value: number | null; rolling: boolean; usedCake: boolean }[];
+    onDone: () => void;
+  } | null = null;
   private lanternBurstFx: {
     group: THREE.Group;
     particles: { mesh: THREE.Mesh; vx: number; vy: number; vz: number }[];
@@ -625,6 +710,8 @@ export class FlightChessEngine {
     this.campfireRig = buildCampfireRig(this.scene);
     this.pickHints = buildPickHints(this.scene, this.anisotropy);
     this.turnArrow = buildTurnArrow(this.scene);
+    this.initHoneyPotMeshes();
+    this.initFireworksDiceRig();
 
     // 游船对诗浮层气泡
     this.poemLayer = document.createElement('div');
@@ -720,6 +807,8 @@ export class FlightChessEngine {
           animating: false,
           phase: pid * 1.3 + i * 0.95,
           shielded: false,
+          stompCount: 0,
+          honeySleep: false,
           shieldMesh: mesh.userData.shieldMesh as THREE.Group | undefined,
           mesh,
         };
@@ -774,7 +863,34 @@ export class FlightChessEngine {
       this.ray.setFromCamera(this.ptr, this.camera);
       let hit = false;
       this.diceHovered = false;
-      if (this.phase === 'awaitRoll' && !this.isAI() && this.pendingItemTarget !== null) {
+      const placerIsHuman =
+        this.honeyPotPlacerPid !== null &&
+        this.players[this.honeyPotPlacerPid]?.type === 'human';
+      if (this.phase === 'honeyPotPlace' && placerIsHuman) {
+        const hitPt = this.ray.ray.intersectPlane(_boardHitPlane, _scratchBoardHit);
+        const rIdx = hitPt ? this.pickRingTileAtXZ(hitPt.x, hitPt.z) : -1;
+        if (rIdx >= 0 && this.validHoneyPotRingSet.has(rIdx)) {
+          this.hoveredHoneyPotRingIdx = rIdx;
+          hit = true;
+        } else {
+          this.hoveredHoneyPotRingIdx = -1;
+        }
+      } else if (
+        this.phase === 'fireworksGame' &&
+        this.fireworksState?.status === 'rolling' &&
+        this.fireworksDiceRig
+      ) {
+        this.hoveredHoneyPotRingIdx = -1;
+        for (const s of this.fireworksState.seats) {
+          if (s.value !== null || s.rolling || this.players[s.pid]?.type !== 'human') continue;
+          const fd = this.fireworksDiceRig.dice[s.pid];
+          if (fd && this.ray.intersectObject(fd.hitMesh).length > 0) {
+            hit = true;
+            break;
+          }
+        }
+      } else if (this.phase === 'awaitRoll' && !this.isAI() && this.pendingItemTarget !== null) {
+        this.hoveredHoneyPotRingIdx = -1;
         this.diceHovered = this.ray.intersectObject(this.diceRig.diceHitMesh).length > 0;
         hit =
           this.diceHovered ||
@@ -782,12 +898,28 @@ export class FlightChessEngine {
             (c) => this.ray.intersectObject(c.plane.mesh, true).length > 0,
           );
       } else if (this.phase === 'awaitRoll' && !this.isAI()) {
+        this.hoveredHoneyPotRingIdx = -1;
         this.diceHovered = this.ray.intersectObject(this.diceRig.diceHitMesh).length > 0;
         hit = this.diceHovered;
       } else if (this.phase === 'awaitMove') {
+        this.hoveredHoneyPotRingIdx = -1;
         hit = this.movable.some(
           (c) => this.ray.intersectObject(c.plane.mesh, true).length > 0,
         );
+      } else {
+        this.hoveredHoneyPotRingIdx = -1;
+      }
+      const boats = this.world.boats;
+      for (const b of boats) b.hovered = false;
+      if (!hit && boats.length > 0) {
+        for (const b of boats) {
+          if (!b.g.visible) continue;
+          if (this.ray.intersectObject(b.hitMesh, false).length > 0) {
+            b.hovered = true;
+            hit = true;
+            break;
+          }
+        }
       }
       this.renderer.domElement.style.cursor = hit ? 'pointer' : 'default';
     };
@@ -795,10 +927,40 @@ export class FlightChessEngine {
       if (!this.downXY) return;
       const moved = Math.hypot(e.clientX - this.downXY[0], e.clientY - this.downXY[1]);
       this.downXY = null;
-      if (moved > 6 || this.paused || this.itemBusy) return;
+      if (moved > 8 || this.paused || this.itemBusy) return;
       this.ptr.x = (e.clientX / window.innerWidth) * 2 - 1;
       this.ptr.y = -(e.clientY / window.innerHeight) * 2 + 1;
       this.ray.setFromCamera(this.ptr, this.camera);
+
+      const placerIsHuman =
+        this.honeyPotPlacerPid !== null &&
+        this.players[this.honeyPotPlacerPid]?.type === 'human';
+      if (this.phase === 'honeyPotPlace' && placerIsHuman) {
+        const hitPt = this.ray.ray.intersectPlane(_boardHitPlane, _scratchBoardHit);
+        const rIdx = hitPt ? this.pickRingTileAtXZ(hitPt.x, hitPt.z) : -1;
+        if (rIdx >= 0 && this.validHoneyPotRingSet.has(rIdx)) {
+          ensureAudio();
+          this.resolveHoneyPotPlacement(rIdx, false);
+        }
+        return;
+      }
+
+      if (
+        this.phase === 'fireworksGame' &&
+        this.fireworksState?.status === 'rolling' &&
+        this.fireworksDiceRig
+      ) {
+        for (const s of this.fireworksState.seats) {
+          if (s.value !== null || s.rolling || this.players[s.pid]?.type !== 'human') continue;
+          const fd = this.fireworksDiceRig.dice[s.pid];
+          if (fd && this.ray.intersectObject(fd.hitMesh).length > 0) {
+            ensureAudio();
+            this.rollFireworksSeat(s.pid, false);
+            return;
+          }
+        }
+        return;
+      }
 
       if (this.phase === 'awaitRoll' && !this.isAI() && this.pendingItemTarget !== null) {
         if (this.ray.intersectObject(this.diceRig.diceHitMesh).length > 0) {
@@ -849,9 +1011,21 @@ export class FlightChessEngine {
             const resolved = this.resolveBottomOfStack(clicked);
             if (this.movable.some((c) => c.plane === resolved)) {
               this.performMove(resolved, this.die!);
+              return;
             } else if (this.movable.some((c) => c.plane === clicked)) {
               this.performMove(clicked, this.die!);
+              return;
             }
+          }
+        }
+      }
+      if (this.world.boats.length > 0) {
+        for (let bi = 0; bi < this.world.boats.length; bi++) {
+          const b = this.world.boats[bi];
+          if (!b.g.visible) continue;
+          if (this.ray.intersectObject(b.hitMesh, false).length > 0) {
+            this.triggerBoatInteraction(bi);
+            return;
           }
         }
       }
@@ -1359,9 +1533,21 @@ export class FlightChessEngine {
       this.phase === 'shopChoice' && this.shopDeadline !== null && !this.paused
         ? Math.max(0, Math.ceil((this.shopDeadline - this.timeMs) / 1000))
         : null;
+    const honeyPotSecondsLeft =
+      this.phase === 'honeyPotPlace' && this.honeyPotDeadline !== null && !this.paused
+        ? Math.max(0, Math.ceil((this.honeyPotDeadline - this.timeMs) / 1000))
+        : null;
+    const fireworksSecondsLeft =
+      this.phase === 'fireworksGame' && this.fireworksDeadline !== null && !this.paused
+        ? Math.max(0, Math.ceil((this.fireworksDeadline - this.timeMs) / 1000))
+        : null;
 
     this.diceRig.diceHint.visible =
-      !this.stage4CampfireActive && this.phase === 'awaitRoll' && !this.isAI() && this.pendingItemTarget === null && !this.itemBusy;
+      !this.stage4CampfireActive &&
+      this.phase === 'awaitRoll' &&
+      !this.isAI() &&
+      this.pendingItemTarget === null &&
+      !this.itemBusy;
     this.world.courtFences.forEach((cf, j) => {
       const pl = this.slotPlayer(j);
       const on = !!pl && this.turn === this.players.indexOf(pl) && this.phase !== 'over';
@@ -1394,6 +1580,29 @@ export class FlightChessEngine {
         cf.capMat.emissiveIntensity = 0;
       }
     });
+
+    const fireworksSnapshot: FireworksGameSnapshot | null = this.fireworksState
+      ? {
+          targetSum: this.fireworksState.targetSum,
+          totalSum: this.fireworksState.seats.reduce((acc, s) => acc + (s.value ?? 0), 0),
+          secondsLeft: fireworksSecondsLeft,
+          status: this.fireworksState.status,
+          seats: this.fireworksState.seats.map((s): FireworksDiceSeatSnapshot => {
+            const pl = this.players[s.pid];
+            return {
+              pid: s.pid,
+              charKey: pl.key,
+              name: pl.name,
+              uiColor: pl.uiColor,
+              isHuman: pl.type === 'human',
+              value: s.value,
+              rolling: s.rolling,
+              usedCake: s.usedCake,
+              cakeCount: this.playerItems[s.pid]?.sixDie ?? 0,
+            };
+          }),
+        }
+      : null;
 
     this.onSnapshot({
       mapId: this.mapId,
@@ -1455,20 +1664,43 @@ export class FlightChessEngine {
       shopOffer: this.shopOffer,
       shopSecondsLeft,
       shopPid: this.shopPid,
+      honeyPotSecondsLeft,
+      honeyPotCount: this.honeyPots.length,
+      fireworksGame: fireworksSnapshot,
       giftQuestEvent: this.giftQuestEvent,
       killBanner: this.killBanner,
-      activeGlobalEvent: this.activeGlobalEvent
-        ? {
-            id: this.activeGlobalEvent.id,
-            name: RANDOM_EVENT_DEFS[this.activeGlobalEvent.id].name,
-            icon: RANDOM_EVENT_DEFS[this.activeGlobalEvent.id].icon,
-            shortDesc: RANDOM_EVENT_DEFS[this.activeGlobalEvent.id].shortDesc,
-            remainingRounds: this.activeGlobalEvent.remainingRounds,
-            isFallback: this.activeGlobalEvent.isFallback,
-            theme: RANDOM_EVENT_DEFS[this.activeGlobalEvent.id].theme,
-            accentColor: RANDOM_EVENT_DEFS[this.activeGlobalEvent.id].accentColor,
-          }
-        : null,
+      activeGlobalEvent:
+        this.activeGlobalEvents.length > 0
+          ? (() => {
+              const latest = this.activeGlobalEvents[this.activeGlobalEvents.length - 1];
+              const def = RANDOM_EVENT_DEFS[latest.id];
+              return {
+                id: latest.id,
+                name: def.name,
+                icon: def.icon,
+                shortDesc: def.shortDesc,
+                remainingRounds: latest.remainingRounds,
+                isFallback: latest.isFallback,
+                theme: def.theme,
+                accentColor: def.accentColor,
+                triggerSeq: latest.triggerSeq,
+              };
+            })()
+          : null,
+      activeGlobalEvents: this.activeGlobalEvents.map((ev): ActiveGlobalEventSnapshot => {
+        const def = RANDOM_EVENT_DEFS[ev.id];
+        return {
+          id: ev.id,
+          name: def.name,
+          icon: def.icon,
+          shortDesc: def.shortDesc,
+          remainingRounds: ev.remainingRounds,
+          isFallback: ev.isFallback,
+          theme: def.theme,
+          accentColor: def.accentColor,
+          triggerSeq: ev.triggerSeq,
+        };
+      }),
       randomEventBanner: this.randomEventBanner,
       lanternSpawnNotice: this.lanternSpawnNotice,
       players: this.players.map((pl, i) => {
@@ -1485,13 +1717,13 @@ export class FlightChessEngine {
           items: { ...this.playerItems[i] },
           quest: { ...this.playerQuests[i] },
           talentCharges: this.talentCharges[i] ?? 0,
-          personalBuffs: this.honeyNapPending[i]
+          personalBuffs: this.honeyNapSkip[i]
             ? [
                 {
                   id: 'honeyNap' as RandomEventId,
                   icon: RANDOM_EVENT_DEFS.honeyNap.icon,
-                  name: RANDOM_EVENT_DEFS.honeyNap.name,
-                  detail: '下次掷骰 -2 步',
+                  name: '蜂蜜醉昏昏',
+                  detail: '下回合跳过投骰子',
                   accentColor: RANDOM_EVENT_DEFS.honeyNap.accentColor,
                 },
               ]
@@ -1793,7 +2025,7 @@ export class FlightChessEngine {
   }
 
   private hasGlobalEvent(id: RandomEventId): boolean {
-    return this.activeGlobalEvent?.id === id;
+    return this.activeGlobalEvents.some((ev) => ev.id === id);
   }
 
   private getPacingDeltas(): { stage: number; deltaStage: number; deltaTotal: number } {
@@ -1820,6 +2052,9 @@ export class FlightChessEngine {
     }
     for (const bl of this.boardLanterns) {
       if (bl.ringIdx >= 0) ex.add(bl.ringIdx);
+    }
+    for (const hp of this.honeyPots) {
+      if (hp.ringIdx >= 0) ex.add(hp.ringIdx);
     }
     return ex;
   }
@@ -1887,6 +2122,475 @@ export class FlightChessEngine {
       }
       meshItem.group.visible = true;
     }
+  }
+
+  private getHoneyBadgeTexture(rounds: number): THREE.CanvasTexture {
+    const clamped = Math.max(0, Math.min(99, Math.round(rounds)));
+    const cached = this.honeyBadgeTexCache.get(clamped);
+    if (cached) return cached;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = 128;
+    canvas.height = 128;
+    const ctx = canvas.getContext('2d')!;
+    ctx.clearRect(0, 0, 128, 128);
+
+    // 圆形蜜蜡徽章（保证 1~10 都呈正圆不拉伸）
+    ctx.beginPath();
+    ctx.arc(64, 64, 54, 0, Math.PI * 2);
+    const grad = ctx.createRadialGradient(54, 48, 8, 64, 64, 56);
+    grad.addColorStop(0, '#fffbeb');
+    grad.addColorStop(0.55, '#fde68a');
+    grad.addColorStop(1, '#f59e0b');
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    ctx.lineWidth = 7;
+    ctx.strokeStyle = '#92400e';
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(64, 64, 46, 0, Math.PI * 2);
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = 'rgba(255,255,255,0.72)';
+    ctx.stroke();
+
+    ctx.fillStyle = '#78350f';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font =
+      clamped >= 10
+        ? '900 50px "Nunito", "PingFang SC", system-ui, sans-serif'
+        : '900 56px "Nunito", "PingFang SC", system-ui, sans-serif';
+    ctx.fillText(String(clamped), 64, 59);
+
+    ctx.fillStyle = '#b45309';
+    ctx.font = '800 20px "PingFang SC", system-ui, sans-serif';
+    ctx.fillText('轮', 64, 96);
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.needsUpdate = true;
+    this.honeyBadgeTexCache.set(clamped, tex);
+    return tex;
+  }
+
+  private initHoneyPotMeshes(): void {
+    // 2 个可复用的 3D 蜂蜜罐（场上最多 2 个）
+    const lathePts = [
+      new THREE.Vector2(0.0, 0.0),
+      new THREE.Vector2(0.16, 0.0),
+      new THREE.Vector2(0.24, 0.08),
+      new THREE.Vector2(0.26, 0.18),
+      new THREE.Vector2(0.21, 0.27),
+      new THREE.Vector2(0.165, 0.31),
+      new THREE.Vector2(0.205, 0.345),
+      new THREE.Vector2(0.18, 0.365),
+      new THREE.Vector2(0.135, 0.345),
+      new THREE.Vector2(0.0, 0.34),
+    ];
+    const potGeo = new THREE.LatheGeometry(lathePts, 22);
+    const potMat = new THREE.MeshStandardMaterial({
+      color: 0xd97724,
+      roughness: 0.42,
+      metalness: 0.05,
+    });
+    const collarGeo = new THREE.TorusGeometry(0.178, 0.032, 10, 22);
+    const collarMat = new THREE.MeshStandardMaterial({
+      color: 0xfef3c7,
+      roughness: 0.35,
+    });
+    const honeyPoolGeo = new THREE.CylinderGeometry(0.155, 0.155, 0.045, 20);
+    const honeyMat = new THREE.MeshStandardMaterial({
+      color: 0xf59e0b,
+      emissive: 0xd97706,
+      emissiveIntensity: 0.28,
+      roughness: 0.18,
+      metalness: 0.08,
+    });
+    const dripGeo = new THREE.SphereGeometry(0.042, 10, 10);
+    const stickGeo = new THREE.CylinderGeometry(0.015, 0.018, 0.28, 8);
+    const woodMat = new THREE.MeshStandardMaterial({
+      color: 0xa16207,
+      roughness: 0.65,
+    });
+    const dipperHeadGeo = new THREE.SphereGeometry(0.046, 12, 10);
+    const ringGeo = new THREE.RingGeometry(0.30, 0.38, 28);
+    ringGeo.rotateX(-Math.PI / 2);
+
+    for (let i = 0; i < 2; i++) {
+      const group = new THREE.Group();
+      group.visible = false;
+
+      const potBody = new THREE.Group();
+      potBody.position.y = 0.14;
+      group.add(potBody);
+
+      const jar = new THREE.Mesh(potGeo, potMat);
+      jar.castShadow = true;
+      jar.receiveShadow = true;
+      potBody.add(jar);
+
+      const collar = new THREE.Mesh(collarGeo, collarMat);
+      collar.rotation.x = Math.PI / 2;
+      collar.position.y = 0.345;
+      collar.castShadow = true;
+      potBody.add(collar);
+
+      const honeyPool = new THREE.Mesh(honeyPoolGeo, honeyMat);
+      honeyPool.position.y = 0.355;
+      potBody.add(honeyPool);
+
+      // 罐沿垂落的金黄色蜂蜜滴
+      const dripAngles = [0.2, 1.5, 3.1, 4.7];
+      for (let d = 0; d < dripAngles.length; d++) {
+        const ang = dripAngles[d];
+        const drip = new THREE.Mesh(dripGeo, honeyMat);
+        drip.scale.set(0.85, 1.45, 0.85);
+        drip.position.set(Math.cos(ang) * 0.205, 0.295 - (d % 2) * 0.03, Math.sin(ang) * 0.205);
+        potBody.add(drip);
+      }
+
+      // 倾斜插在罐中的木质蜂蜜棒
+      const dipperPivot = new THREE.Group();
+      dipperPivot.position.set(0.04, 0.36, 0.02);
+      dipperPivot.rotation.set(0.36, 0.4, -0.46);
+      const stick = new THREE.Mesh(stickGeo, woodMat);
+      stick.position.y = 0.1;
+      stick.castShadow = true;
+      dipperPivot.add(stick);
+      const dipHead = new THREE.Mesh(dipperHeadGeo, honeyMat);
+      dipHead.position.y = -0.02;
+      dipperPivot.add(dipHead);
+      potBody.add(dipperPivot);
+
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: 0xf59e0b,
+        transparent: true,
+        opacity: 0.65,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      });
+      const groundRing = new THREE.Mesh(ringGeo, ringMat);
+      groundRing.position.y = 0.132;
+      group.add(groundRing);
+
+      const badgeMat = new THREE.SpriteMaterial({
+        map: this.getHoneyBadgeTexture(10),
+        transparent: true,
+        depthTest: false,
+      });
+      const badgeSprite = new THREE.Sprite(badgeMat);
+      badgeSprite.position.set(0, 0.78, 0);
+      badgeSprite.scale.set(0.5, 0.5, 1);
+      badgeSprite.renderOrder = 20;
+      group.add(badgeSprite);
+
+      this.scene.add(group);
+      this.honeyPotMeshes.push({
+        group,
+        potBody,
+        badgeSprite,
+        badgeMat,
+        ringMat,
+        lastRounds: 10,
+        phase: i * 1.9,
+        spawnAtMs: 0,
+      });
+    }
+
+    // 52 个外圈格子可选摆放高亮环（仅在 honeyPotPlace 阶段点亮可放格）
+    const hintRingGeo = new THREE.RingGeometry(0.28, 0.38, 28);
+    hintRingGeo.rotateX(-Math.PI / 2);
+    const hintFillGeo = new THREE.CircleGeometry(0.28, 24);
+    hintFillGeo.rotateX(-Math.PI / 2);
+
+    for (let i = 0; i < RING_TILES.length; i++) {
+      const tile = RING_TILES[i];
+      const group = new THREE.Group();
+      group.position.set(tile.cx, 0.133, tile.cz);
+      group.visible = false;
+
+      const fillMat = new THREE.MeshBasicMaterial({
+        color: 0xfbbf24,
+        transparent: true,
+        opacity: 0.24,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      });
+      const fill = new THREE.Mesh(hintFillGeo, fillMat);
+      group.add(fill);
+
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: 0xf59e0b,
+        transparent: true,
+        opacity: 0.78,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      });
+      const ring = new THREE.Mesh(hintRingGeo, ringMat);
+      ring.position.y = 0.002;
+      group.add(ring);
+
+      this.scene.add(group);
+      this.honeyPotHintMeshes.push({
+        group,
+        ring,
+        ringMat,
+        fill,
+        fillMat,
+        ringIdx: i,
+      });
+    }
+  }
+
+  private syncHoneyPotMeshes(): void {
+    for (let i = 0; i < this.honeyPotMeshes.length; i++) {
+      const meshItem = this.honeyPotMeshes[i];
+      const state = this.honeyPots[i];
+      if (!state || state.ringIdx < 0) {
+        meshItem.group.visible = false;
+        continue;
+      }
+      const tile = RING_TILES[state.ringIdx];
+      if (!tile) {
+        meshItem.group.visible = false;
+        continue;
+      }
+      const wasHidden = !meshItem.group.visible;
+      const movedCell =
+        Math.abs(meshItem.group.position.x - tile.cx) > 0.05 ||
+        Math.abs(meshItem.group.position.z - tile.cz) > 0.05;
+      meshItem.group.position.set(tile.cx, 0, tile.cz);
+      if (meshItem.lastRounds !== state.remainingRounds) {
+        meshItem.lastRounds = state.remainingRounds;
+        meshItem.badgeMat.map = this.getHoneyBadgeTexture(state.remainingRounds);
+        meshItem.badgeMat.needsUpdate = true;
+      }
+      if (wasHidden || movedCell) {
+        meshItem.spawnAtMs = state.spawnAtMs || this.timeMs;
+        meshItem.group.scale.setScalar(0.01);
+      }
+      meshItem.group.visible = true;
+    }
+  }
+
+  private syncHoneyPotTileHighlights(): void {
+    const active =
+      this.phase === 'honeyPotPlace' &&
+      this.honeyPotPlacerPid !== null &&
+      this.players[this.honeyPotPlacerPid]?.type === 'human';
+    for (const hm of this.honeyPotHintMeshes) {
+      hm.group.visible = active && this.validHoneyPotRingSet.has(hm.ringIdx);
+    }
+  }
+
+  private pickRingTileAtXZ(x: number, z: number): number {
+    for (let i = 0; i < RING_TILES.length; i++) {
+      const t = RING_TILES[i];
+      if (t.kind === 'rect') {
+        if (Math.abs(x - t.x) <= t.w * 0.5 && Math.abs(z - t.z) <= t.d * 0.5) {
+          return i;
+        }
+      } else {
+        const [a, b, c] = t.pts;
+        const s1 = (x - b[0]) * (a[1] - b[1]) - (a[0] - b[0]) * (z - b[1]);
+        const s2 = (x - c[0]) * (b[1] - c[1]) - (b[0] - c[0]) * (z - c[1]);
+        const s3 = (x - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (z - a[1]);
+        const hasNeg = s1 < 0 || s2 < 0 || s3 < 0;
+        const hasPos = s1 > 0 || s2 > 0 || s3 > 0;
+        if (!(hasNeg && hasPos)) return i;
+      }
+    }
+    return -1;
+  }
+
+  private getValidHoneyPotRingIndices(): number[] {
+    const flightRings = new Set<number>(
+      (this.world.flightHoverPlanes ?? []).map((fh) => fh.ringIdx),
+    );
+    const lanternRings = new Set<number>(this.boardLanterns.map((bl) => bl.ringIdx));
+    const potRings = new Set<number>(this.honeyPots.map((hp) => hp.ringIdx));
+    const occupiedRings = new Set<number>();
+    for (const p of this.planes) {
+      if (p.pos >= 1 && p.pos <= 50) {
+        occupiedRings.add(this.ringIndexOf(p));
+      }
+    }
+    const valid: number[] = [];
+    for (let i = 0; i < RING_TILES.length; i++) {
+      if (this.shopRingSet.has(i)) continue;
+      if (flightRings.has(i)) continue;
+      if (lanternRings.has(i)) continue;
+      if (potRings.has(i)) continue;
+      if (occupiedRings.has(i)) continue;
+      valid.push(i);
+    }
+    return valid;
+  }
+
+  private pickAiHoneyPotTile(placerPid: number, validRings: number[]): number {
+    if (validRings.length === 0) return -1;
+    let bestRing = validRings[Math.floor(Math.random() * validRings.length)];
+    let bestScore = -Infinity;
+    for (const rIdx of validRings) {
+      let score = Math.random() * 0.4;
+      for (const p of this.planes) {
+        if (p.pos < 0 || p.pos >= HOME_END) continue;
+        const pPlayer = this.players[p.pid];
+        if (!pPlayer) continue;
+        const rel = p.pos === 0 ? 0 : p.pos;
+        for (let step = 1; step <= 6; step++) {
+          const checkPos = rel + step;
+          if (checkPos >= 1 && checkPos <= 50) {
+            const targetRing = (pPlayer.start + 2 + checkPos) % 52;
+            if (targetRing === rIdx) {
+              const progressWeight = 0.8 + checkPos / 40;
+              if (p.pid === placerPid) score -= 2.2 * progressWeight;
+              else score += 1.5 * progressWeight;
+            }
+          }
+        }
+      }
+      if (score > bestScore) {
+        bestScore = score;
+        bestRing = rIdx;
+      }
+    }
+    return bestRing;
+  }
+
+  private placeHoneyPotAt(ringIdx: number, placerPid: number, skipFirstTurnTick: boolean): void {
+    if (ringIdx < 0 || ringIdx >= RING_TILES.length || this.honeyPots.length >= 2) return;
+    this.honeyPots.push({
+      id: ++this.honeyPotIdSeq,
+      ringIdx,
+      remainingRounds: 10,
+      actedPids: new Set<number>(),
+      skipFirstTurnTick,
+      placedByPid: placerPid,
+      spawnAtMs: this.timeMs,
+    });
+    this.syncHoneyPotMeshes();
+    const tile = RING_TILES[ringIdx];
+    if (tile) this.spawnHoneySplashFx(tile.cx, tile.cz);
+  }
+
+  private waitForHoneyPotPlacement(
+    placerPid: number,
+    validRings: number[],
+    fromGm: boolean,
+  ): Promise<number> {
+    this.honeyPotPrevPhase = this.phase;
+    this.honeyPotPlacerPid = placerPid;
+    this.honeyPotFromGm = fromGm;
+    this.validHoneyPotRingSet = new Set(validRings);
+    this.hoveredHoneyPotRingIdx = -1;
+    this.phase = 'honeyPotPlace';
+    this.deadline = null;
+    this.honeyPotDeadline = this.timeMs + 15000;
+    this.lastHoneyPotSec = 15;
+    this.syncHoneyPotTileHighlights();
+
+    if (this.camMode === 'follow' && !this.camUserInteracting) {
+      this.camFollowPlane = null;
+      this.camFollowObj = null;
+      this.camFollowCloseup = false;
+      this.camDualFocusActive = false;
+      const home = this.getHomeCameraPose();
+      _scratchCamOffset.copy(this.camera.position).sub(this.controls.target);
+      _scratchCamSpherical.setFromVector3(_scratchCamOffset);
+      this.setCamGoal(
+        home.tx,
+        home.ty,
+        home.tz,
+        home.radius * 1.04,
+        home.phi,
+        _scratchCamSpherical.theta,
+      );
+    }
+
+    const P = this.players[placerPid];
+    this.setMsg(
+      `🍯 ${P?.name ?? '玩家'} 请在 15 秒内点击棋盘任意格子放置蜂蜜罐！`,
+      RANDOM_EVENT_DEFS.honeyNap.accentColor,
+      4500,
+    );
+    this.emitSnapshot();
+
+    return new Promise<number>((resolve) => {
+      this.honeyPotPlaceResolver = resolve;
+    });
+  }
+
+  private resolveHoneyPotPlacement(ringIdx: number, timedOut: boolean): void {
+    const placerPid = this.honeyPotPlacerPid;
+    const prevPhase = this.honeyPotPrevPhase;
+    const skipFirstTurnTick = !this.honeyPotFromGm && prevPhase === 'moving';
+    const resolver = this.honeyPotPlaceResolver;
+
+    this.honeyPotPlaceResolver = null;
+    this.honeyPotDeadline = null;
+    this.lastHoneyPotSec = -1;
+    this.honeyPotPlacerPid = null;
+    this.honeyPotFromGm = false;
+    this.validHoneyPotRingSet.clear();
+    this.hoveredHoneyPotRingIdx = -1;
+    this.renderer.domElement.style.cursor = 'default';
+    this.syncHoneyPotTileHighlights();
+
+    if (this.phase === 'honeyPotPlace') {
+      this.phase = prevPhase;
+      if (prevPhase === 'awaitRoll') {
+        this.deadline = this.timeMs + TIMEOUT;
+      }
+    }
+
+    if (!this.disposed && ringIdx >= 0 && placerPid !== null && this.honeyPots.length < 2) {
+      this.placeHoneyPotAt(ringIdx, placerPid, skipFirstTurnTick);
+      const P = this.players[placerPid];
+      sndLanternEvent('mischief', 'honeyNap');
+      this.setMsg(
+        timedOut
+          ? `⏱️ 超时未操作，${P?.name ?? ''} 的「一二宝的蜂蜜罐」已随机放置（持续 10 轮）！`
+          : `🍯 ${P?.name ?? ''} 放下了「一二宝的蜂蜜罐」（持续 10 轮），踩中者下回合跳过投骰子！`,
+        RANDOM_EVENT_DEFS.honeyNap.accentColor,
+        3600,
+      );
+    }
+
+    this.emitSnapshot();
+    if (resolver) resolver(ringIdx);
+  }
+
+  private async checkHoneyPotLanding(actorPlane: PlaneData): Promise<boolean> {
+    if (this.disposed || actorPlane.pos < 1 || actorPlane.pos > 50) return false;
+    const rIdx = this.ringIndexOf(actorPlane);
+    const hitIdx = this.honeyPots.findIndex((hp) => hp.ringIdx === rIdx);
+    if (hitIdx < 0) return false;
+
+    this.honeyPots.splice(hitIdx, 1);
+    this.syncHoneyPotMeshes();
+    this.honeyNapSkip[actorPlane.pid] = true;
+    this.planesOf(actorPlane.pid).forEach((p) => {
+      if (p.pos === actorPlane.pos && p.pos >= 1 && p.pos <= 50) {
+        p.honeySleep = true;
+      }
+    });
+
+    const P = this.players[actorPlane.pid];
+    const tile = RING_TILES[rIdx];
+    if (tile) this.spawnHoneySplashFx(tile.cx, tile.cz);
+    sndLanternEvent('mischief', 'honeyNap');
+    this.setMsg(
+      `🍯 ${P.name} 踩中了「一二宝的蜂蜜罐」！陷入「蜂蜜醉昏昏」，下回合跳过投骰子！`,
+      RANDOM_EVENT_DEFS.honeyNap.accentColor,
+      4200,
+    );
+    this.showPieceSpeech(actorPlane, '🍯 踩到蜂蜜罐啦…蜂蜜醉昏昏，下轮跳过 zZZ', 2800);
+    this.emitSnapshot();
+    await this.sleepEvent(420);
+    return true;
   }
 
   /** 向棋盘追加一批灯笼（绝不消掉已有灯笼；紫灯上限 4、金灯上限 4；每区严格最多 2 盏且带防扎堆最小环路间距） */
@@ -1987,9 +2691,9 @@ export class FlightChessEngine {
     }
   }
 
-  private tickRoundEventPacing(): void {
+  private tickRoundEventPacing(): boolean {
     const curRound = Math.max(1, ...this.playerTurnCount);
-    if (curRound <= this.lastEventRoundTicked) return;
+    if (curRound <= this.lastEventRoundTicked) return false;
     this.lastEventRoundTicked = curRound;
 
     const stage = this.getProgressStage();
@@ -1997,7 +2701,7 @@ export class FlightChessEngine {
     if (stage !== this.eventStage) {
       this.eventStage = stage;
       this.stageRounds = 1;
-      if (this.activeGlobalEvent?.isFallback) {
+      if (this.activeGlobalEvents.some((ev) => ev.isFallback)) {
         const curP = this.cur();
         this.endCityFireworks(curP.name, curP.key, '战局推进');
       }
@@ -2005,38 +2709,335 @@ export class FlightChessEngine {
       this.stageRounds += 1;
     }
 
-    const notOpening = curRound > 1;
-    // 1) 每个阶段初始（第 1 轮）：刷 4 盏纯随机紫灯（开局第 1 轮静默生成，其余阶段伴随特效与提示）
-    if (this.stageRounds === 1) {
+    // 最早第 8 轮或进度推进至阶段 1 时才首次解锁奇遇灯笼，去掉开局初始灯笼
+    let unlockedNow = false;
+    if (!this.lanternsUnlocked && (curRound >= 8 || stage >= 1)) {
+      this.lanternsUnlocked = true;
+      unlockedNow = true;
       this.addLanternBatch(['random', 'random', 'random', 'random'], {
-        fx: notOpening,
-        notice: notOpening,
-      });
-    }
-    // 2) 每个阶段中期（预算一半：阶段0第6轮 / 阶段1第4轮 / 阶段2第4轮 / 阶段3第6轮）：补刷纯随机紫灯（紫灯上限 4）
-    else if (this.stageRounds === Math.floor(budget / 2)) {
-      this.addLanternBatch(['random', 'random', 'random', 'random'], {
-        fx: true,
-        notice: true,
-      });
-    }
-    // 3) 超过该阶段设定轮数后，每 3 轮再补刷（2 盏金 + 2 盏紫，金/紫各自上限 4、每区最多 2 盏）
-    else if (this.stageRounds > budget && (this.stageRounds - (budget + 1)) % 3 === 0) {
-      this.addLanternBatch(['good', 'good', 'random', 'random'], {
         fx: true,
         notice: true,
       });
     }
 
-    // 极端阶段兜底：单阶段滞留达到 B[s] + 4（16/12/12/16）且场上无棋子在终点线（51~55）上，
-    // 才在当前轮开始时点亮「满城烟火起」常驻至进入下阶段，并清退普通全局事件
-    const hasPieceOnFinishLane = this.planes.some((p) => p.pos >= 51 && p.pos < HOME_END);
+    if (this.lanternsUnlocked && !unlockedNow) {
+      if (this.stageRounds === 1) {
+        this.addLanternBatch(['random', 'random', 'random', 'random'], {
+          fx: true,
+          notice: true,
+        });
+      } else if (this.stageRounds === Math.floor(budget / 2)) {
+        this.addLanternBatch(['random', 'random', 'random', 'random'], {
+          fx: true,
+          notice: true,
+        });
+      } else if (this.stageRounds > budget && (this.stageRounds - (budget + 1)) % 3 === 0) {
+        this.addLanternBatch(['good', 'good', 'random', 'random'], {
+          fx: true,
+          notice: true,
+        });
+      }
+    }
+
+    // 单阶段滞留达到 B[s] + 4（16/12/12/16）起，触发全员合力投骰子小游戏；未点燃则每过 3 轮再次触发
     if (
+      !this.hasGlobalEvent('cityFireworks') &&
       this.stageRounds >= budget + 4 &&
-      !hasPieceOnFinishLane &&
-      !this.activeGlobalEvent?.isFallback
+      (this.stageRounds === budget + 4 || (this.stageRounds - (budget + 4)) % 3 === 0)
     ) {
-      this.activeGlobalEvent = { id: 'cityFireworks', remainingRounds: 99, isFallback: true };
+      this.emitSnapshot();
+      return true;
+    }
+
+    this.emitSnapshot();
+    return false;
+  }
+
+  private getZzzTexture(): THREE.CanvasTexture {
+    if (this.zzzTexCache) return this.zzzTexCache;
+    const canvas = document.createElement('canvas');
+    canvas.width = 128;
+    canvas.height = 128;
+    const ctx = canvas.getContext('2d')!;
+    ctx.clearRect(0, 0, 128, 128);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    ctx.font = '900 74px system-ui, -apple-system, sans-serif';
+    ctx.lineWidth = 14;
+    ctx.strokeStyle = 'rgba(72, 42, 12, 0.85)';
+    ctx.strokeText('Z', 64, 68);
+    const grad = ctx.createLinearGradient(0, 22, 0, 108);
+    grad.addColorStop(0, '#fff7cc');
+    grad.addColorStop(1, '#fbbf24');
+    ctx.fillStyle = grad;
+    ctx.fillText('Z', 64, 68);
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = Math.min(4, this.anisotropy || 1);
+    this.zzzTexCache = tex;
+    return tex;
+  }
+
+  private initFireworksDiceRig(): void {
+    const group = new THREE.Group();
+    group.visible = false;
+    this.scene.add(group);
+
+    const coords: [number, number][] = [
+      [-0.78, -0.52],
+      [0.78, -0.52],
+      [-0.78, 0.52],
+      [0.78, 0.52],
+    ];
+    const dice: {
+      mesh: THREE.Mesh;
+      hitMesh: THREE.Mesh;
+      shadow: THREE.Mesh;
+      ring: THREE.Mesh;
+      ringMat: THREE.MeshBasicMaterial;
+      homeX: number;
+      homeZ: number;
+    }[] = [];
+
+    for (let i = 0; i < 4; i++) {
+      const [hx, hz] = coords[i];
+      const pl = this.players[i];
+      const mesh = new THREE.Mesh(createChibiDiceGeometry(), this.diceRig.diceMaterials);
+      mesh.position.set(hx, DICE_REST_Y, hz);
+      mesh.scale.setScalar(0.42);
+      mesh.castShadow = true;
+      group.add(mesh);
+
+      const hitMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(0.95, 10, 8),
+        new THREE.MeshBasicMaterial({ visible: false }),
+      );
+      mesh.add(hitMesh);
+
+      const shadow = new THREE.Mesh(
+        new THREE.CircleGeometry(0.28, 24),
+        new THREE.MeshBasicMaterial({
+          color: 0x201a12,
+          transparent: true,
+          opacity: 0.28,
+          depthWrite: false,
+        }),
+      );
+      shadow.rotation.x = -Math.PI / 2;
+      shadow.position.set(hx, 0.2515, hz);
+      group.add(shadow);
+
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: pl?.color ?? 0xf59e0b,
+        transparent: true,
+        opacity: 0.9,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      });
+      const ring = new THREE.Mesh(new THREE.RingGeometry(0.32, 0.39, 32), ringMat);
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.set(hx, 0.254, hz);
+      group.add(ring);
+
+      dice.push({ mesh, hitMesh, shadow, ring, ringMat, homeX: hx, homeZ: hz });
+    }
+    this.fireworksDiceRig = { group, dice };
+  }
+
+  private startFireworksCoopGame(onDone: () => void): void {
+    if (this.disposed || this.phase === 'over') return;
+    if (!this.fireworksDiceRig) this.initFireworksDiceRig();
+
+    const targetSum = Math.min(22, this.players.length * 4 + 2);
+    const prevCamPlane = this.camFollowPlane;
+    const prevCamObj = this.camFollowObj;
+    const prevCloseup = this.camFollowCloseup;
+    const prevDualFocus = this.camDualFocusActive;
+
+    this.phase = 'fireworksGame';
+    this.deadline = null;
+    this.clearHL();
+
+    const hasHuman = this.players.some((p) => p.type === 'human');
+    this.fireworksDeadline = hasHuman ? this.timeMs + 15000 : null;
+    this.lastFireworksSec = hasHuman ? 15 : -1;
+
+    this.fireworksState = {
+      targetSum,
+      status: 'rolling',
+      seats: this.players.map((_, pid) => ({
+        pid,
+        value: null,
+        rolling: false,
+        usedCake: false,
+      })),
+      onDone: () => {
+        if (!this.disposed) {
+          this.camFollowPlane = prevCamPlane;
+          this.camFollowObj = prevCamObj;
+          this.camFollowCloseup = prevCloseup;
+          this.camDualFocusActive = prevDualFocus;
+        }
+        onDone();
+      },
+    };
+
+    if (this.fireworksDiceRig) {
+      this.fireworksDiceRig.group.visible = true;
+      this.fireworksDiceRig.dice.forEach((fd, idx) => {
+        const active = idx < this.players.length;
+        fd.mesh.visible = active;
+        fd.shadow.visible = active;
+        fd.ring.visible = active;
+        if (active) {
+          const pl = this.players[idx];
+          fd.ringMat.color.setHex(pl.color);
+          fd.ringMat.opacity = 0.9;
+          fd.mesh.position.set(fd.homeX, DICE_REST_Y, fd.homeZ);
+          fd.mesh.rotation.set(...ORIENT[6]);
+          fd.mesh.scale.setScalar(0.42);
+        }
+      });
+    }
+
+    if (this.camMode === 'follow' && !this.camUserInteracting) {
+      this.camFollowPlane = null;
+      this.camFollowObj = null;
+      this.camFollowCloseup = false;
+      this.camDualFocusActive = false;
+      const home = this.getHomeCameraPose();
+      _scratchCamOffset.copy(this.camera.position).sub(this.controls.target);
+      _scratchCamSpherical.setFromVector3(_scratchCamOffset);
+      this.setCamGoal(
+        home.tx,
+        home.ty,
+        home.tz,
+        home.radius * 0.92,
+        0.82,
+        _scratchCamSpherical.theta,
+      );
+    }
+
+    this.setMsg(
+      `🎆 全员合力点燃「满城烟火起」！每人投出中央骰子，点数总和 ≥ ${targetSum} 即刻狂欢！`,
+      RANDOM_EVENT_DEFS.cityFireworks.accentColor,
+      5000,
+    );
+    beep(659.25, 0.12, 'triangle', 0.12, undefined, 0);
+    beep(880, 0.14, 'triangle', 0.12, undefined, 0.09);
+    this.emitSnapshot();
+
+    // AI 玩家依次延迟几秒自动投骰
+    this.players.forEach((pl, idx) => {
+      if (pl.type !== 'ai') return;
+      const delayMs = 1100 + idx * 950 + Math.floor(Math.random() * 650);
+      this.after(delayMs, () => {
+        if (
+          this.disposed ||
+          this.phase !== 'fireworksGame' ||
+          !this.fireworksState ||
+          this.fireworksState.status !== 'rolling'
+        ) {
+          return;
+        }
+        const seat = this.fireworksState.seats[idx];
+        if (!seat || seat.value !== null || seat.rolling) return;
+        const curSum = this.fireworksState.seats.reduce((a, s) => a + (s.value ?? 0), 0);
+        const unrolledCount = this.fireworksState.seats.filter((s) => s.value === null).length;
+        const needed = this.fireworksState.targetSum - curSum;
+        const cakes = this.playerItems[idx]?.sixDie ?? 0;
+        const useCake =
+          cakes > 0 &&
+          (cakes >= 2 || needed / Math.max(1, unrolledCount) >= 4.2 || Math.random() < 0.42);
+        this.rollFireworksSeat(idx, useCake);
+      });
+    });
+  }
+
+  public rollFireworksSeat(pid: number, useCake = false): void {
+    const state = this.fireworksState;
+    if (
+      this.disposed ||
+      this.phase !== 'fireworksGame' ||
+      !state ||
+      state.status !== 'rolling'
+    ) {
+      return;
+    }
+    const seat = state.seats[pid];
+    if (!seat || seat.value !== null || seat.rolling) return;
+
+    if (useCake) {
+      if ((this.playerItems[pid]?.sixDie ?? 0) <= 0) return;
+      this.playerItems[pid].sixDie -= 1;
+      seat.usedCake = true;
+    }
+
+    const val = useCake ? 6 : 1 + Math.floor(Math.random() * 6);
+    seat.rolling = true;
+    this.emitSnapshot();
+    sndRoll();
+
+    const fd = this.fireworksDiceRig?.dice[pid];
+    const animPromise = fd
+      ? (() => {
+          const sx = fd.mesh.rotation.x;
+          const sy = fd.mesh.rotation.y;
+          const sz = fd.mesh.rotation.z;
+          const [tx, ty, tz] = ORIENT[val];
+          const d = () => (Math.random() < 0.5 ? 1 : -1);
+          const rx = (4 + Math.floor(Math.random() * 2)) * Math.PI * 2 * d();
+          const ry = (3 + Math.floor(Math.random() * 2)) * Math.PI * 2 * d();
+          const rz = (3 + Math.floor(Math.random() * 2)) * Math.PI * 2 * d();
+          return this.tween(1200, (t) => {
+            const ease = 1 - Math.pow(1 - t, 3);
+            fd.mesh.rotation.set(
+              THREE.MathUtils.lerp(sx, tx + rx, ease),
+              THREE.MathUtils.lerp(sy, ty + ry, ease),
+              THREE.MathUtils.lerp(sz, tz + rz, ease),
+            );
+            fd.mesh.position.y = DICE_REST_Y + Math.sin(t * Math.PI) * 1.25;
+          });
+        })()
+      : this.sleepEvent(800);
+
+    void animPromise.then(() => {
+      if (this.disposed || this.fireworksState !== state) return;
+      if (fd) {
+        fd.mesh.rotation.set(...ORIENT[val]);
+        fd.mesh.position.y = DICE_REST_Y;
+      }
+      seat.rolling = false;
+      seat.value = val;
+      beep(460 + val * 55, 0.09, 'triangle', 0.11);
+      this.emitSnapshot();
+
+      if (state.seats.every((s) => s.value !== null && !s.rolling)) {
+        this.finishFireworksCoopGame(state);
+      }
+    });
+  }
+
+  private async finishFireworksCoopGame(
+    state: NonNullable<FlightChessEngine['fireworksState']>,
+  ): Promise<void> {
+    if (this.fireworksState !== state || state.status !== 'rolling') return;
+    this.fireworksDeadline = null;
+    this.lastFireworksSec = -1;
+    const totalSum = state.seats.reduce((acc, s) => acc + (s.value ?? 0), 0);
+
+    if (totalSum >= state.targetSum) {
+      state.status = 'success';
+      this.activeGlobalEvents = this.activeGlobalEvents.filter(
+        (ev) => !STEP_EXCLUSIVE_GLOBAL_EVENTS.includes(ev.id),
+      );
+      this.activeGlobalEvents.push({
+        id: 'cityFireworks',
+        remainingRounds: 99,
+        isFallback: true,
+        triggerSeq: ++this.globalEventTriggerSeq,
+      });
       this.syncFlightRouteVisuals();
       this.spawnFireworksVolleyFx();
       const curP = this.cur();
@@ -2045,12 +3046,53 @@ export class FlightChessEngine {
         'good',
         curP.name,
         curP.key,
-        RANDOM_EVENT_DEFS.cityFireworks.shortDesc,
+        `全员合力掷出 ${totalSum} 点（≥${state.targetSum}），成功点燃满城烟火！${RANDOM_EVENT_DEFS.cityFireworks.shortDesc}`,
       );
       sndLanternEvent('festival', 'cityFireworks');
+      this.emitSnapshot();
+      await this.sleepEvent(1650);
+    } else {
+      state.status = 'fail';
+      this.setMsg(
+        `🎆 合力骰子总和 ${totalSum} 点（需 ≥${state.targetSum} 点），烟火暂未点燃，3 轮后再试！`,
+        '#f97316',
+        4500,
+      );
+      beep(340, 0.14, 'triangle', 0.12, undefined, 0);
+      beep(277, 0.18, 'triangle', 0.11, undefined, 0.12);
+      this.emitSnapshot();
+      await this.sleepEvent(1750);
     }
 
-    this.emitSnapshot();
+    if (this.disposed || this.fireworksState !== state) return;
+    if (this.fireworksDiceRig) {
+      this.fireworksDiceRig.group.visible = false;
+    }
+    this.fireworksState = null;
+    this.renderer.domElement.style.cursor = 'default';
+    state.onDone();
+  }
+
+  public gmTriggerFireworksGame(): void {
+    if (this.disposed || this.phase === 'over' || this.phase === 'fireworksGame') return;
+    const prevPhase = this.phase;
+    const prevPending = this.pendingItemTarget;
+    this.pendingItemTarget = null;
+    this.startFireworksCoopGame(() => {
+      if (this.disposed || this.phase === 'over') return;
+      this.pendingItemTarget = prevPending;
+      if (prevPhase === 'awaitRoll' || prevPhase === 'awaitMove') {
+        this.phase = prevPhase;
+        this.deadline = this.timeMs + TIMEOUT;
+        if (prevPhase === 'awaitMove') {
+          this.highlight(this.movable);
+        }
+        this.emitSnapshot();
+      } else {
+        this.phase = prevPhase === 'idle' ? 'awaitRoll' : prevPhase;
+        this.emitSnapshot();
+      }
+    });
   }
 
   private endCityFireworks(
@@ -2058,8 +3100,8 @@ export class FlightChessEngine {
     actorCharKey: CharKey,
     actionLabel = '冲线破局',
   ): void {
-    if (!this.activeGlobalEvent?.isFallback) return;
-    this.activeGlobalEvent = null;
+    if (!this.activeGlobalEvents.some((ev) => ev.isFallback)) return;
+    this.activeGlobalEvents = this.activeGlobalEvents.filter((ev) => !ev.isFallback);
     this.syncFlightRouteVisuals();
     this.setMsg(
       '🎆 满城烟火起已结束！外圈 +2 与终点免反弹效果散场，对局恢复常态~',
@@ -2640,46 +3682,46 @@ export class FlightChessEngine {
     const { deltaStage, deltaTotal } = this.getPacingDeltas();
     const isOver = deltaStage > 0 || deltaTotal > 0;
     const isTooFast = deltaStage <= 0 && deltaTotal <= -6;
-    const fireworksActive = this.hasGlobalEvent('cityFireworks');
     const canSwapPos = actorPlane ? this.findSwapCandidates(actorPlane).length > 0 : false;
+    const canPlaceHoneyPot =
+      this.honeyPots.length < 2 && this.getValidHoneyPotRingIndices().length > 0;
+    const hasActiveStepGlobal = STEP_EXCLUSIVE_GLOBAL_EVENTS.some((id) => this.hasGlobalEvent(id));
+
+    const isEligible = (id: RandomEventId, ignoreActiveFilter = false): boolean => {
+      if (!allowExtraRoll && id === 'luckyExtra') return false;
+      if (!canSwapPos && id === 'swapPos') return false;
+      if (!canPlaceHoneyPot && id === 'honeyNap') return false;
+      // 锦鲤、穿堂风、满城烟火互相严格互斥，不会同时生效或随到另一个
+      if (hasActiveStepGlobal && STEP_EXCLUSIVE_GLOBAL_EVENTS.includes(id)) return false;
+      if (!ignoreActiveFilter && this.hasGlobalEvent(id)) return false;
+      return true;
+    };
 
     const pickFrom = (pool: RandomEventId[]): RandomEventId => {
-      const filtered = pool.filter((id) => {
-        if (!allowExtraRoll && id === 'luckyExtra') return false;
-        if (!canSwapPos && id === 'swapPos') return false;
-        return true;
-      });
-      const finalPool = filtered.length > 0 ? filtered : (['windBoost'] as RandomEventId[]);
+      const freshPool = pool.filter((id) => isEligible(id, false));
+      const eligiblePool =
+        freshPool.length > 0 ? freshPool : pool.filter((id) => isEligible(id, true));
+      const finalPool =
+        eligiblePool.length > 0 ? eligiblePool : (['windBoost'] as RandomEventId[]);
       return finalPool[Math.floor(Math.random() * finalPool.length)];
     };
 
     if (kind === 'good') {
-      if (fireworksActive) {
-        return pickFrom(['windBoost', 'luckyExtra']);
-      }
-      if (isOver) {
-        return Math.random() < 0.65
-          ? pickFrom(['koiTailwind', 'wishDirect'])
-          : pickFrom(['windBoost', 'luckyExtra']);
+      const goodGlobals = (['koiTailwind', 'wishDirect'] as RandomEventId[]).filter((id) =>
+        isEligible(id, false),
+      );
+      if (isOver && goodGlobals.length > 0 && Math.random() < 0.65) {
+        return pickFrom(goodGlobals);
       }
       return pickFrom(['koiTailwind', 'wishDirect', 'windBoost', 'luckyExtra']);
     }
 
-    if (fireworksActive) {
-      return pickFrom([
-        'swapPos',
-        'swapPos',
-        'gardenBox',
-        'beeDetour',
-        'honeyNap',
-        'windBoost',
-        'luckyExtra',
-      ]);
-    }
-
     if (isTooFast) {
       const r = Math.random();
-      if (r < 0.42) return pickFrom(['headwind', 'flightRest']);
+      const slowGlobals = (['headwind', 'flightRest'] as RandomEventId[]).filter((id) =>
+        isEligible(id, false),
+      );
+      if (r < 0.42 && slowGlobals.length > 0) return pickFrom(slowGlobals);
       if (r < 0.72) return pickFrom(['beeDetour', 'honeyNap']);
       return pickFrom(['swapPos', 'gardenBox']);
     }
@@ -2874,14 +3916,15 @@ export class FlightChessEngine {
     const firstFleeYaw = Math.atan2(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]);
     this.spawnBeeChaseFx(pts, 1750);
 
+    const stepY = this.getStackStepY(this.getPlaneBoardScale(lead, stack));
     await this.tweenEvent(1700, (k) => {
       for (let i = 0; i < stack.length; i++) {
         const pl = stack[i];
         const m = pl.mesh;
         const pt = m.userData.parts as PlaneParts;
         const st = starts[i];
-        const runY = 0.12 + i * STACK_STEP_Y;
-        const landY = 0.12 + (baseCount + i) * STACK_STEP_Y;
+        const runY = 0.12 + i * stepY;
+        const landY = 0.12 + (baseCount + i) * stepY;
         this.setBearFace(pl, { squint: true, mouthOpen: true });
 
         if (k < 0.22) {
@@ -2935,7 +3978,7 @@ export class FlightChessEngine {
 
     const dest = pts[pts.length - 1];
     stack.forEach((pl, i) => {
-      const landY = 0.12 + (baseCount + i) * STACK_STEP_Y;
+      const landY = 0.12 + (baseCount + i) * stepY;
       pl.mesh.position.set(dest[0], landY, dest[1]);
       pl.mesh.userData.stackBaseX = dest[0];
       pl.mesh.userData.stackBaseY = landY;
@@ -2980,14 +4023,15 @@ export class FlightChessEngine {
     const totalSegs = pts.length - 1;
     const firstGlideYaw = Math.atan2(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]);
 
+    const stepY = this.getStackStepY(this.getPlaneBoardScale(lead, stack));
     await this.tweenEvent(1650, (k) => {
       for (let i = 0; i < stack.length; i++) {
         const pl = stack[i];
         const m = pl.mesh;
         const pt = m.userData.parts as PlaneParts;
         const st = starts[i];
-        const landY = 0.12 + (baseCount + i) * STACK_STEP_Y;
-        const cruiseY = 0.72 + i * STACK_STEP_Y;
+        const landY = 0.12 + (baseCount + i) * stepY;
+        const cruiseY = 0.72 + i * stepY;
         this.setBearFace(pl, { squint: true, mouthOpen: true });
 
         if (k < 0.18) {
@@ -3039,7 +4083,7 @@ export class FlightChessEngine {
 
     const dest = pts[pts.length - 1];
     stack.forEach((pl, i) => {
-      const landY = 0.12 + (baseCount + i) * STACK_STEP_Y;
+      const landY = 0.12 + (baseCount + i) * stepY;
       pl.mesh.position.set(dest[0], landY, dest[1]);
       pl.mesh.userData.stackBaseX = dest[0];
       pl.mesh.userData.stackBaseY = landY;
@@ -3070,6 +4114,7 @@ export class FlightChessEngine {
             (q) => !g.stack.includes(q) && q.pid === lead.pid && q.pos === lead.pos,
           ).length
         : 0;
+      const stepY = lead ? this.getStackStepY(this.getPlaneBoardScale(lead, g.stack)) : STACK_STEP_Y;
       return g.stack.map((pl, idx) => {
         pl.animating = true;
         return {
@@ -3080,8 +4125,8 @@ export class FlightChessEngine {
           syaw: pl.mesh.rotation.y,
           dx: g.dest[0],
           dz: g.dest[1],
-          landY: 0.12 + (baseCount + idx) * STACK_STEP_Y,
-          cruiseOffsetY: idx * STACK_STEP_Y,
+          landY: 0.12 + (baseCount + idx) * stepY,
+          cruiseOffsetY: idx * stepY,
           endYaw: g.endYaw,
           baseIdx: baseCount + idx,
           total: baseCount + g.stack.length,
@@ -3165,14 +4210,12 @@ export class FlightChessEngine {
     if (resolvedId === 'luckyExtra' && !fromGm && actorPlane.pid !== this.turn) {
       resolvedId = 'windBoost';
     }
-    const isNormalGlobal =
-      resolvedId === 'headwind' ||
-      resolvedId === 'flightRest' ||
-      resolvedId === 'koiTailwind' ||
-      resolvedId === 'wishDirect';
-
-    if (isNormalGlobal && !fromGm && this.hasGlobalEvent('cityFireworks')) {
-      // 满城烟火起阶段保底与普通全局事件严格互斥，自动转化为个人顺风加成
+    if (
+      !fromGm &&
+      STEP_EXCLUSIVE_GLOBAL_EVENTS.includes(resolvedId) &&
+      STEP_EXCLUSIVE_GLOBAL_EVENTS.some((id) => id !== resolvedId && this.hasGlobalEvent(id))
+    ) {
+      // 锦鲤、穿堂风、满城烟火严格互斥，自动转化为个人顺风加成
       resolvedId = 'windBoost';
     }
 
@@ -3195,9 +4238,18 @@ export class FlightChessEngine {
       this.camMode === 'follow' &&
       !this.camUserInteracting;
 
+    const validHoneyRings = resolvedId === 'honeyNap' ? this.getValidHoneyPotRingIndices() : [];
+    const isInteractiveHoneyPlacement =
+      resolvedId === 'honeyNap' &&
+      P.type === 'human' &&
+      !this.gmAutoPlay &&
+      this.honeyPots.length < 2 &&
+      validHoneyRings.length > 0;
+
     const manageCam =
       chainDepth === 0 &&
       isPersonalEvent &&
+      !isInteractiveHoneyPlacement &&
       this.camMode === 'follow' &&
       !this.camUserInteracting;
     const prevCamPlane = this.camFollowPlane;
@@ -3210,7 +4262,12 @@ export class FlightChessEngine {
         Math.max(0, swapTarget.pos),
       );
       this.focusDualSwapView(actorCell, targetCell);
-    } else if (isPersonalEvent && this.camMode === 'follow' && !this.camUserInteracting) {
+    } else if (
+      isPersonalEvent &&
+      !isInteractiveHoneyPlacement &&
+      this.camMode === 'follow' &&
+      !this.camUserInteracting
+    ) {
       this.camDualFocusActive = false;
       this.camFollowPlane = actorPlane;
       this.camFollowObj = actorPlane.mesh;
@@ -3224,12 +4281,20 @@ export class FlightChessEngine {
         resolvedId === 'koiTailwind' ||
         resolvedId === 'wishDirect'
       ) {
-        this.activeGlobalEvent = {
+        const isStepExclusive = STEP_EXCLUSIVE_GLOBAL_EVENTS.includes(resolvedId);
+        this.activeGlobalEvents = this.activeGlobalEvents.filter((ev) =>
+          isStepExclusive
+            ? !STEP_EXCLUSIVE_GLOBAL_EVENTS.includes(ev.id)
+            : ev.id !== resolvedId,
+        );
+        this.activeGlobalEvents.push({
           id: resolvedId,
           remainingRounds: def.durationRounds,
           isFallback: false,
-          activatedRound: Math.max(1, ...this.playerTurnCount),
-        };
+          triggerSeq: ++this.globalEventTriggerSeq,
+          actedPidsThisRound: new Set<number>(),
+          skipFirstTurnTick: !fromGm && this.phase === 'moving',
+        });
         this.syncFlightRouteVisuals();
         if (resolvedId === 'koiTailwind') {
           triggerVisuals = () => {
@@ -3256,7 +4321,15 @@ export class FlightChessEngine {
       }
 
       if (resolvedId === 'cityFireworks') {
-        this.activeGlobalEvent = { id: 'cityFireworks', remainingRounds: 99, isFallback: true };
+        this.activeGlobalEvents = this.activeGlobalEvents.filter(
+          (ev) => !STEP_EXCLUSIVE_GLOBAL_EVENTS.includes(ev.id),
+        );
+        this.activeGlobalEvents.push({
+          id: 'cityFireworks',
+          remainingRounds: 99,
+          isFallback: true,
+          triggerSeq: ++this.globalEventTriggerSeq,
+        });
         this.syncFlightRouteVisuals();
         triggerVisuals = () => {
           this.spawnFireworksVolleyFx();
@@ -3273,14 +4346,43 @@ export class FlightChessEngine {
         };
         followUpAnimation = () => this.animateBearEventReaction(activeStack, 'luckyExtra');
       } else if (resolvedId === 'honeyNap') {
-        this.honeyNapPending[actorPlane.pid] = true;
-        detail = `${P.name} 偷喝蜂蜜犯迷糊，下 1 次掷骰步数 -2（最低 1 格）`;
-        triggerVisuals = () => {
-          this.spawnHoneySplashFx(actorCell[0], actorCell[1]);
-          this.showPieceSpeech(actorPlane, '🍯 吃饱犯困啦，下步慢一点~', 2800);
-          sndLanternEvent('mischief', 'honeyNap');
-        };
-        followUpAnimation = () => this.animateBearEventReaction(activeStack, 'honeyNap');
+        if (this.honeyPots.length >= 2 || validHoneyRings.length === 0) {
+          detail = `棋盘上已有 ${this.honeyPots.length} 个蜂蜜罐，暂无法继续摆放~`;
+          triggerVisuals = () => {
+            this.showPieceSpeech(actorPlane, '🍯 蜂蜜罐已经放满 2 个啦~', 2400);
+            sndLanternEvent('mischief', 'honeyNap');
+          };
+          followUpAnimation = () => this.animateBearEventReaction(activeStack, 'beeHome');
+        } else if (P.type === 'ai' || this.gmAutoPlay) {
+          const pickedRing = this.pickAiHoneyPotTile(actorPlane.pid, validHoneyRings);
+          const skipFirst = !fromGm && this.phase === 'moving';
+          detail = `${P.name} 获得一二宝的蜂蜜罐，已在棋盘放好蜂蜜陷阱（持续 10 轮）！`;
+          triggerVisuals = () => {
+            this.showPieceSpeech(actorPlane, '🍯 嘿嘿，偷偷放好蜂蜜罐~', 2800);
+            sndLanternEvent('mischief', 'honeyNap');
+          };
+          followUpAnimation = async () => {
+            await this.sleepEvent(260);
+            if (this.disposed) return;
+            this.placeHoneyPotAt(pickedRing, actorPlane.pid, skipFirst);
+            this.setMsg(
+              `🍯 ${P.name} 在棋盘放下了「一二宝的蜂蜜罐」（持续 10 轮），踩中者下回合跳过投骰子！`,
+              def.accentColor,
+              3600,
+            );
+            this.emitSnapshot();
+            await this.animateBearEventReaction(activeStack, 'honeyNap');
+          };
+        } else {
+          detail = `${P.name} 获得一二宝的蜂蜜罐，15 秒内在棋盘任意格子摆放（持续 10 轮）！`;
+          triggerVisuals = () => {
+            this.showPieceSpeech(actorPlane, '🍯 选个任意格子放蜂蜜罐吧~', 2600);
+            sndLanternEvent('mischief', 'honeyNap');
+          };
+          followUpAnimation = async () => {
+            await this.waitForHoneyPotPlacement(actorPlane.pid, validHoneyRings, fromGm);
+          };
+        }
       } else if (resolvedId === 'gardenBox') {
         if (Math.random() < 0.8) {
           const got = this.grantRandomItem(actorPlane.pid);
@@ -3344,6 +4446,8 @@ export class FlightChessEngine {
             if (this.disposed) return;
             this.relayout();
             this.syncShieldVisuals();
+            await this.checkHoneyPotLanding(leadBear);
+            if (this.disposed) return;
             if (
               leadBear.pos >= 1 &&
               leadBear.pos <= 50 &&
@@ -3373,6 +4477,8 @@ export class FlightChessEngine {
             this.lastCaptureRecoilTriggered = false;
             await this.captureAt(actorPlane);
             if (this.disposed || this.lastCaptureRecoilTriggered) return;
+            await this.checkHoneyPotLanding(actorPlane);
+            if (this.disposed) return;
             let movedByChainLantern = false;
             if (
               actorPlane.pos >= 1 &&
@@ -3399,6 +4505,8 @@ export class FlightChessEngine {
               if (this.disposed) return;
               this.relayout();
               this.syncShieldVisuals();
+              await this.checkHoneyPotLanding(actorPlane);
+              if (this.disposed) return;
               if (
                 !this.lastCaptureRecoilTriggered &&
                 actorPlane.pos >= 1 &&
@@ -3469,10 +4577,16 @@ export class FlightChessEngine {
             await this.waitForActionSpeech(160);
             if (this.disposed) return;
             if (actorPlane.pos >= 1 && actorPlane.pos <= 50) {
-              await this.checkMysteryLanternLanding(actorPlane, activeStack, chainDepth + 1);
+              await this.checkHoneyPotLanding(actorPlane);
+              if (!this.disposed) {
+                await this.checkMysteryLanternLanding(actorPlane, activeStack, chainDepth + 1);
+              }
             }
             if (!this.disposed && target.pos >= 1 && target.pos <= 50) {
-              await this.checkMysteryLanternLanding(target, targetStack, chainDepth + 1);
+              await this.checkHoneyPotLanding(target);
+              if (!this.disposed) {
+                await this.checkMysteryLanternLanding(target, targetStack, chainDepth + 1);
+              }
             }
           };
         } else {
@@ -3601,12 +4715,18 @@ export class FlightChessEngine {
 
   public gmClearRandomEvent(): void {
     if (this.disposed) return;
-    this.activeGlobalEvent = null;
+    if (this.honeyPotPlaceResolver) {
+      this.resolveHoneyPotPlacement(-1, false);
+    }
+    this.activeGlobalEvents = [];
     this.randomEventBanner = null;
-    this.honeyNapPending = {};
+    this.honeyNapSkip = {};
+    this.planes.forEach((p) => (p.honeySleep = false));
+    this.honeyPots = [];
+    this.syncHoneyPotMeshes();
     this.syncFlightRouteVisuals();
     this.emitSnapshot();
-    this.setMsg('🧹 GM 已清空当前全局奇遇与打盹状态');
+    this.setMsg('🧹 GM 已清空当前全局奇遇、蜂蜜罐与状态效果');
   }
 
   private pickUniqueShopOffer(pid?: number): ItemType[] {
@@ -4465,10 +5585,13 @@ export class FlightChessEngine {
         // 击退落点若有其他玩家棋子，触发踩踏/破盾效果，战绩归属发射炸弹的攻击方
         await this.captureAt(target, attackerPid);
         if (!this.disposed && target.pos >= 1 && target.pos <= 50) {
-          await this.checkMysteryLanternLanding(
-            target,
-            this.planesOf(target.pid).filter((q) => q.pos === target.pos && !q.animating),
-          );
+          await this.checkHoneyPotLanding(target);
+          if (!this.disposed && target.pos >= 1 && target.pos <= 50) {
+            await this.checkMysteryLanternLanding(
+              target,
+              this.planesOf(target.pid).filter((q) => q.pos === target.pos && !q.animating),
+            );
+          }
         }
       } else {
         targetStack.forEach((p) => {
@@ -5615,10 +6738,11 @@ export class FlightChessEngine {
         geo.userData.squashSig = '';
       }
       if (faceParts) {
-        faceParts.leftEye.visible = true;
-        faceParts.rightEye.visible = true;
-        faceParts.leftSquint.visible = false;
-        faceParts.rightSquint.visible = false;
+        const isAsleep = Boolean(plane.honeySleep);
+        faceParts.leftEye.visible = !isAsleep;
+        faceParts.rightEye.visible = !isAsleep;
+        faceParts.leftSquint.visible = isAsleep;
+        faceParts.rightSquint.visible = isAsleep;
         const lbPos = faceParts.leftBlush.userData.basePos as THREE.Vector3 | undefined;
         const lbScale = faceParts.leftBlush.userData.baseScale as THREE.Vector3 | undefined;
         if (lbPos) faceParts.leftBlush.position.copy(lbPos);
@@ -5706,6 +6830,29 @@ export class FlightChessEngine {
     }
   }
 
+  private getPlaneBoardScale(plane: PlaneData, stackOverride?: PlaneData[]): number {
+    if (plane.pos === -1) return 1.12;
+    let totalStomps = plane.stompCount || 0;
+    if (plane.pos >= 1 && plane.pos < HOME_END) {
+      const mates =
+        stackOverride ??
+        this.planes.filter(
+          (q) =>
+            q.pid === plane.pid &&
+            q.pos === plane.pos &&
+            q.animating === plane.animating,
+        );
+      if (mates.length > 0) {
+        totalStomps = mates.reduce((sum, q) => sum + (q.stompCount || 0), 0);
+      }
+    }
+    return 0.92 * (1 + 0.05 * Math.min(10, totalStomps));
+  }
+
+  private getStackStepY(meshScale: number): number {
+    return STACK_STEP_Y * (meshScale / 0.92);
+  }
+
   private relayout(): void {
     const groups: Record<string, PlaneData[]> = {};
     this.planes.forEach((p) => {
@@ -5751,11 +6898,14 @@ export class FlightChessEngine {
           const me = huddle.pts[Math.min(fIdx, huddle.pts.length - 1)];
           const cYaw = Math.cos(fyaw);
           const sYaw = Math.sin(fyaw);
+          const meshScale = this.getPlaneBoardScale(faction[0], faction);
+          const stepY = this.getStackStepY(meshScale);
 
           faction.forEach((p, sIdx) => {
-            const fy = 0.12 + sIdx * STACK_STEP_Y;
+            const fy = 0.12 + sIdx * stepY;
             p.mesh.position.set(fx, fy, fz);
             p.mesh.rotation.set(0, fyaw, 0);
+            p.mesh.scale.setScalar(meshScale);
             p.mesh.userData.stackBaseX = fx;
             p.mesh.userData.stackBaseY = fy;
             p.mesh.userData.stackBaseZ = fz;
@@ -5770,7 +6920,6 @@ export class FlightChessEngine {
             const contacts: { nx: number; nz: number; maxProj: number }[] = [];
             for (let j = 0; j < factionTotal; j++) {
               if (j === fIdx) continue;
-              // 底层（sIdx === 0）必与所有同格敌方底层脸挤脸；上层仅当邻位同高度也有熊时挤脸
               if (factionGroups[j].length <= sIdx) continue;
               const nb = huddle.pts[Math.min(j, huddle.pts.length - 1)];
               const dlx = nb.lx - me.lx;
@@ -5780,7 +6929,7 @@ export class FlightChessEngine {
               const dist = Math.hypot(wdx, wdz) || 1;
               const lnx = (wdx * cYaw - wdz * sYaw) / dist;
               const lnz = (wdx * sYaw + wdz * cYaw) / dist;
-              const maxProj = (dist * 0.5) / 0.92;
+              const maxProj = (dist * 0.5) / meshScale;
               contacts.push({ nx: lnx, nz: lnz, maxProj });
             }
             if (contacts.length > 0) {
@@ -5793,6 +6942,12 @@ export class FlightChessEngine {
         continue;
       }
 
+      const groupBoardScale =
+        grp[0] && grp[0].pos >= 1 && grp[0].pos < HOME_END
+          ? this.getPlaneBoardScale(grp[0], grp)
+          : 0.92;
+      const groupStepY = this.getStackStepY(groupBoardScale);
+
       grp.forEach((p, i) => {
         let x: number;
         let y = 0.12;
@@ -5800,6 +6955,7 @@ export class FlightChessEngine {
         let yaw: number;
         let stackIdx = 0;
         let stackTotal = 1;
+        const pScale = p.pos === -1 ? 1.12 : this.getPlaneBoardScale(p, p.pos >= 1 && p.pos < HOME_END ? grp : [p]);
 
         if (p.pos === -1) {
           const b = this.players[p.pid].base[p.idx];
@@ -5807,7 +6963,6 @@ export class FlightChessEngine {
           z = b[1];
           yaw = Math.atan2(-x, -z + 2);
         } else if (p.pos === 0) {
-          // START 区域：采用真实软体接触面压平，实现「脸挤脸」并排站立
           const c = this.posToCell(this.players[p.pid], p.pos);
           const baseYaw = this.faceTravelDir(p);
           const huddle = this.getStartHuddlePose(i, total, baseYaw);
@@ -5836,7 +6991,7 @@ export class FlightChessEngine {
               const sYaw = Math.sin(yaw);
               const lnx = (wdx * cYaw - wdz * sYaw) / dist;
               const lnz = (wdx * sYaw + wdz * cYaw) / dist;
-              const maxProj = (dist * 0.5) / 0.92;
+              const maxProj = (dist * 0.5) / pScale;
               contacts.push({ nx: lnx, nz: lnz, maxProj });
             }
             this.applyCheekSquishDeform(p, contacts, i % 2 === 0 ? 'w' : 'open');
@@ -5844,7 +6999,6 @@ export class FlightChessEngine {
             this.applyCheekSquishDeform(p, []);
           }
         } else if (p.pos === HOME_END) {
-          // 终点欢呼小方阵：在己方终点区域内整齐错开站位（不叠叠乐），全员开心挥手欢呼
           const c = this.posToCell(this.players[p.pid], HOME_END);
           const baseYaw = this.players[p.pid].finalYaw;
           const formations: Record<number, [number, number][]> = {
@@ -5877,17 +7031,17 @@ export class FlightChessEngine {
           stackTotal = 1;
           this.applyCheekSquishDeform(p, []);
         } else {
-          // 同阵营棋盘重叠时采用垂直「叠叠乐」堆叠（idx 最小在最底）
           const c = this.posToCell(this.players[p.pid], p.pos);
           x = c[0];
           z = c[1];
-          y = 0.12 + i * STACK_STEP_Y;
+          y = 0.12 + i * groupStepY;
           yaw = this.faceTravelDir(p);
           stackIdx = i;
           stackTotal = total;
         }
         p.mesh.position.set(x, y, z);
         p.mesh.rotation.set(0, yaw, 0);
+        p.mesh.scale.setScalar(pScale);
         p.mesh.userData.stackBaseX = x;
         p.mesh.userData.stackBaseY = y;
         p.mesh.userData.stackBaseZ = z;
@@ -5950,7 +7104,11 @@ export class FlightChessEngine {
       const topPlane = planes.reduce((best, cur) =>
         cur.mesh.position.y > best.mesh.position.y ? cur : best,
       );
-      const hintY = Math.max(1.75, topPlane.mesh.position.y + 1.42);
+      const scaleRatio = (topPlane.mesh.scale.y || 0.92) / 0.92;
+      const hintY = Math.max(
+        1.75,
+        topPlane.mesh.position.y + 1.42 * scaleRatio + (topPlane.honeySleep ? 0.18 : 0),
+      );
       const cone = hint.children[0] as THREE.Mesh | undefined;
       if (cone && (cone.material as THREE.MeshStandardMaterial).color) {
         const cm = cone.material as THREE.MeshStandardMaterial;
@@ -6591,6 +7749,7 @@ export class FlightChessEngine {
   }
 
   private async sendHome(plane: PlaneData, x: number, z: number): Promise<void> {
+    plane.honeySleep = false;
     plane.animating = true;
     const m = plane.mesh;
     const pt = m.userData.parts as PlaneParts;
@@ -6827,14 +7986,16 @@ export class FlightChessEngine {
       const startZ = m.position.z;
       const startYaw = m.rotation.y;
 
+      const startScale = m.scale.x || 0.92;
       sndHop();
       await this.tween(310, (k) => {
         m.position.x = THREE.MathUtils.lerp(startX, bx, k);
         m.position.z = THREE.MathUtils.lerp(startZ, bz, k);
         m.position.y = THREE.MathUtils.lerp(startY, 0.56, k) + Math.sin(k * Math.PI) * 0.65;
         m.rotation.set(0, lerpAngle(startYaw, yaw, k), 0);
+        const curBoardScale = THREE.MathUtils.lerp(startScale, 0.92, Math.min(1, k * 1.4));
         const shrink = k > 0.7 ? 1 - ((k - 0.7) / 0.3) * 0.5 : 1;
-        m.scale.setScalar(0.92 * shrink);
+        m.scale.setScalar(curBoardScale * shrink);
         pt.leftArm.rotation.z = 1.05;
         pt.rightArm.rotation.z = -1.05;
       });
@@ -6907,11 +8068,14 @@ export class FlightChessEngine {
       return;
     }
 
-    // 3) 熊落地恢复成叠叠乐，相机切回角色，随后飞机无人驾驶快速盘旋飞回原格
+    // 3) 熊落地恢复成叠叠乐与踩人成长体型，相机切回角色，随后飞机无人驾驶拉升飞离
+    const landScale = this.getPlaneBoardScale(stack[0], stack);
+    const landStepY = this.getStackStepY(landScale);
     for (let i = 0; i < stack.length; i++) {
       const p = stack[i];
-      const landY = 0.12 + i * STACK_STEP_Y;
+      const landY = 0.12 + i * landStepY;
       p.mesh.visible = true;
+      p.mesh.scale.setScalar(0.92);
       p.mesh.position.set(tx, landY + 0.35, tz);
       p.mesh.rotation.set(0, yaw, 0);
       p.mesh.userData.stackBaseX = tx;
@@ -6928,7 +8092,6 @@ export class FlightChessEngine {
       this.camFollowObj = prevFollowObj;
     }
 
-    // 收起座舱熊头后，飞机优雅拉升飞离棋盘消失在空中
     if (pilotHead) {
       pilotHead.visible = false;
     }
@@ -6954,8 +8117,9 @@ export class FlightChessEngine {
       const ease = 1 - Math.pow(1 - k, 2);
       for (let i = 0; i < stack.length; i++) {
         const p = stack[i];
-        const landY = 0.12 + i * STACK_STEP_Y;
+        const landY = 0.12 + i * landStepY;
         p.mesh.position.y = THREE.MathUtils.lerp(landY + 0.35, landY, ease);
+        p.mesh.scale.setScalar(THREE.MathUtils.lerp(0.92, landScale, ease));
         const sq = k > 0.7 ? Math.sin(((k - 0.7) / 0.3) * Math.PI) * 0.1 : 0;
         const pt = p.mesh.userData.parts as PlaneParts;
         pt.animRoot.scale.set(1 + sq * 0.8, 1 - sq, 1 + sq * 0.8);
@@ -6964,9 +8128,10 @@ export class FlightChessEngine {
 
     for (let i = 0; i < stack.length; i++) {
       const p = stack[i];
-      const landY = 0.12 + i * STACK_STEP_Y;
+      const landY = 0.12 + i * landStepY;
       const pt = p.mesh.userData.parts as PlaneParts;
       p.mesh.position.set(tx, landY, tz);
+      p.mesh.scale.setScalar(landScale);
       pt.animRoot.scale.set(1, 1, 1);
       p.animating = false;
     }
@@ -7127,12 +8292,15 @@ export class FlightChessEngine {
       this.relayout();
       this.syncShieldVisuals();
       if (attackerStack[0] && attackerStack[0].pos >= 1 && attackerStack[0].pos <= 50) {
-        await this.checkMysteryLanternLanding(
-          attackerStack[0],
-          this.planesOf(attackerStack[0].pid).filter(
-            (q) => q.pos === attackerStack[0].pos && !q.animating,
-          ),
-        );
+        await this.checkHoneyPotLanding(attackerStack[0]);
+        if (!this.disposed && attackerStack[0].pos >= 1 && attackerStack[0].pos <= 50) {
+          await this.checkMysteryLanternLanding(
+            attackerStack[0],
+            this.planesOf(attackerStack[0].pid).filter(
+              (q) => q.pos === attackerStack[0].pos && !q.animating,
+            ),
+          );
+        }
       }
     };
 
@@ -7145,12 +8313,19 @@ export class FlightChessEngine {
       }
       const names = defendedPids.map((id) => this.players[id].name).join('、');
       this.setMsg(`🫧 ${names} 的泡泡罩挡下踩踏！大家挤脸站在同一格~`);
-      this.relayout();
-      await this.sleep(360);
+      const attackerStack = this.planesOf(plane.pid).filter((q) => q.pos === plane.pos);
+      let waitMs = 0;
+      while (attackerStack.some((a) => a.animating) && !this.disposed && waitMs < 450) {
+        await this.sleep(20);
+        waitMs += 20;
+      }
+      if (!this.disposed) this.relayout();
+      await this.sleep(300);
       return 0;
     }
 
     if (hitCount > 0) {
+      plane.stompCount = (plane.stompCount || 0) + hitCount;
       sndCap();
       if (toSplitRetreat.length > 0 && toSendHome.length > 0) {
         this.setMsg(`💥 撞飞敌方！单熊回基地，叠叠乐拆散分别退 6~9 格！`);
@@ -7159,7 +8334,7 @@ export class FlightChessEngine {
       } else if (defendedPids.length > 0) {
         this.setMsg(`💥 撞掉 ${toSendHome.length} 只小熊送回基地，另有护盾成功格挡！`);
       } else {
-        this.setMsg(`💥 踩中敌方小熊，直接送回基地！`);
+        this.setMsg(`💥 踩中敌方小熊，体型变大啦！`);
       }
       if (creditPidOverride !== undefined) {
         if (creditedHitCount > 0) {
@@ -7186,10 +8361,13 @@ export class FlightChessEngine {
       for (const { plane: v } of toSplitRetreat) {
         if (this.disposed) break;
         if (v.pos >= 1 && v.pos <= 50) {
-          await this.checkMysteryLanternLanding(
-            v,
-            this.planesOf(v.pid).filter((q) => q.pos === v.pos && !q.animating),
-          );
+          await this.checkHoneyPotLanding(v);
+          if (!this.disposed && v.pos >= 1 && v.pos <= 50) {
+            await this.checkMysteryLanternLanding(
+              v,
+              this.planesOf(v.pid).filter((q) => q.pos === v.pos && !q.animating),
+            );
+          }
         }
       }
     }
@@ -7224,6 +8402,12 @@ export class FlightChessEngine {
       }
       return;
     }
+
+    const flyerUnit =
+      this.planesOf(flyingPid)
+        .filter((p) => p.pos === FLIGHT_FROM + FLIGHT_STEP)
+        .sort((a, b) => this.compareArrivalOrder(a, b))[0] ?? this.planesOf(flyingPid)[0];
+    if (flyerUnit) flyerUnit.stompCount = (flyerUnit.stompCount || 0) + victims.length;
 
     if (this.playerKda[flyingPid]) this.playerKda[flyingPid].stomps += victims.length;
     if (this.playerKda[oppPid]) this.playerKda[oppPid].stomped += victims.length;
@@ -7269,14 +8453,106 @@ export class FlightChessEngine {
       for (const v of sorted) {
         if (this.disposed) break;
         if (v.pos >= 1 && v.pos <= 50) {
-          await this.checkMysteryLanternLanding(
-            v,
-            this.planesOf(v.pid).filter((q) => q.pos === v.pos && !q.animating),
-          );
+          await this.checkHoneyPotLanding(v);
+          if (!this.disposed && v.pos >= 1 && v.pos <= 50) {
+            await this.checkMysteryLanternLanding(
+              v,
+              this.planesOf(v.pid).filter((q) => q.pos === v.pos && !q.animating),
+            );
+          }
         }
       }
     }
     this.syncShieldVisuals();
+  }
+
+  private getShieldHuddlePlanForTile(stack: PlaneData[], targetPos: number) {
+    if (targetPos < 1 || targetPos > 50) return null;
+    const P = this.players[stack[0].pid];
+    const targetRing = (P.start + 2 + targetPos) % 52;
+    const enemies = this.planes.filter(
+      (q) =>
+        q.pid !== stack[0].pid &&
+        q.pos >= 1 &&
+        q.pos <= 50 &&
+        this.ringIndexOf(q) === targetRing,
+    );
+    if (!enemies.length) return null;
+
+    const byPid = new Map<number, PlaneData[]>();
+    for (const v of enemies) {
+      const list = byPid.get(v.pid) ?? [];
+      list.push(v);
+      byPid.set(v.pid, list);
+    }
+    const wish = this.hasGlobalEvent('wishDirect');
+    const stayingFactions = Array.from(byPid.values())
+      .filter((grp) => wish || grp.some((v) => v.shielded))
+      .map((grp) => grp.sort((a, b) => this.compareArrivalOrder(a, b)))
+      .sort((a, b) => this.compareArrivalOrder(a[0], b[0]));
+
+    if (!stayingFactions.length) return null;
+    // 若同时存在未开盾阵营（非许愿期间将被踩走），也等待正常触发 captureAt
+    const allStay = wish || stayingFactions.length === byPid.size;
+    if (!allStay) return null;
+
+    const factionTotal = stayingFactions.length + 1;
+    const baseYaw = this.faceTravelDir(stayingFactions[0][0]);
+    const c = this.posToCell(P, targetPos);
+    const defenderMoves = stayingFactions.map((faction, fIdx) => {
+      const huddle = this.getStartHuddlePose(fIdx, factionTotal, baseYaw);
+      const scale = this.getPlaneBoardScale(faction[0], faction);
+      const stepY = this.getStackStepY(scale);
+      return {
+        faction,
+        tx: c[0] + huddle.dx,
+        tz: c[1] + huddle.dz,
+        tyaw: baseYaw + huddle.yawOff,
+        stepY,
+      };
+    });
+    const myHuddle = this.getStartHuddlePose(stayingFactions.length, factionTotal, baseYaw);
+    const myScale = this.getPlaneBoardScale(stack[0], stack);
+    return {
+      defenderMoves,
+      myX: c[0] + myHuddle.dx,
+      myZ: c[1] + myHuddle.dz,
+      myYaw: baseYaw + myHuddle.yawOff,
+      myStepY: this.getStackStepY(myScale),
+    };
+  }
+
+  private slideDefendersToHuddle(
+    defenderMoves: NonNullable<ReturnType<FlightChessEngine['getShieldHuddlePlanForTile']>>['defenderMoves'],
+    dur = 460,
+  ): Promise<void[]> {
+    return Promise.all(
+      defenderMoves.flatMap((dm) =>
+        dm.faction.map((ep, sIdx) => {
+          const sx = ep.mesh.position.x;
+          const sy = ep.mesh.position.y;
+          const sz = ep.mesh.position.z;
+          const syaw = ep.mesh.rotation.y;
+          const ty = 0.12 + sIdx * dm.stepY;
+          ep.animating = true;
+          return this.tween(dur, (t) => {
+            const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+            const nx = sx + (dm.tx - sx) * ease;
+            const ny = sy + (ty - sy) * ease;
+            const nz = sz + (dm.tz - sz) * ease;
+            const nyaw = lerpAngle(syaw, dm.tyaw, ease);
+            ep.mesh.position.set(nx, ny, nz);
+            ep.mesh.rotation.set(0, nyaw, 0);
+            ep.mesh.userData.stackBaseX = nx;
+            ep.mesh.userData.stackBaseY = ny;
+            ep.mesh.userData.stackBaseZ = nz;
+            ep.mesh.userData.stackBaseYaw = nyaw;
+          }).then(() => {
+            ep.animating = false;
+          });
+        }),
+      ),
+    );
   }
 
   private async runSameColorAndFlightForStack(
@@ -7307,6 +8583,15 @@ export class FlightChessEngine {
               (q) => !stack.includes(q) && q.pid === plane.pid && q.pos === targetPos,
             ).length
           : 0;
+      const existingAtTarget =
+        targetPos !== HOME_END
+          ? this.planes.filter(
+              (q) => !stack.includes(q) && q.pid === plane.pid && q.pos === targetPos,
+            )
+          : [];
+      const stackStepY = this.getStackStepY(
+        this.getPlaneBoardScale(plane, [...existingAtTarget, ...stack]),
+      );
       return Promise.all(
         stack.map((p, idx) =>
           this.hopTo(
@@ -7317,12 +8602,126 @@ export class FlightChessEngine {
             arc,
             dur,
             sign,
-            0.12 + (baseStackCount + idx) * STACK_STEP_Y,
+            0.12 + (baseStackCount + idx) * stackStepY,
             flipMode,
             idx === 0 ? onImpact : undefined,
           ),
         ),
       );
+    };
+
+    const jumpPlus4To = async (targetPos: number) => {
+      setPos(targetPos);
+      const c = this.posToCell(P, targetPos);
+      const yaw = this.faceTravelDir(plane);
+      const flipMode =
+        stack.length >= 2 ? (Math.random() < 0.5 ? 'spinLeft' : 'spinRight') : 'frontFlip';
+
+      const enemiesOnRing =
+        targetPos >= 1 && targetPos <= 50 && !this.hasGlobalEvent('wishDirect')
+          ? this.planes.filter(
+              (q) =>
+                q.pid !== plane.pid &&
+                q.pos >= 1 &&
+                q.pos <= 50 &&
+                this.ringIndexOf(q) === (P.start + 2 + targetPos) % 52,
+            )
+          : [];
+      const hasShieldedEnemy = enemiesOnRing.some((e) => e.shielded);
+
+      if (hasShieldedEnemy) {
+        // 大跳落点遇带泡泡罩敌方：Step 1 直接踩在敌方头顶破盾，Step 2 破盾后从头上跳过去进入挤脸站位
+        const enemyTopY = enemiesOnRing.reduce(
+          (best, e) =>
+            Math.max(best, e.mesh.position.y + 0.62 * ((e.mesh.scale.y || 0.92) / 0.92)),
+          0.74,
+        );
+        const myStepY = this.getStackStepY(this.getPlaneBoardScale(plane, stack));
+        let jumpCap: Promise<number> | null = null;
+        await Promise.all(
+          stack.map((p, idx) =>
+            this.hopTo(
+              p,
+              c[0],
+              c[1],
+              yaw,
+              1.65,
+              600,
+              1,
+              enemyTopY + idx * myStepY,
+              flipMode,
+              idx === 0
+                ? () => {
+                    jumpCap = this.captureAt(plane);
+                  }
+                : undefined,
+            ),
+          ),
+        );
+        if (jumpCap) await jumpCap;
+        if (this.disposed || this.lastCaptureRecoilTriggered) return;
+
+        // 破盾之后从头上跳过去：敌方滑入挤脸位，我方以灵巧小弧线越过头顶落定前方
+        const huddlePlan = this.getShieldHuddlePlanForTile(stack, targetPos);
+        if (huddlePlan) {
+          await Promise.all([
+            this.slideDefendersToHuddle(huddlePlan.defenderMoves, 440),
+            ...stack.map((p, idx) =>
+              this.hopTo(
+                p,
+                huddlePlan.myX,
+                huddlePlan.myZ,
+                huddlePlan.myYaw,
+                0.76,
+                440,
+                1,
+                0.12 + idx * huddlePlan.myStepY,
+                'none',
+              ),
+            ),
+          ]);
+        } else {
+          await hopStack(c, yaw, 0.72, 420, 1, targetPos, 'none');
+        }
+        if (!this.disposed) this.relayout();
+        return;
+      }
+
+      // 许愿直达共格时，提前滑开敌方避免重叠
+      const wishPlan = this.getShieldHuddlePlanForTile(stack, targetPos);
+      if (wishPlan) {
+        let wishCap: Promise<number> | null = null;
+        await Promise.all([
+          this.slideDefendersToHuddle(wishPlan.defenderMoves, 920),
+          ...stack.map((p, idx) =>
+            this.hopTo(
+              p,
+              wishPlan.myX,
+              wishPlan.myZ,
+              wishPlan.myYaw,
+              1.95,
+              920,
+              1,
+              0.12 + idx * wishPlan.myStepY,
+              flipMode,
+              idx === 0
+                ? () => {
+                    wishCap = this.captureAt(plane);
+                  }
+                : undefined,
+            ),
+          ),
+        ]);
+        if (wishCap) await wishCap;
+        if (!this.disposed) this.relayout();
+        return;
+      }
+
+      let jumpCap: Promise<number> | null = null;
+      await hopStack(c, yaw, 1.95, 920, 1, targetPos, flipMode, () => {
+        jumpCap = this.captureAt(plane);
+      });
+      if (jumpCap) await jumpCap;
     };
 
     if (
@@ -7344,21 +8743,48 @@ export class FlightChessEngine {
         this.showPieceSpeech(plane, '🍓 触发天赋，补步踩上同色格', 2800);
         beep(660, 0.12, 'triangle', 0.14);
         setPos(nextOwn);
+        const huddlePlan = this.getShieldHuddlePlanForTile(stack, nextOwn);
         let talentCap: Promise<number> | null = null;
-        await hopStack(
-          this.posToCell(P, nextOwn),
-          this.faceTravelDir(plane),
-          0.72,
-          460,
-          1,
-          nextOwn,
-          'none',
-          () => {
-            talentCap = this.captureAt(plane);
-          },
-        );
+        if (huddlePlan) {
+          await Promise.all([
+            this.slideDefendersToHuddle(huddlePlan.defenderMoves, 460),
+            ...stack.map((p, idx) =>
+              this.hopTo(
+                p,
+                huddlePlan.myX,
+                huddlePlan.myZ,
+                huddlePlan.myYaw,
+                0.72,
+                460,
+                1,
+                0.12 + idx * huddlePlan.myStepY,
+                'none',
+                idx === 0
+                  ? () => {
+                      talentCap = this.captureAt(plane);
+                    }
+                  : undefined,
+              ),
+            ),
+          ]);
+        } else {
+          await hopStack(
+            this.posToCell(P, nextOwn),
+            this.faceTravelDir(plane),
+            0.72,
+            460,
+            1,
+            nextOwn,
+            'none',
+            () => {
+              talentCap = this.captureAt(plane);
+            },
+          );
+        }
         if (talentCap) await talentCap;
         if (this.disposed || this.lastCaptureRecoilTriggered) return;
+        await this.checkHoneyPotLanding(plane);
+        if (this.disposed) return;
       }
     }
 
@@ -7380,43 +8806,24 @@ export class FlightChessEngine {
           ),
         ]);
         await this.captureAt(plane);
+        if (!this.disposed && !this.lastCaptureRecoilTriggered) {
+          await this.checkHoneyPotLanding(plane);
+        }
         await this.sleep(320);
         if (this.disposed || this.lastCaptureRecoilTriggered) return;
         this.setMsg('⚡ 同色顺风再跳 4 格！');
         beep(540, 0.12, 'triangle', 0.14);
-        setPos(plane.pos + 4);
-        let jumpCapture1: Promise<number> | null = null;
-        await hopStack(
-          this.posToCell(P, plane.pos),
-          this.faceTravelDir(plane),
-          1.95,
-          920,
-          1,
-          plane.pos,
-          stack.length >= 2 ? (Math.random() < 0.5 ? 'spinLeft' : 'spinRight') : 'frontFlip',
-          () => {
-            jumpCapture1 = this.captureAt(plane);
-          },
-        );
-        if (jumpCapture1) await jumpCapture1;
+        await jumpPlus4To(plane.pos + 4);
+        if (!this.disposed && !this.lastCaptureRecoilTriggered) {
+          await this.checkHoneyPotLanding(plane);
+        }
       } else {
         this.setMsg('⚡ 落在己方颜色格，跳跃前进 4 格！');
         beep(540, 0.12, 'triangle', 0.14);
-        setPos(plane.pos + 4);
-        let jumpCapture2: Promise<number> | null = null;
-        await hopStack(
-          this.posToCell(P, plane.pos),
-          this.faceTravelDir(plane),
-          1.95,
-          920,
-          1,
-          plane.pos,
-          stack.length >= 2 ? (Math.random() < 0.5 ? 'spinLeft' : 'spinRight') : 'frontFlip',
-          () => {
-            jumpCapture2 = this.captureAt(plane);
-          },
-        );
-        if (jumpCapture2) await jumpCapture2;
+        await jumpPlus4To(plane.pos + 4);
+        if (!this.disposed && !this.lastCaptureRecoilTriggered) {
+          await this.checkHoneyPotLanding(plane);
+        }
         if (
           !this.disposed &&
           !this.lastCaptureRecoilTriggered &&
@@ -7439,6 +8846,9 @@ export class FlightChessEngine {
             ),
           ]);
           await this.captureAt(plane);
+          if (!this.disposed && !this.lastCaptureRecoilTriggered) {
+            await this.checkHoneyPotLanding(plane);
+          }
         }
       }
     }
@@ -7501,6 +8911,20 @@ export class FlightChessEngine {
         targetPos !== undefined && targetPos !== HOME_END
           ? countExistingAt(targetPos, isPassThrough)
           : 0;
+      const existingAtTarget =
+        targetPos !== undefined && targetPos !== HOME_END
+          ? this.planes.filter((q) =>
+              isPassThrough && targetPos <= 50
+                ? !stack.includes(q) &&
+                  q.pos >= 1 &&
+                  q.pos <= 50 &&
+                  this.ringIndexOf(q) === (P.start + 2 + targetPos) % 52
+                : !stack.includes(q) && q.pid === plane.pid && q.pos === targetPos,
+            )
+          : [];
+      const stackStepY = this.getStackStepY(
+        this.getPlaneBoardScale(plane, [...existingAtTarget, ...stack]),
+      );
       return sync((p, idx) =>
         this.hopTo(
           p,
@@ -7510,7 +8934,7 @@ export class FlightChessEngine {
           arc,
           dur,
           sign,
-          0.12 + (baseStackCount + idx) * STACK_STEP_Y,
+          0.12 + (baseStackCount + idx) * stackStepY,
           flipMode,
           idx === 0 ? onImpact : undefined,
         ),
@@ -7605,10 +9029,6 @@ export class FlightChessEngine {
             ? 'cityFireworks'
             : null;
       let effectiveSteps = die;
-      if (this.honeyNapPending[plane.pid]) {
-        this.honeyNapPending[plane.pid] = false;
-        effectiveSteps = Math.max(1, effectiveSteps - 2);
-      }
       if (plane.pos <= 50) {
         if (this.hasGlobalEvent('headwind')) effectiveSteps = Math.max(1, effectiveSteps - 1);
       }
@@ -7634,21 +9054,46 @@ export class FlightChessEngine {
           sndHop();
           let stepCapturePromise: Promise<number> | null = null;
           const isLastStep = i === stepsCount - 1 || (noBounce && curStep === HOME_END);
-          await hopAll(
-            c,
-            yaw,
-            0.5,
-            460,
-            i % 2 === 0 ? 1 : -1,
-            curStep,
-            'none',
-            isLastStep
-              ? () => {
-                  stepCapturePromise = this.captureAt(plane);
-                }
-              : undefined,
-            !isLastStep,
-          );
+          const huddlePlan = isLastStep ? this.getShieldHuddlePlanForTile(stack, curStep) : null;
+          if (huddlePlan) {
+            await Promise.all([
+              this.slideDefendersToHuddle(huddlePlan.defenderMoves, 460),
+              ...stack.map((p, idx) =>
+                this.hopTo(
+                  p,
+                  huddlePlan.myX,
+                  huddlePlan.myZ,
+                  huddlePlan.myYaw,
+                  0.5,
+                  460,
+                  i % 2 === 0 ? 1 : -1,
+                  0.12 + idx * huddlePlan.myStepY,
+                  'none',
+                  idx === 0
+                    ? () => {
+                        stepCapturePromise = this.captureAt(plane);
+                      }
+                    : undefined,
+                ),
+              ),
+            ]);
+          } else {
+            await hopAll(
+              c,
+              yaw,
+              0.5,
+              460,
+              i % 2 === 0 ? 1 : -1,
+              curStep,
+              'none',
+              isLastStep
+                ? () => {
+                    stepCapturePromise = this.captureAt(plane);
+                  }
+                : undefined,
+              !isLastStep,
+            );
+          }
           if (this.disposed) return;
           if (!isLastStep) {
             await this.sleep(80);
@@ -7670,6 +9115,8 @@ export class FlightChessEngine {
       await walkSteps(effectiveSteps, true);
       if (this.disposed) return;
 
+      await this.checkHoneyPotLanding(plane);
+      if (this.disposed) return;
       const lanternMovedBear = await this.checkMysteryLanternLanding(plane, stack);
 
       const finishMoveTail = async () => {
@@ -7747,8 +9194,9 @@ export class FlightChessEngine {
             if (nextStage !== this.eventStage) {
               this.eventStage = nextStage;
               this.stageRounds = 0;
-              if (this.activeGlobalEvent?.isFallback) {
-                this.activeGlobalEvent.pendingEndInfo = {
+              const fb = this.activeGlobalEvents.find((ev) => ev.isFallback);
+              if (fb) {
+                fb.pendingEndInfo = {
                   actorName: P.name,
                   actorCharKey: P.key,
                   actionLabel: '冲线破局',
@@ -7759,9 +9207,15 @@ export class FlightChessEngine {
         }
         this.relayout();
         if (remainingStack.length > 0) {
-          await this.checkMysteryLanternLanding(remainingStack[0], remainingStack);
+          await this.checkHoneyPotLanding(remainingStack[0]);
+          if (!this.disposed) {
+            await this.checkMysteryLanternLanding(remainingStack[0], remainingStack);
+          }
         } else if (goalBears.length === 0) {
-          await this.checkMysteryLanternLanding(plane, stack);
+          await this.checkHoneyPotLanding(plane);
+          if (!this.disposed) {
+            await this.checkMysteryLanternLanding(plane, stack);
+          }
         }
         this.emitSnapshot();
 
@@ -7882,6 +9336,8 @@ export class FlightChessEngine {
           await walkSteps(2, false);
           if (this.disposed) return;
           if (!this.lastCaptureRecoilTriggered && plane.pos < HOME_END) {
+            await this.checkHoneyPotLanding(plane);
+            if (this.disposed) return;
             const lanternMovedAfterBoost = await this.checkMysteryLanternLanding(plane, stack);
             if (!this.disposed && !this.lastCaptureRecoilTriggered && !lanternMovedAfterBoost) {
               const runPostBoostJump = async () => {
@@ -8028,29 +9484,86 @@ export class FlightChessEngine {
         this.finishedOrder.includes(pid) ||
         (this.playerTurnCount[pid] ?? 0) >= curRound,
     );
+    const activePids = this.players
+      .map((_, pid) => pid)
+      .filter((pid) => !this.finishedOrder.includes(pid));
 
-    // 奇遇结束延迟到每轮结束时触发，确保场上所有玩家都能公平完整地体验当前轮
-    if (isRoundEnd && this.activeGlobalEvent) {
-      if (this.activeGlobalEvent.isFallback) {
-        if (this.activeGlobalEvent.pendingEndInfo) {
-          const info = this.activeGlobalEvent.pendingEndInfo;
-          this.endCityFireworks(info.actorName, info.actorCharKey, info.actionLabel);
+    // 只有保底「满城烟火起」放到每轮结束时结算，普通全局事件各自按每名未完赛玩家的行动轮次独立计数，互不冲突
+    if (this.activeGlobalEvents.length > 0) {
+      const fbToEnd = isRoundEnd
+        ? this.activeGlobalEvents.find((ev) => ev.isFallback && ev.pendingEndInfo)
+        : undefined;
+      const nextGlobalEvents: FlightChessEngine['activeGlobalEvents'] = [];
+      const endedLabels: string[] = [];
+      let firstEndedColor = '';
+      for (const ev of this.activeGlobalEvents) {
+        if (ev.isFallback) {
+          nextGlobalEvents.push(ev);
+          continue;
         }
-      } else {
-        const activatedRound = this.activeGlobalEvent.activatedRound ?? 0;
-        if (curRound > activatedRound) {
-          this.activeGlobalEvent.remainingRounds -= 1;
-          if (this.activeGlobalEvent.remainingRounds <= 0) {
-            const endedDef = RANDOM_EVENT_DEFS[this.activeGlobalEvent.id];
-            this.activeGlobalEvent = null;
-            this.syncFlightRouteVisuals();
-            this.setMsg(
-              `${endedDef.icon} 「${endedDef.name}」已结束，棋盘恢复常态~`,
-              endedDef.accentColor,
-              3400,
-            );
+        if (ev.skipFirstTurnTick) {
+          ev.skipFirstTurnTick = false;
+          nextGlobalEvents.push(ev);
+          continue;
+        }
+        if (!ev.actedPidsThisRound) ev.actedPidsThisRound = new Set<number>();
+        ev.actedPidsThisRound.add(justEndedPid);
+        if (activePids.length > 0 && activePids.every((pid) => ev.actedPidsThisRound!.has(pid))) {
+          ev.actedPidsThisRound.clear();
+          ev.remainingRounds -= 1;
+          if (ev.remainingRounds <= 0) {
+            const endedDef = RANDOM_EVENT_DEFS[ev.id];
+            endedLabels.push(`${endedDef.icon} 「${endedDef.name}」`);
+            if (!firstEndedColor) firstEndedColor = endedDef.accentColor;
+            continue;
           }
         }
+        nextGlobalEvents.push(ev);
+      }
+      this.activeGlobalEvents = nextGlobalEvents;
+      if (endedLabels.length > 0) {
+        this.syncFlightRouteVisuals();
+        this.setMsg(
+          `${endedLabels.join('、')}已结束，棋盘恢复常态~`,
+          firstEndedColor,
+          3400,
+        );
+      }
+      if (fbToEnd?.pendingEndInfo) {
+        const info = fbToEnd.pendingEndInfo;
+        this.endCityFireworks(info.actorName, info.actorCharKey, info.actionLabel);
+      }
+    }
+
+    // 棋盘上的蜂蜜罐分别独立倒计时（每个持续 10 轮，确保场上每只熊经历完整 10 轮）
+    if (this.honeyPots.length > 0) {
+      let expiredCount = 0;
+      const nextPots: FlightChessEngine['honeyPots'] = [];
+      for (const hp of this.honeyPots) {
+        if (hp.skipFirstTurnTick) {
+          hp.skipFirstTurnTick = false;
+          nextPots.push(hp);
+          continue;
+        }
+        hp.actedPids.add(justEndedPid);
+        if (activePids.length > 0 && activePids.every((pid) => hp.actedPids.has(pid))) {
+          hp.actedPids.clear();
+          hp.remainingRounds -= 1;
+        }
+        if (hp.remainingRounds > 0) {
+          nextPots.push(hp);
+        } else {
+          expiredCount += 1;
+        }
+      }
+      this.honeyPots = nextPots;
+      this.syncHoneyPotMeshes();
+      if (expiredCount > 0) {
+        this.setMsg(
+          '🍯 棋盘上的蜂蜜罐倒计时结束，已自然融化~',
+          RANDOM_EVENT_DEFS.honeyNap.accentColor,
+          3000,
+        );
       }
     }
 
@@ -8161,11 +9674,57 @@ export class FlightChessEngine {
   private beginRollPhase(isBonus = false): void {
     this.isBonusRollThisTurn = isBonus;
     const curTurnSeq = ++this.turnSeq;
+    let shouldPlayFireworksGame = false;
     if (!isBonus && this.playerTurnCount[this.turn] !== undefined) {
       this.playerTurnCount[this.turn] += 1;
-      this.tickRoundEventPacing();
+      shouldPlayFireworksGame = this.tickRoundEventPacing();
     }
+    if (shouldPlayFireworksGame) {
+      this.startFireworksCoopGame(() => {
+        if (!this.disposed && this.phase !== 'over') {
+          this.continueBeginRollPhase(isBonus, curTurnSeq);
+        }
+      });
+      return;
+    }
+    this.continueBeginRollPhase(isBonus, curTurnSeq);
+  }
+
+  private continueBeginRollPhase(isBonus: boolean, curTurnSeq: number): void {
     this.focusTurn();
+    if (!isBonus && this.honeyNapSkip[this.turn]) {
+      this.honeyNapSkip[this.turn] = false;
+      const P = this.cur();
+      const activeBear =
+        this.planesOf(this.turn).find((p) => p.pos >= 1 && p.pos < HOME_END) ??
+        this.planesOf(this.turn).find((p) => p.pos >= 0 && p.pos < HOME_END) ??
+        this.planesOf(this.turn)[0];
+      if (activeBear) {
+        const c = this.posToCell(P, Math.max(0, activeBear.pos));
+        this.spawnHoneySplashFx(c[0], c[1]);
+        this.showPieceSpeech(activeBear, '🍯 蜂蜜醉昏昏…本回合跳过投骰子 zZZ', 2600);
+      }
+      sndLanternEvent('mischief', 'honeyNap');
+      this.setMsg(
+        `🍯 ${P.name} 受「蜂蜜醉昏昏」影响，本回合跳过投骰子！`,
+        RANDOM_EVENT_DEFS.honeyNap.accentColor,
+        3200,
+      );
+      this.phase = 'aiWait';
+      this.deadline = null;
+      this.emitSnapshot();
+      this.after(1400, () => {
+        if (!this.disposed && this.phase !== 'over') {
+          this.planesOf(this.turn).forEach((p) => {
+            p.honeySleep = false;
+            if (!p.animating) this.resetBearRig(p);
+          });
+          this.relayout();
+          this.endTurn(false);
+        }
+      });
+      return;
+    }
     if (this.isAI()) {
       this.phase = 'aiWait';
       this.deadline = null;
@@ -8472,15 +10031,26 @@ export class FlightChessEngine {
     const finishLimit = Math.min(3, Math.max(1, this.players.length - 1));
     if (this.finishedOrder.length < finishLimit) return true;
     if (this.finishedOrder.length >= this.players.length) return false;
-    const maxFinishRound = Math.max(
-      0,
-      ...this.finishedOrder.map((pid) => this.finishedRound[pid] ?? 0),
-    );
-    return this.players.some(
-      (_, pid) =>
+    const firstPid = this.finishedOrder[0];
+    const firstFinishRound =
+      firstPid !== undefined ? (this.finishedRound[firstPid] ?? 0) : 0;
+    // 若第1名刚好在本轮完赛且仍有未完赛真人玩家尚未在本轮行动，则等待该真人玩家完成本轮行动以判定是否并列第1
+    const hasHumanFirstContender = this.players.some(
+      (pl, pid) =>
+        pl.type === 'human' &&
         !this.finishedOrder.includes(pid) &&
-        (this.playerTurnCount[pid] ?? 0) < maxFinishRound,
+        (this.playerTurnCount[pid] ?? 0) < firstFinishRound,
     );
+    if (hasHumanFirstContender) return true;
+    // 2人局保留同轮并列第1名判定；3~4人局达成完赛席位（第3名完赛）直接弹出结算
+    if (this.players.length <= 2) {
+      return this.players.some(
+        (_, pid) =>
+          !this.finishedOrder.includes(pid) &&
+          (this.playerTurnCount[pid] ?? 0) < firstFinishRound,
+      );
+    }
+    return false;
   }
 
   private getRankings(): number[] {
@@ -8562,6 +10132,19 @@ export class FlightChessEngine {
     const stage = Math.min(3, maxDone);
     if (stage <= this.maxDoneStage) return;
     this.maxDoneStage = stage;
+    if (stage === 2) {
+      this.poemCooldown = 1.2;
+      const boats = this.world.boats;
+      if (boats.length >= 2) {
+        const diff = Math.atan2(
+          Math.sin(boats[1].th - boats[0].th),
+          Math.cos(boats[1].th - boats[0].th),
+        );
+        if (Math.abs(diff) > 0.72) {
+          boats[1].th = boats[0].th + 0.56;
+        }
+      }
+    }
     const stageSpeedFloor = stage === 1 ? 1.1 : stage === 2 ? 1.2 : stage >= 3 ? 1.3 : 1.0;
     this.gameSpeed = Math.max(stageSpeedFloor, this.gameSpeed);
     const order: TimeOfDay[] = ['morning', 'noon', 'afternoon', 'evening'];
@@ -8815,8 +10398,10 @@ export class FlightChessEngine {
         this.world.sunriseHaloMesh.scale.set(ss, ss, 1);
       }
 
+      const inFireworksGame = this.phase === 'fireworksGame';
       if (this.stage4CampfireActive) {
-        if (this.campfireBlend < 1) {
+        this.campfireRig.group.visible = !inFireworksGame;
+        if (!inFireworksGame && this.campfireBlend < 1) {
           this.campfireBlend = Math.min(1, this.campfireBlend + dt / 2.6);
           const ease = 1 - Math.pow(1 - this.campfireBlend, 2.2);
           const diceScale = 0.52 * (1 - ease);
@@ -9323,6 +10908,30 @@ export class FlightChessEngine {
         const autoItem = this.shopOffer?.[0] ?? 'shield';
         this.pickShopItem(autoItem);
       }
+      if (
+        this.phase === 'honeyPotPlace' &&
+        this.honeyPotDeadline !== null &&
+        this.timeMs >= this.honeyPotDeadline
+      ) {
+        this.honeyPotDeadline = null;
+        const valid = Array.from(this.validHoneyPotRingSet);
+        const randRing =
+          valid.length > 0 ? valid[Math.floor(Math.random() * valid.length)] : -1;
+        this.resolveHoneyPotPlacement(randRing, true);
+      }
+      if (
+        this.phase === 'fireworksGame' &&
+        this.fireworksDeadline !== null &&
+        this.timeMs >= this.fireworksDeadline &&
+        this.fireworksState?.status === 'rolling'
+      ) {
+        this.fireworksDeadline = null;
+        this.fireworksState.seats.forEach((s) => {
+          if (s.value === null && !s.rolling && this.players[s.pid]?.type === 'human') {
+            this.rollFireworksSeat(s.pid, false);
+          }
+        });
+      }
 
       for (let i = this.pending.length - 1; i >= 0; i--) {
         if (this.timeMs >= this.pending[i].at) {
@@ -9568,12 +11177,59 @@ export class FlightChessEngine {
           }
         }
 
-        const baseScale = p.pos === -1 ? 1.12 : 0.92;
+        const baseScale = this.getPlaneBoardScale(p);
         const pt = p.mesh.userData.parts as PlaneParts;
+
+        let zzzGrp = p.mesh.userData.zzzGroup as THREE.Group | undefined;
+        const stackTotalCheck = (p.mesh.userData.stackTotal as number) || 1;
+        const stackIdxCheck = (p.mesh.userData.stackIdx as number) || 0;
+        const isTopOfSleepStack =
+          p.pos === 0 || stackTotalCheck <= 1 || stackIdxCheck === stackTotalCheck - 1;
+        const showZzz =
+          Boolean(p.honeySleep) &&
+          !p.animating &&
+          p.pos >= 0 &&
+          p.pos < HOME_END &&
+          isTopOfSleepStack;
+        if (showZzz) {
+          if (!zzzGrp) {
+            zzzGrp = new THREE.Group();
+            const tex = this.getZzzTexture();
+            for (let k = 0; k < 3; k++) {
+              const mat = new THREE.SpriteMaterial({
+                map: tex,
+                transparent: true,
+                depthWrite: false,
+                opacity: 0.9,
+              });
+              const sp = new THREE.Sprite(mat);
+              sp.userData.seed = k / 3;
+              zzzGrp.add(sp);
+            }
+            p.mesh.add(zzzGrp);
+            p.mesh.userData.zzzGroup = zzzGrp;
+          }
+          zzzGrp.visible = true;
+          zzzGrp.children.forEach((child, idx) => {
+            const sp = child as THREE.Sprite;
+            const cy = ((t * 0.62 + (sp.userData.seed as number)) % 1 + 1) % 1;
+            sp.position.set(
+              Math.sin(cy * Math.PI * 2 + idx) * 0.09 + cy * 0.1,
+              0.76 + cy * 0.44,
+              0.08 + cy * 0.04,
+            );
+            const sz = 0.14 + cy * 0.13;
+            sp.scale.set(sz, sz, 1);
+            sp.material.opacity = cy < 0.18 ? cy / 0.18 : (1 - cy) * 0.95;
+          });
+        } else if (zzzGrp) {
+          zzzGrp.visible = false;
+        }
+
         if (p.animating) return;
 
-        const stackTotal = (p.mesh.userData.stackTotal as number) || 1;
-        const stackIdx = (p.mesh.userData.stackIdx as number) || 0;
+        const stackTotal = stackTotalCheck;
+        const stackIdx = stackIdxCheck;
         const baseX = p.mesh.userData.stackBaseX as number | undefined;
         const baseY = p.mesh.userData.stackBaseY as number | undefined;
         const baseZ = p.mesh.userData.stackBaseZ as number | undefined;
@@ -9634,49 +11290,53 @@ export class FlightChessEngine {
         if (isStackedOnBoard) {
           const faceParts = pt.headMesh.userData.faceParts as HeadFaceParts | undefined;
           if (faceParts && !p.mesh.userData.cheeksSquished) {
+            const asleep = Boolean(p.honeySleep);
+            faceParts.leftEye.visible = !asleep;
+            faceParts.rightEye.visible = !asleep;
+            faceParts.leftSquint.visible = asleep;
+            faceParts.rightSquint.visible = asleep;
             faceParts.mouthW.visible = true;
             faceParts.mouthOpen.visible = false;
           }
-          // 整座叠叠乐作为一个统一整体：使用 YXZ 欧拉角在角色自身朝向的前后方向摇摆（几乎无左右侧倒穿帮），
-          // 通过三角级联精确累加每一层的头顶接触点坐标，确保上层脚底严丝合缝踩在下层头顶，绝不悬空分离
           p.mesh.rotation.order = 'YXZ';
 
           const towerSeed = p.pid * 1.37 + p.pos * 0.41;
           const sharedBreath = Math.sin(t * 2.0 + towerSeed);
+          const sleepingTower = Boolean(p.honeySleep);
 
-          let maxPitch = 0.018; // 2个人：比较稳，前后轻微呼吸平衡
-          let freq = 1.75;
-          let armBase = 0.24;
-          let armWaveAmp = 0.04;
+          let maxPitch = sleepingTower ? 0.012 : 0.018;
+          let freq = sleepingTower ? 1.45 : 1.75;
+          let armBase = sleepingTower ? 0.12 : 0.24;
+          let armWaveAmp = sleepingTower ? 0.015 : 0.04;
 
-          if (stackTotal === 3) {
-            // 3个人：有点晃，整体呈柔和弧线前后轻晃
-            maxPitch = 0.078;
-            freq = 2.45;
-            armBase = 0.55;
-            armWaveAmp = 0.18;
-          } else if (stackTotal >= 4) {
-            // 4个人：叠在一起晃得厉害，明显前后大幅摇摆 + 顶部急促微颤
-            maxPitch = 0.175;
-            freq = 3.25;
-            armBase = 0.96;
-            armWaveAmp = 0.45;
+          if (!sleepingTower) {
+            if (stackTotal === 3) {
+              maxPitch = 0.078;
+              freq = 2.45;
+              armBase = 0.55;
+              armWaveAmp = 0.18;
+            } else if (stackTotal >= 4) {
+              maxPitch = 0.175;
+              freq = 3.25;
+              armBase = 0.96;
+              armWaveAmp = 0.45;
+            }
           }
 
           const pitchAtLevel = (lvl: number): number => {
             const phaseLag = lvl * 0.26;
             const mainWave = Math.sin(t * freq - phaseLag + towerSeed);
-            const jitter = stackTotal >= 4 ? Math.sin(t * 9.2 + lvl * 1.1) * 0.18 : 0;
+            const jitter = !sleepingTower && stackTotal >= 4 ? Math.sin(t * 9.2 + lvl * 1.1) * 0.18 : 0;
             const heightGain = 0.35 + lvl * 0.38;
             return (mainWave + jitter) * maxPitch * heightGain;
           };
 
-          // 从底层 (k=0) 逐级累加每一层的头顶落脚点，保证全塔刚体级连贯成一个整体
+          const baseStepH = this.getStackStepY(baseScale);
           let localY = 0.12;
           let localZ = 0;
           for (let k = 0; k < stackIdx; k++) {
             const pk = pitchAtLevel(k);
-            const stepH = STACK_STEP_Y + sharedBreath * 0.008;
+            const stepH = baseStepH + sharedBreath * 0.008;
             localY += stepH * Math.cos(pk);
             localZ += stepH * Math.sin(pk);
           }
@@ -9689,18 +11349,26 @@ export class FlightChessEngine {
           p.mesh.rotation.set(curPitch, baseYaw!, 0);
           p.mesh.scale.setScalar(baseScale);
 
-          // 整塔同步呼吸微压，保持整体一致性
           const squat = sharedBreath * 0.015;
-          pt.animRoot.position.y = 0;
+          pt.animRoot.position.y = sleepingTower ? -0.095 : 0;
           pt.animRoot.scale.set(1 - squat * 0.5, 1 + squat, 1 - squat * 0.5);
           pt.animRoot.rotation.set(0, 0, 0);
 
-          // 小手同步张开维持前后平衡，头部随塔身前后微点
-          const armWave = Math.sin(t * (freq * 1.45) + stackIdx * 0.65) * armWaveAmp;
-          const curArm = stackIdx === 0 ? 0.14 + armBase * 0.22 : armBase + armWave;
-          pt.leftArm.rotation.z = curArm;
-          pt.rightArm.rotation.z = -curArm;
-          pt.headPivot.rotation.set(curPitch * 0.22, 0, 0);
+          if (sleepingTower) {
+            pt.leftFoot.rotation.x = -1.42;
+            pt.rightFoot.rotation.x = -1.42;
+            pt.leftArm.rotation.set(0.32, 0, 0.14);
+            pt.rightArm.rotation.set(0.32, 0, -0.14);
+            pt.headPivot.rotation.set(0.24 + sharedBreath * 0.06, 0, Math.sin(t * 0.9 + p.phase) * 0.04);
+          } else {
+            pt.leftFoot.rotation.x = 0;
+            pt.rightFoot.rotation.x = 0;
+            const armWave = Math.sin(t * (freq * 1.45) + stackIdx * 0.65) * armWaveAmp;
+            const curArm = stackIdx === 0 ? 0.14 + armBase * 0.22 : armBase + armWave;
+            pt.leftArm.rotation.set(0, 0, curArm);
+            pt.rightArm.rotation.set(0, 0, -curArm);
+            pt.headPivot.rotation.set(curPitch * 0.22, 0, 0);
+          }
           return;
         }
 
@@ -9800,22 +11468,36 @@ export class FlightChessEngine {
             const hRoll = (p.mesh.userData.huddleRoll as number) || 0;
             const hPitch = (p.mesh.userData.huddlePitch as number) || 0;
 
-            if ((p.pos === 0 || (p.pos >= 1 && stackTotal <= 1)) && huddleTotal >= 2) {
-              // START 区域或同格挤脸状态：软糯横向微扁、贴脸轻贴
+            if (p.honeySleep && p.pos >= 0 && p.pos < HOME_END) {
+              const sleepBreath = Math.sin(t * 1.85 + p.phase);
+              this.setBearFace(p, { squint: true, mouthOpen: false });
+              p.mesh.scale.setScalar(baseScale);
+              pt.animRoot.position.y = -0.105;
+              pt.animRoot.rotation.set(0.06, 0, 0);
+              pt.animRoot.scale.set(1 - sleepBreath * 0.015, 1 + sleepBreath * 0.025, 1 - sleepBreath * 0.015);
+              pt.leftFoot.rotation.set(-1.42, 0, 0.18);
+              pt.rightFoot.rotation.set(-1.42, 0, -0.18);
+              pt.leftArm.rotation.set(0.32, 0, 0.14);
+              pt.rightArm.rotation.set(0.32, 0, -0.14);
+              pt.headPivot.scale.set(1, 1, 1);
+              pt.headPivot.rotation.set(0.26 + sleepBreath * 0.06, 0, Math.sin(t * 0.8 + p.phase) * 0.05);
+            } else if ((p.pos === 0 || (p.pos >= 1 && stackTotal <= 1)) && huddleTotal >= 2) {
               const huddleSeed = p.pid * 2.1;
               const nuzzle = Math.sin(t * 2.2 + huddleSeed);
               p.mesh.scale.setScalar(baseScale);
               pt.animRoot.position.y = 0;
               pt.animRoot.rotation.set(hPitch, 0, hRoll * 0.5);
               pt.animRoot.scale.set(1, 1.02 + nuzzle * 0.012, 1.025);
+              pt.leftFoot.rotation.set(0, 0, 0);
+              pt.rightFoot.rotation.set(0, 0, 0);
               pt.headPivot.rotation.set(
                 hPitch * 0.4 + nuzzle * 0.02,
                 0,
                 hRoll + Math.sin(t * 1.6 + huddleSeed) * 0.018,
               );
               pt.headPivot.scale.set(1, 1, 1);
-              pt.leftArm.rotation.z = 0.14 + nuzzle * 0.04;
-              pt.rightArm.rotation.z = -0.14 - nuzzle * 0.04;
+              pt.leftArm.rotation.set(0, 0, 0.14 + nuzzle * 0.04);
+              pt.rightArm.rotation.set(0, 0, -0.14 - nuzzle * 0.04);
             } else {
               const idle = t * 2.0 + p.phase;
               const br = Math.sin(idle);
@@ -9823,12 +11505,14 @@ export class FlightChessEngine {
               pt.animRoot.position.y = 0;
               pt.animRoot.rotation.set(0, 0, 0);
               pt.animRoot.scale.set(1 - br * 0.015, 1 + br * 0.025, 1 - br * 0.015);
+              pt.leftFoot.rotation.set(0, 0, 0);
+              pt.rightFoot.rotation.set(0, 0, 0);
               pt.headPivot.scale.set(1, 1, 1);
               pt.headPivot.rotation.z = Math.sin(t * 0.9 + p.phase) * 0.065;
               pt.headPivot.rotation.y = p.pos >= 0 ? Math.sin(t * 0.65 + p.phase) * 0.16 : 0;
               pt.headPivot.rotation.x = br * 0.025;
-              pt.leftArm.rotation.z = 0.05 + br * 0.06;
-              pt.rightArm.rotation.z = -0.05 - br * 0.06;
+              pt.leftArm.rotation.set(0, 0, 0.05 + br * 0.06);
+              pt.rightArm.rotation.set(0, 0, -0.05 - br * 0.06);
             }
           }
         }
@@ -10065,6 +11749,34 @@ export class FlightChessEngine {
           ml.groundRing.scale.setScalar(0.94 + pulse * 0.14);
         }
       }
+      for (const hm of this.honeyPotMeshes) {
+        if (!hm.group.visible) continue;
+        const age = Math.max(0, (this.timeMs - hm.spawnAtMs) / 360);
+        if (age < 1) {
+          const easeOut = 1 - Math.pow(1 - age, 3);
+          const popScale = easeOut + Math.sin(age * Math.PI) * 0.16;
+          hm.group.scale.setScalar(Math.max(0.01, popScale));
+        } else {
+          hm.group.scale.setScalar(1);
+        }
+        hm.potBody.position.y = 0.14 + Math.sin(t * 2.4 + hm.phase) * 0.02;
+        hm.potBody.rotation.y = Math.sin(t * 1.1 + hm.phase) * 0.18;
+        const pulse = 0.5 + 0.5 * Math.sin(t * 3.2 + hm.phase);
+        hm.ringMat.opacity = 0.45 + pulse * 0.35;
+        hm.badgeSprite.position.y = 0.78 + Math.sin(t * 2.4 + hm.phase) * 0.03;
+      }
+      if (this.phase === 'honeyPotPlace') {
+        const hpPulse = 0.5 + 0.5 * Math.sin(t * 4.5);
+        for (const hmh of this.honeyPotHintMeshes) {
+          if (!hmh.group.visible) continue;
+          const isHov = hmh.ringIdx === this.hoveredHoneyPotRingIdx;
+          hmh.fillMat.color.setHex(isHov ? 0x10b981 : 0xfbbf24);
+          hmh.ringMat.color.setHex(isHov ? 0x059669 : 0xf59e0b);
+          hmh.fillMat.opacity = isHov ? 0.46 : 0.16 + hpPulse * 0.16;
+          hmh.ringMat.opacity = isHov ? 0.96 : 0.55 + hpPulse * 0.32;
+          hmh.group.scale.setScalar(isHov ? 1.14 : 0.96 + hpPulse * 0.06);
+        }
+      }
       if (this.lanternBurstFx.length > 0) {
         for (let bi = this.lanternBurstFx.length - 1; bi >= 0; bi--) {
           const fx = this.lanternBurstFx[bi];
@@ -10112,7 +11824,32 @@ export class FlightChessEngine {
         }
       });
 
-      if (!this.stage4CampfireActive) {
+      if (this.fireworksDiceRig) {
+        this.fireworksDiceRig.group.visible = inFireworksGame;
+        if (inFireworksGame && this.fireworksState) {
+          this.fireworksState.seats.forEach((s, idx) => {
+            const fd = this.fireworksDiceRig!.dice[idx];
+            if (!fd) return;
+            const waiting = s.value === null && !s.rolling;
+            const pulse = waiting ? 0.55 + 0.45 * Math.sin(t * 4.2 + idx) : 0;
+            fd.ringMat.opacity = waiting ? 0.65 + pulse * 0.35 : 0.28;
+            fd.ring.scale.setScalar(waiting ? 1.0 + pulse * 0.12 : 0.92);
+            if (waiting) {
+              fd.mesh.position.y = DICE_REST_Y + 0.08 + Math.sin(t * 3.0 + idx * 1.1) * 0.04;
+            }
+          });
+        }
+      }
+
+      if (inFireworksGame) {
+        this.diceRig.dice.visible = false;
+        this.diceRig.diceShadow.visible = false;
+        this.diceRig.dice2.visible = false;
+        this.diceRig.dice2Shadow.visible = false;
+        this.diceRig.diceHint.visible = false;
+      } else if (!this.stage4CampfireActive) {
+        this.diceRig.dice.visible = true;
+        this.diceRig.diceShadow.visible = true;
         const showingTwin = this.twinDice !== null || (this.phase === 'rolling' && this.twinDiceUsedForRoll);
         const targetDiceScale = showingTwin
           ? 0.47
@@ -10860,77 +12597,88 @@ export class FlightChessEngine {
           this.poemBubbles.scholar.root.style.opacity = '0';
           this.poemBubbles.maiden.root.style.opacity = '0';
         } else {
-        const dTh = Math.atan2(
-          Math.sin(bMaiden.th - bScholar.th),
-          Math.cos(bMaiden.th - bScholar.th),
-        );
-        if (this.poemCooldown > 0) this.poemCooldown = Math.max(0, this.poemCooldown - dt);
+          const dTh = Math.atan2(
+            Math.sin(bMaiden.th - bScholar.th),
+            Math.cos(bMaiden.th - bScholar.th),
+          );
+          if (this.poemCooldown > 0) this.poemCooldown = Math.max(0, this.poemCooldown - dt);
 
-        if (this.poemState === 'cruising') {
-          if (this.poemCooldown <= 0 && dTh > 0.08 && dTh < 0.25) {
-            this.poemState = 'slowing';
-            this.poemTimer = 0;
-            let idx = Math.floor(Math.random() * ROMANTIC_POEMS.length);
-            if (ROMANTIC_POEMS.length > 1 && idx === this.lastPoemIdx) {
-              idx = (idx + 1 + Math.floor(Math.random() * (ROMANTIC_POEMS.length - 1))) % ROMANTIC_POEMS.length;
+          if (this.poemState === 'cruising') {
+            if (this.poemCooldown <= 0 && dTh > 0.08 && dTh < 0.25) {
+              this.poemState = 'slowing';
+              this.poemTimer = 0;
+              let idx = Math.floor(Math.random() * ROMANTIC_POEMS.length);
+              if (ROMANTIC_POEMS.length > 1 && idx === this.lastPoemIdx) {
+                idx = (idx + 1 + Math.floor(Math.random() * (ROMANTIC_POEMS.length - 1))) % ROMANTIC_POEMS.length;
+              }
+              this.activePoemIdx = idx;
+              this.lastPoemIdx = idx;
+              bScholar.targetLookYaw = -0.45;
+              bMaiden.targetLookYaw = -0.45;
+              bScholar.interactBubbleUntil = 0;
+              bMaiden.interactBubbleUntil = 0;
             }
-            this.activePoemIdx = idx;
-            this.lastPoemIdx = idx;
-            bScholar.targetLookYaw = -0.45;
-            bMaiden.targetLookYaw = -0.45;
+          } else if (this.poemState === 'slowing') {
+            this.poemTimer += dt;
+            const k = Math.min(1, this.poemTimer / 1.55);
+            const sf = 1 - k * k * (3 - 2 * k);
+            bScholar.speedFactor = sf;
+            bMaiden.speedFactor = sf;
+            if (k >= 1) {
+              bScholar.speedFactor = 0;
+              bMaiden.speedFactor = 0;
+              this.poemState = 'verse1';
+              this.poemTimer = 0;
+              const poem = ROMANTIC_POEMS[this.activePoemIdx];
+              this.poemBubbles.scholar.text.textContent = poem.a;
+              this.poemBubbles.scholar.visible = true;
+              this.poemBubbles.maiden.visible = false;
+              sndBoatPoemChime('scholar');
+              this.spawnBoatBlossomBurst(0, 6);
+              bScholar.interactRippleT = 0;
+            }
+          } else if (this.poemState === 'verse1') {
+            this.poemTimer += dt;
+            if (this.poemTimer >= 2.35) {
+              this.poemState = 'verse2';
+              this.poemTimer = 0;
+              const poem = ROMANTIC_POEMS[this.activePoemIdx];
+              this.poemBubbles.maiden.text.textContent = poem.b;
+              this.poemBubbles.maiden.visible = true;
+              sndBoatPoemChime('maiden');
+              this.spawnBoatBlossomBurst(1, 6);
+              bMaiden.interactRippleT = 0;
+            }
+          } else if (this.poemState === 'verse2') {
+            this.poemTimer += dt;
+            if (this.poemTimer >= 3.3) {
+              this.poemBubbles.scholar.visible = false;
+              this.poemBubbles.maiden.visible = false;
+              bScholar.targetLookYaw = 0;
+              bMaiden.targetLookYaw = 0;
+              this.poemState = 'departing';
+              this.poemTimer = 0;
+            }
+          } else if (this.poemState === 'departing') {
+            this.poemTimer += dt;
+            const k = Math.min(1, this.poemTimer / 2.0);
+            const sf = k * k * (3 - 2 * k);
+            bScholar.speedFactor = sf;
+            bMaiden.speedFactor = sf;
+            if (k >= 1) {
+              bScholar.speedFactor = 1;
+              bMaiden.speedFactor = 1;
+              this.poemState = 'cruising';
+              this.poemCooldown = 14;
+            }
           }
-        } else if (this.poemState === 'slowing') {
-          this.poemTimer += dt;
-          const k = Math.min(1, this.poemTimer / 1.55);
-          const sf = 1 - k * k * (3 - 2 * k);
-          bScholar.speedFactor = sf;
-          bMaiden.speedFactor = sf;
-          if (k >= 1) {
-            bScholar.speedFactor = 0;
-            bMaiden.speedFactor = 0;
-            this.poemState = 'verse1';
-            this.poemTimer = 0;
-            const poem = ROMANTIC_POEMS[this.activePoemIdx];
-            this.poemBubbles.scholar.text.textContent = poem.a;
-            this.poemBubbles.scholar.visible = true;
-            this.poemBubbles.maiden.visible = false;
-          }
-        } else if (this.poemState === 'verse1') {
-          this.poemTimer += dt;
-          if (this.poemTimer >= 2.15) {
-            this.poemState = 'verse2';
-            this.poemTimer = 0;
-            const poem = ROMANTIC_POEMS[this.activePoemIdx];
-            this.poemBubbles.maiden.text.textContent = poem.b;
-            this.poemBubbles.maiden.visible = true;
-          }
-        } else if (this.poemState === 'verse2') {
-          this.poemTimer += dt;
-          if (this.poemTimer >= 3.1) {
-            this.poemBubbles.scholar.visible = false;
-            this.poemBubbles.maiden.visible = false;
-            bScholar.targetLookYaw = 0;
-            bMaiden.targetLookYaw = 0;
-            this.poemState = 'departing';
-            this.poemTimer = 0;
-          }
-        } else if (this.poemState === 'departing') {
-          this.poemTimer += dt;
-          const k = Math.min(1, this.poemTimer / 2.0);
-          const sf = k * k * (3 - 2 * k);
-          bScholar.speedFactor = sf;
-          bMaiden.speedFactor = sf;
-          if (k >= 1) {
-            bScholar.speedFactor = 1;
-            bMaiden.speedFactor = 1;
-            this.poemState = 'cruising';
-            this.poemCooldown = 14;
-          }
-        }
         }
       }
 
-      for (const b of boats) {
+      const eveningBoost =
+        this.timeOfDay === 'evening' ? 1.0 : this.timeOfDay === 'afternoon' ? 0.65 : 0.25;
+      for (let bi = 0; bi < boats.length; bi++) {
+        const b = boats[bi];
         if (!b.g.visible) continue;
         const r = this.world.moatChannelR(b.th, b.rOff, 1.2);
         const px = Math.cos(b.th) * r;
@@ -10940,12 +12688,14 @@ export class FlightChessEngine {
         const r2 = this.world.moatChannelR(b.th, b.rOff, 1.2);
         const nx = Math.cos(b.th) * r2;
         const nz = Math.sin(b.th) * r2;
-        const boatY = wy - 0.03 + Math.sin(t * 1.4 + b.bob) * 0.014;
+        const interacting = t < b.interactUntil;
+        const boatBobExtra = interacting ? Math.sin(t * 7.5) * 0.012 : 0;
+        const boatY = wy - 0.03 + Math.sin(t * 1.4 + b.bob) * 0.014 + boatBobExtra;
         b.g.position.set(nx, boatY, nz);
         if (Math.abs(stepAngle) > 1e-6) {
           b.g.rotation.y = Math.atan2(nx - px, nz - pz);
         }
-        b.g.rotation.z = Math.sin(t * 1.1 + b.bob) * 0.025;
+        b.g.rotation.z = Math.sin(t * 1.1 + b.bob) * 0.025 + (interacting ? Math.sin(t * 6.2) * 0.03 : 0);
 
         // 划桨周期与船速同步；停船对诗时木桨温柔停歇
         b.rowPhase += dt * 2.1 * (0.15 + 0.85 * b.speedFactor);
@@ -10959,8 +12709,10 @@ export class FlightChessEngine {
 
         const manUpper = b.g.userData.manUpper as THREE.Object3D | undefined;
         if (manUpper) {
-          manUpper.rotation.x = Math.cos(b.rowPhase) * 0.12 * rowAmp;
-          manUpper.rotation.y = Math.sin(b.rowPhase) * 0.14 * rowAmp;
+          manUpper.rotation.x = Math.cos(b.rowPhase) * 0.12 * rowAmp + Math.sin(t * 1.8 + b.bob) * 0.025;
+          manUpper.rotation.y =
+            Math.sin(b.rowPhase) * 0.14 * rowAmp +
+            (this.poemState !== 'cruising' && passengersVisible ? 0.12 : 0);
         }
 
         // 实时将船夫双手对准木桨握柄双握点
@@ -10976,6 +12728,38 @@ export class FlightChessEngine {
           manRightArm.lookAt(_scratchHandleFore);
         }
 
+        // 船头宫灯微摆与水波映灯光晕
+        b.bowLanternGrp.rotation.z = Math.sin(t * 2.1 + b.bob) * 0.08 + b.speedFactor * 0.03;
+        b.bowLanternGrp.rotation.x = -0.06 * b.speedFactor + Math.cos(t * 1.7 + b.bob) * 0.05;
+        b.bowLightMat.emissiveIntensity =
+          0.75 + eveningBoost * 0.75 + (b.hovered ? 0.55 : 0) + Math.sin(t * 3.4 + b.bob) * 0.08;
+        const glowMat = b.lanternWaterGlow.material as THREE.MeshBasicMaterial;
+        glowMat.opacity =
+          (0.16 + eveningBoost * 0.36 + (b.hovered ? 0.22 : 0)) * (0.88 + 0.12 * Math.sin(t * 3.2 + b.bob));
+        const glowScale = 0.92 + 0.14 * Math.sin(t * 2.5 + b.bob) + (b.hovered ? 0.2 : 0);
+        b.lanternWaterGlow.scale.setScalar(glowScale);
+
+        // 乌篷轻纱垂幔与流苏随风摇曳
+        for (let ci = 0; ci < b.curtains.length; ci++) {
+          const curt = b.curtains[ci];
+          curt.rotation.z = Math.sin(t * 2.3 + b.bob + ci * 0.8) * 0.09;
+          curt.rotation.x = -0.06 * b.speedFactor + Math.cos(t * 1.9 + ci) * 0.06;
+        }
+
+        // 船头案几茶烟袅袅上升
+        for (let si = 0; si < b.teaSteam.length; si++) {
+          const sm = b.teaSteam[si];
+          const k = (t * 0.34 + si * 0.333 + b.bob * 0.1) % 1;
+          sm.position.set(
+            -0.025 + Math.sin(k * Math.PI * 2 + si) * 0.014,
+            0.148 + k * 0.14,
+            0.42 - k * 0.025 * b.speedFactor,
+          );
+          sm.scale.setScalar(0.65 + k * 0.95);
+          (sm.material as THREE.MeshBasicMaterial).opacity =
+            Math.sin(k * Math.PI) * (passengersVisible ? 0.34 : 0.18);
+        }
+
         b.currentLookYaw = THREE.MathUtils.lerp(
           b.currentLookYaw,
           b.targetLookYaw,
@@ -10983,13 +12767,104 @@ export class FlightChessEngine {
         );
         const passenger = b.g.userData.passenger as THREE.Object3D | undefined;
         if (passenger) {
-          passenger.rotation.y = -0.16 + b.currentLookYaw * 0.55 + Math.sin(t * 0.9 + b.bob) * 0.08;
+          passenger.rotation.y = -0.14 + b.currentLookYaw * 0.55 + Math.sin(t * 0.85 + b.bob) * 0.07;
+        }
+        const isScholarSpeaking = passengersVisible && b.role === 'scholar' && this.poemState === 'verse1';
+        const isMaidenSpeaking = passengersVisible && b.role === 'maiden' && this.poemState === 'verse2';
+        const isSpeaking = isScholarSpeaking || isMaidenSpeaking || (passengersVisible && interacting);
+
+        if (b.passengerBody) {
+          b.passengerBody.rotation.x = Math.sin(t * 1.6 + b.bob) * 0.03 + (isSpeaking ? 0.04 : 0);
+          b.passengerBody.position.y = interacting ? Math.abs(Math.sin(t * 7.2)) * 0.022 : 0;
         }
         const passengerHead = b.g.userData.passengerHead as THREE.Object3D | undefined;
         if (passengerHead) {
-          passengerHead.rotation.y = b.currentLookYaw * 0.65;
+          const idleScan =
+            Math.abs(b.targetLookYaw) > 0.05 ? 0 : Math.sin(t * 0.72 + b.bob) * 0.22;
+          passengerHead.rotation.y = b.currentLookYaw * 0.65 + idleScan;
           passengerHead.rotation.x =
-            Math.abs(b.targetLookYaw) > 0.05 ? Math.sin(t * 2.2 + b.bob) * 0.06 + 0.04 : 0;
+            isSpeaking
+              ? Math.sin(t * 3.4 + b.bob) * 0.06 + 0.03
+              : Math.abs(b.targetLookYaw) > 0.05
+                ? Math.sin(t * 2.0 + b.bob) * 0.04 + 0.03
+                : Math.sin(t * 1.1 + b.bob) * 0.03;
+          passengerHead.rotation.z =
+            b.role === 'maiden' && (isMaidenSpeaking || interacting)
+              ? 0.09 + Math.sin(t * 2.5) * 0.03
+              : Math.sin(t * 0.9 + b.bob) * 0.025;
+        }
+
+        // 古风配饰动态：布布玉佩微摆 / 一二轻纱披帛飘带拂风 / 折扇团扇轻摇
+        if (b.jadePendant) {
+          b.jadePendant.rotation.z = Math.sin(t * 2.4 + b.bob) * 0.09 + (isScholarSpeaking ? 0.08 : 0);
+          b.jadePendant.rotation.x = -0.05 * b.speedFactor + Math.cos(t * 2.0) * 0.05;
+        }
+        if (b.piboL && b.piboR) {
+          const breeze = 0.08 + 0.1 * b.speedFactor;
+          b.piboL.rotation.z = Math.sin(t * 2.8 + b.bob) * breeze;
+          b.piboL.rotation.x = 0.06 + Math.cos(t * 2.2 + b.bob) * 0.08;
+          b.piboR.rotation.z = -Math.sin(t * 2.8 + b.bob + 0.7) * breeze;
+          b.piboR.rotation.x = 0.06 + Math.sin(t * 2.3 + b.bob) * 0.08;
+        }
+        if (b.fanArm) {
+          if (isSpeaking) {
+            b.fanArm.rotation.x = -0.78 - Math.sin(t * 4.4) * 0.14;
+            b.fanArm.rotation.z =
+              (b.role === 'scholar' ? 0.16 : -0.18) + Math.cos(t * 4.4) * 0.12;
+          } else {
+            b.fanArm.rotation.x = -0.44 - Math.sin(t * 1.7 + b.bob) * 0.08;
+            b.fanArm.rotation.z =
+              (b.role === 'scholar' ? 0.06 : -0.06) + Math.sin(t * 2.1 + b.bob) * 0.05;
+          }
+        }
+        if (b.passengerMouthW && b.passengerMouthOpen) {
+          const talkOpen = isSpeaking && Math.sin(t * 7.5 + b.bob) > -0.15;
+          b.passengerMouthOpen.visible = talkOpen;
+          b.passengerMouthW.visible = !talkOpen;
+        }
+        if (b.passengerBlush) {
+          const blushBoost = isSpeaking || b.hovered ? 1.24 : 1.0;
+          for (const bl of b.passengerBlush) {
+            bl.scale.set(blushBoost, blushBoost, 0.3 * blushBoost);
+          }
+        }
+
+        // 点击/相遇水波纹扩散环
+        if (b.interactRippleT >= 0) {
+          b.interactRippleT += dt * 0.85;
+          if (b.interactRippleT >= 1) {
+            b.interactRippleT = -1;
+            b.interactRipple.visible = false;
+          } else {
+            const rk = b.interactRippleT;
+            const easeR = 1 - Math.pow(1 - rk, 2);
+            b.interactRipple.visible = true;
+            b.interactRipple.scale.setScalar(0.65 + easeR * 2.2);
+            (b.interactRipple.material as THREE.MeshBasicMaterial).opacity = (1 - rk) * 0.62;
+          }
+        }
+
+        // 船畔落英花瓣飘舞（阶段 2 常驻微量飘落 + 互动/对诗时成簇绽放）
+        if (passengersVisible && Math.random() < dt * (this.poemState !== 'cruising' ? 4.2 : 1.35)) {
+          this.spawnBoatBlossomBurst(bi, 1);
+        }
+        for (let pi = 0; pi < b.petals.length; pi++) {
+          const pt = b.petals[pi];
+          if (!pt.active) continue;
+          pt.life += dt;
+          if (pt.life >= pt.maxLife || pt.y < 0.03) {
+            pt.active = false;
+            pt.mesh.visible = false;
+            continue;
+          }
+          pt.x += (pt.vx + Math.sin(t * 2.4 + pi) * 0.05) * dt;
+          pt.y += pt.vy * dt;
+          pt.z += (pt.vz + Math.cos(t * 2.0 + pi) * 0.04) * dt;
+          pt.mesh.position.set(pt.x, pt.y, pt.z);
+          pt.mesh.rotation.x += pt.rotSpd * dt;
+          pt.mesh.rotation.z += pt.rotSpd * 0.7 * dt;
+          const pk = pt.life / pt.maxLife;
+          (pt.mesh.material as THREE.MeshBasicMaterial).opacity = Math.sin(pk * Math.PI) * 0.85;
         }
 
         const wp = 0.5 + 0.5 * Math.sin(t * 3.8 + b.bob);
@@ -10999,7 +12874,7 @@ export class FlightChessEngine {
           hullFoam.position.y = localWaterOffset;
           hullFoam.scale.set(0.98 + wp * 0.06 * b.speedFactor, 0.99 + wp * 0.04 * b.speedFactor, 1);
           (hullFoam.material as THREE.MeshBasicMaterial).opacity =
-            (0.28 + 0.27 * b.speedFactor) + wp * 0.2 * b.speedFactor;
+            0.28 + 0.27 * b.speedFactor + wp * 0.2 * b.speedFactor;
         }
         const wake = b.g.userData.wake as THREE.Mesh;
         wake.position.y = localWaterOffset;
@@ -11044,9 +12919,24 @@ export class FlightChessEngine {
       this.phase === 'shopChoice' && this.shopDeadline !== null && !this.paused
         ? Math.max(0, Math.ceil((this.shopDeadline - this.timeMs) / 1000))
         : -1;
-    if (sec !== this.lastSec || shopSec !== this.lastShopSec) {
+    const honeyPotSec =
+      this.phase === 'honeyPotPlace' && this.honeyPotDeadline !== null && !this.paused
+        ? Math.max(0, Math.ceil((this.honeyPotDeadline - this.timeMs) / 1000))
+        : -1;
+    const fireworksSec =
+      this.phase === 'fireworksGame' && this.fireworksDeadline !== null && !this.paused
+        ? Math.max(0, Math.ceil((this.fireworksDeadline - this.timeMs) / 1000))
+        : -1;
+    if (
+      sec !== this.lastSec ||
+      shopSec !== this.lastShopSec ||
+      honeyPotSec !== this.lastHoneyPotSec ||
+      fireworksSec !== this.lastFireworksSec
+    ) {
       this.lastSec = sec;
       this.lastShopSec = shopSec;
+      this.lastHoneyPotSec = honeyPotSec;
+      this.lastFireworksSec = fireworksSec;
       this.emitSnapshot();
     }
 
@@ -12060,22 +13950,90 @@ export class FlightChessEngine {
     this.updatePoemBubbles();
   }
 
+  private spawnBoatBlossomBurst(boatIdx: number, count: number): void {
+    const b = this.world.boats[boatIdx];
+    if (!b) return;
+    let spawned = 0;
+    for (let i = 0; i < b.petals.length && spawned < count; i++) {
+      const pt = b.petals[i];
+      if (pt.active) continue;
+      pt.active = true;
+      pt.life = 0;
+      pt.maxLife = 1.9 + Math.random() * 1.1;
+      pt.x = (Math.random() - 0.5) * 0.42;
+      pt.y = 0.42 + Math.random() * 0.28;
+      pt.z = -0.1 + Math.random() * 0.55;
+      pt.vx = (Math.random() - 0.5) * 0.16;
+      pt.vy = -0.11 - Math.random() * 0.08;
+      pt.vz = -0.06 - Math.random() * 0.08;
+      pt.rotSpd = (Math.random() - 0.5) * 3.8;
+      pt.mesh.position.set(pt.x, pt.y, pt.z);
+      pt.mesh.visible = true;
+      spawned++;
+    }
+  }
+
+  private triggerBoatInteraction(boatIdx: number): void {
+    const boats = this.world.boats;
+    const b = boats[boatIdx];
+    if (!b || !b.g.visible) return;
+    const t = this.clock.elapsedTime;
+    ensureAudio();
+    sndBoatPoemChime(b.role);
+    b.interactUntil = t + 3.2;
+    b.interactRippleT = 0;
+    this.spawnBoatBlossomBurst(boatIdx, 8);
+
+    const passengersVisible = this.maxDoneStage === 2 && !this.stage4CampfireActive;
+    if (passengersVisible && boats.length >= 2) {
+      const dTh = Math.atan2(
+        Math.sin(boats[1].th - boats[0].th),
+        Math.cos(boats[1].th - boats[0].th),
+      );
+      if (this.poemState === 'cruising' && dTh > -0.25 && dTh < 0.72) {
+        this.poemState = 'slowing';
+        this.poemTimer = 0;
+        let idx = Math.floor(Math.random() * ROMANTIC_POEMS.length);
+        if (ROMANTIC_POEMS.length > 1 && idx === this.lastPoemIdx) {
+          idx = (idx + 1 + Math.floor(Math.random() * (ROMANTIC_POEMS.length - 1))) % ROMANTIC_POEMS.length;
+        }
+        this.activePoemIdx = idx;
+        this.lastPoemIdx = idx;
+        boats[0].targetLookYaw = -0.45;
+        boats[1].targetLookYaw = -0.45;
+        boats[0].interactBubbleUntil = 0;
+        boats[1].interactBubbleUntil = 0;
+        return;
+      }
+      const lines = BOAT_INTERACT_LINES[b.role];
+      b.interactText = lines[Math.floor(Math.random() * lines.length)];
+      b.interactBubbleUntil = t + 4.2;
+    }
+  }
+
   private updatePoemBubbles(): void {
     const boats = this.world.boats;
     if (boats.length < 2) return;
     this.camera.updateMatrixWorld();
     const w = window.innerWidth;
     const h = window.innerHeight;
+    const nowT = this.clock.elapsedTime;
+    const passengersVisible = this.maxDoneStage === 2 && !this.stage4CampfireActive;
 
     const projectBubble = (
       boat: (typeof boats)[number],
-      bubble: { root: HTMLDivElement; visible: boolean },
+      bubble: { root: HTMLDivElement; text: HTMLSpanElement; visible: boolean },
     ) => {
-      if (!bubble.visible || this.paused) {
+      const showInteract =
+        !bubble.visible && passengersVisible && nowT < boat.interactBubbleUntil && boat.interactText;
+      if ((!bubble.visible && !showInteract) || this.paused) {
         bubble.root.style.opacity = '0';
         return;
       }
-      _scratchBoatAnchor.set(0, 0.72, 0.22).applyMatrix4(boat.g.matrixWorld);
+      if (showInteract && bubble.text.textContent !== boat.interactText) {
+        bubble.text.textContent = boat.interactText;
+      }
+      _scratchBoatAnchor.set(0, 0.76, 0.22).applyMatrix4(boat.g.matrixWorld);
       _scratchProj.copy(_scratchBoatAnchor).project(this.camera);
       if (_scratchProj.z > 1 || _scratchProj.z < -1) {
         bubble.root.style.opacity = '0';
@@ -12158,8 +14116,21 @@ export class FlightChessEngine {
         tb.root.style.opacity = '0';
         continue;
       }
-      tb.plane.mesh.updateMatrixWorld();
-      _scratchBoatAnchor.set(0, 1.05, 0).applyMatrix4(tb.plane.mesh.matrixWorld);
+      let anchorPlane = tb.plane;
+      if (tb.plane.pos >= 1 && tb.plane.pos < HOME_END) {
+        const sameStack = this.planes.filter(
+          (q) => q.mesh.visible && q.pid === tb.plane!.pid && q.pos === tb.plane!.pos,
+        );
+        if (sameStack.length > 0) {
+          anchorPlane = sameStack.reduce((best, cur) =>
+            cur.mesh.position.y > best.mesh.position.y ? cur : best,
+          );
+        }
+      }
+      anchorPlane.mesh.updateMatrixWorld();
+      const meshScale = Math.max(0.85, anchorPlane.mesh.scale.y || 0.92);
+      const localTop = 0.88 + 0.16 / meshScale + (anchorPlane.honeySleep ? 0.14 : 0);
+      _scratchBoatAnchor.set(0, localTop, 0).applyMatrix4(anchorPlane.mesh.matrixWorld);
       _scratchProj.copy(_scratchBoatAnchor).project(this.camera);
       if (_scratchProj.z > 1 || _scratchProj.z < -1) {
         tb.root.style.opacity = '0';
@@ -12287,6 +14258,9 @@ export class FlightChessEngine {
     this.badgeTexCache.forEach((tex) => {
       tex.needsUpdate = true;
     });
+    this.honeyBadgeTexCache.forEach((tex) => {
+      tex.needsUpdate = true;
+    });
     if (this.world.heartTreeNight) {
       this.world.heartTreeNight.projTex.needsUpdate = true;
       this.world.heartTreeNight.lastProjDraw = -1;
@@ -12361,9 +14335,20 @@ export class FlightChessEngine {
     }
 
     this.clearHL();
+    if (this.honeyPotPlaceResolver) {
+      const res = this.honeyPotPlaceResolver;
+      this.honeyPotPlaceResolver = null;
+      res(-1);
+    }
+    this.fireworksState = null;
+    this.fireworksDeadline = null;
+    this.zzzTexCache?.dispose();
+    this.zzzTexCache = null;
     this.world.heartTreeNight?.projTex.dispose();
     this.badgeTexCache.forEach((tex) => tex.dispose());
     this.badgeTexCache.clear();
+    this.honeyBadgeTexCache.forEach((tex) => tex.dispose());
+    this.honeyBadgeTexCache.clear();
     this.world.onDispose?.();
     this.controls.dispose();
     this.envRT.dispose();

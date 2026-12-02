@@ -41,6 +41,8 @@ export interface PlaneData {
   animating: boolean;
   phase: number;
   shielded: boolean;
+  stompCount: number;
+  honeySleep?: boolean;
   enteredSeq?: number;
   shieldMesh?: THREE.Group;
   mesh: THREE.Group;
@@ -923,7 +925,7 @@ varying vec3 vBubbleWorldPos;`,
 
 export const DICE_REST_Y = 0.502;
 
-function createChibiDiceGeometry(): THREE.BufferGeometry {
+export function createChibiDiceGeometry(): THREE.BufferGeometry {
   const half = 0.475;
   const radius = 0.185;
   const inner = half - radius;
