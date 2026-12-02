@@ -100,22 +100,22 @@ export const SetupModal: React.FC<SetupModalProps> = ({
       onClick={() => {
         if (canResume) onResume();
       }}
-      className="fixed inset-0 z-30 flex items-center justify-center bg-slate-950/48 p-3 sm:p-4 backdrop-blur-[3px]"
+      className="fixed inset-0 z-30 flex items-center justify-center bg-slate-950/48 p-2 sm:p-3 backdrop-blur-[3px]"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="anim-card-pop w-full max-w-[740px] max-h-[94dvh] overflow-y-auto rounded-[24px] bg-white/97 px-5 py-5 sm:px-6 sm:py-6 shadow-2xl border border-white/80"
+        className="anim-card-pop flex w-full max-w-[660px] max-h-[92dvh] flex-col overflow-hidden rounded-[20px] sm:rounded-[22px] border border-white/80 bg-white/97 shadow-2xl"
       >
         {/* 顶部标题栏 */}
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <h2 className="text-[20px] sm:text-[22px] font-extrabold text-slate-900">
-              熊熊村 · 选择出战小熊与天赋
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-100 px-3.5 py-2.5 sm:px-5 sm:py-3">
+          <div className="min-w-0">
+            <h2 className="truncate text-[15px] sm:text-[18px] font-extrabold text-slate-900">
+              选择出战小熊与天赋
             </h2>
-            <p className="mt-0.5 text-xs sm:text-[13px] text-slate-500">
+            <p className="truncate text-[10.5px] sm:text-xs text-slate-500">
               {canResume
-                ? '可继续当前对局，或调整本地玩家与角色重新匹配开局'
-                : '支持 1–4 名本地玩家同屏选角，空余席位将自动在线匹配补齐'}
+                ? '可继续当前对局，或调整席位与角色重新匹配'
+                : '支持 1–4 人本地同屏选角，空位自动匹配补齐'}
             </p>
           </div>
           {canResume && (
@@ -123,222 +123,233 @@ export const SetupModal: React.FC<SetupModalProps> = ({
               type="button"
               onClick={onResume}
               aria-label="关闭并返回对局"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-sm text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 cursor-pointer"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-xs text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 cursor-pointer"
             >
               ✕
             </button>
           )}
         </div>
 
-        {/* 1~4 号本地玩家席位切换条 */}
-        <div className="mt-4">
-          <div className="mb-1.5 flex items-center justify-between text-[11px] font-bold text-slate-500">
-            <span>本地玩家席位（点击席位切换选角）</span>
-            <span className="text-slate-400">
-              本地 {localCount} 人{needMatch > 0 ? ` · 匹配 ${needMatch} 名对手` : ' · 满员同屏'}
-            </span>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            {localChars.map((charKey, idx) => {
-              const C = CHARS[charKey];
-              const T = CHAR_TALENTS[charKey];
-              const isSelected = idx === safeIdx;
-              return (
-                <div
-                  key={idx}
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => setActiveIdx(idx)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      setActiveIdx(idx);
-                    }
-                  }}
-                  className={`relative flex items-center gap-2 rounded-2xl border-2 px-2.5 py-2 text-left transition-all cursor-pointer ${
-                    isSelected
-                      ? 'border-[#2c9a60] bg-emerald-50/75 shadow-sm'
-                      : 'border-slate-200 bg-slate-50/80 hover:border-slate-300 hover:bg-slate-100/70'
-                  }`}
-                >
-                  <CharacterAvatar charKey={charKey} size={32} />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1">
-                      <span
-                        className="rounded px-1.5 py-0.2 text-[10px] font-extrabold text-white"
-                        style={{ backgroundColor: C.uiColor }}
-                      >
-                        玩家{idx + 1}
-                      </span>
-                      {isSelected && (
-                        <span className="text-[10px] font-bold text-emerald-700">选角中</span>
-                      )}
-                    </div>
-                    <div className="mt-0.5 truncate text-xs font-extrabold text-slate-800">
-                      {C.name}
-                    </div>
-                    <div className="truncate text-[10px] font-semibold text-slate-500">
-                      {T.name}
-                    </div>
-                  </div>
-                  {localCount > 1 && (
-                    <button
-                      type="button"
-                      onClick={(e) => removeLocalPlayer(idx, e)}
-                      aria-label={`移除玩家${idx + 1}`}
-                      title={`移除玩家${idx + 1}`}
-                      className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/90 text-[10px] text-slate-400 border border-slate-200 transition-colors hover:border-rose-300 hover:bg-rose-50 hover:text-rose-500 cursor-pointer"
-                    >
-                      ✕
-                    </button>
-                  )}
-                </div>
-              );
-            })}
-
-            {localCount < 4 && (
-              <button
-                type="button"
-                onClick={addLocalPlayer}
-                className="flex flex-col items-center justify-center gap-0.5 rounded-2xl border-2 border-dashed border-emerald-300/80 bg-emerald-50/35 px-2.5 py-2 text-center text-emerald-700 transition-colors hover:border-[#2c9a60] hover:bg-emerald-50 cursor-pointer"
-              >
-                <span className="text-base font-extrabold leading-none">＋</span>
-                <span className="text-[11px] font-bold">添加本地玩家</span>
-                <span className="text-[10px] text-emerald-600/80">（{localCount}/4）</span>
-              </button>
-            )}
-
-            {Array.from({ length: Math.max(0, 3 - localCount) }, (_, emptyIdx) => (
-              <div
-                key={`ai-slot-${emptyIdx}`}
-                className="hidden sm:flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/45 px-2.5 py-2 text-center text-slate-400"
-              >
-                <span className="text-xs font-semibold">自动匹配对手</span>
-                <span className="text-[10px] text-slate-400/80">开局随机角色</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* 主选角区：左侧选中角色天赋详情 + 右侧 2x3 角色格阵 */}
-        <div className="mt-4 grid grid-cols-1 md:grid-cols-12 gap-3.5 items-stretch">
-          {/* 左侧：当前席位角色预览与天赋详情 */}
-          <div className="md:col-span-5 flex flex-col justify-between rounded-[20px] border border-slate-200/90 bg-gradient-to-b from-slate-50/90 to-white p-4">
-            <div className="flex items-center justify-between">
-              <span
-                className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold text-white"
-                style={{ backgroundColor: activeChar.uiColor }}
-              >
-                正在为 玩家{safeIdx + 1} 选角
+        {/* 中间可滚动内容区（常规手机端一屏即可完整展示） */}
+        <div className="min-h-0 flex-1 overflow-y-auto px-3.5 py-2.5 sm:px-5 sm:py-3">
+          {/* 1~4 号本地玩家席位切换条（单行 4 格紧凑排布） */}
+          <div>
+            <div className="mb-1 flex items-center justify-between text-[10px] sm:text-[11px] font-bold text-slate-500">
+              <span>出战席位（点击切换选角）</span>
+              <span className="text-slate-400">
+                本地 {localCount} 人{needMatch > 0 ? ` · 匹配 ${needMatch} 名对手` : ' · 满员同屏'}
               </span>
-              <span
-                className="inline-block h-3 w-3 rounded-full border border-black/15"
-                style={{ backgroundColor: toColorHex(activeChar.color) }}
-                title="阵营颜色"
-              />
             </div>
+            <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
+              {localChars.map((charKey, idx) => {
+                const C = CHARS[charKey];
+                const isSelected = idx === safeIdx;
+                return (
+                  <div
+                    key={idx}
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => setActiveIdx(idx)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setActiveIdx(idx);
+                      }
+                    }}
+                    className={`relative flex items-center gap-1.5 rounded-xl border-2 px-1.5 py-1.5 sm:px-2 sm:py-1.5 text-left transition-all cursor-pointer ${
+                      isSelected
+                        ? 'border-[#2c9a60] bg-emerald-50/80 shadow-xs'
+                        : 'border-slate-200 bg-slate-50/80 hover:border-slate-300 hover:bg-slate-100/70'
+                    }`}
+                  >
+                    <div className="shrink-0">
+                      <CharacterAvatar charKey={charKey} size={24} />
+                    </div>
+                    <div className="min-w-0 flex-1 leading-tight">
+                      <div className="flex items-center gap-1">
+                        <span
+                          className="rounded px-1 py-[1px] text-[8.5px] sm:text-[9px] font-extrabold text-white whitespace-nowrap"
+                          style={{ backgroundColor: C.uiColor }}
+                        >
+                          {idx + 1}P
+                        </span>
+                        {isSelected && (
+                          <span className="hidden sm:inline text-[9px] font-bold text-emerald-700 whitespace-nowrap">
+                            选角中
+                          </span>
+                        )}
+                      </div>
+                      <div className="mt-0.5 truncate text-[10px] sm:text-[11px] font-extrabold text-slate-800">
+                        {C.name}
+                      </div>
+                    </div>
+                    {localCount > 1 && (
+                      <button
+                        type="button"
+                        onClick={(e) => removeLocalPlayer(idx, e)}
+                        aria-label={`移除玩家${idx + 1}`}
+                        title={`移除玩家${idx + 1}`}
+                        className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full border border-slate-200 bg-white text-[8px] font-bold text-slate-400 shadow-xs transition-colors hover:border-rose-300 hover:bg-rose-50 hover:text-rose-500 cursor-pointer"
+                      >
+                        ✕
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
 
-            <div className="my-3 flex flex-col items-center text-center">
-              <div className="relative flex items-center justify-center rounded-full bg-white p-2 shadow-sm ring-1 ring-slate-200/80">
-                <CharacterAvatar charKey={activeCharKey} size={72} />
-              </div>
-              <div className="mt-2.5 text-lg font-extrabold text-slate-900">{activeChar.name}</div>
-            </div>
+              {localCount < 4 && (
+                <button
+                  type="button"
+                  onClick={addLocalPlayer}
+                  className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-emerald-300/80 bg-emerald-50/35 px-1 py-1 text-center text-emerald-700 transition-colors hover:border-[#2c9a60] hover:bg-emerald-50 cursor-pointer leading-tight"
+                >
+                  <span className="text-xs sm:text-sm font-extrabold leading-none">＋</span>
+                  <span className="mt-0.5 text-[9.5px] sm:text-[10.5px] font-bold whitespace-nowrap">
+                    添加玩家
+                  </span>
+                </button>
+              )}
 
-            <div
-              className="rounded-2xl border px-3.5 py-3 text-left"
-              style={{
-                backgroundColor: activeTalent.accentBg,
-                borderColor: activeTalent.accentBorder,
-              }}
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span
-                  className="text-xs font-extrabold"
-                  style={{ color: activeTalent.accentText }}
+              {Array.from({ length: Math.max(0, 3 - localCount) }, (_, emptyIdx) => (
+                <div
+                  key={`ai-slot-${emptyIdx}`}
+                  className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/50 px-1 py-1 text-center text-slate-400 leading-tight"
                 >
-                  ✨ 天赋：{activeTalent.name}
-                </span>
-                <span
-                  className="rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-bold"
-                  style={{ color: activeTalent.accentText }}
-                >
-                  {activeTalent.shortTag}
-                </span>
-              </div>
-              <p className="mt-1.5 text-xs leading-relaxed font-medium text-slate-700">
-                {activeTalent.desc}
-              </p>
+                  <span className="text-[9.5px] sm:text-[10.5px] font-semibold whitespace-nowrap">
+                    AI 对手
+                  </span>
+                  <span className="text-[8.5px] text-slate-400/80 whitespace-nowrap">随机角色</span>
+                </div>
+              ))}
             </div>
           </div>
 
-          {/* 右侧：6 位角色 2x3 网格 */}
-          <div className="md:col-span-7 grid grid-cols-3 gap-2.5">
-            {CHAR_KEYS.map((key) => {
-              const C = CHARS[key];
-              const T = CHAR_TALENTS[key];
-              const ownerIdx = localChars.indexOf(key);
-              const isMine = ownerIdx === safeIdx;
-              const isOtherLocal = ownerIdx >= 0 && ownerIdx !== safeIdx;
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => selectCharForActive(key)}
-                  className={`relative flex flex-col items-center justify-center rounded-[18px] border-2 px-2 py-3 text-center transition-all cursor-pointer ${
-                    isMine
-                      ? 'border-[#2c9a60] bg-emerald-50/70 shadow-sm scale-[1.01]'
-                      : isOtherLocal
-                        ? 'border-slate-300 bg-slate-100/75 hover:border-slate-400'
-                        : 'border-slate-200 bg-white hover:border-[#3aa66b]/70 hover:bg-emerald-50/25'
-                  }`}
-                >
-                  {ownerIdx >= 0 && (
+          {/* 主选角区：手机竖屏上下紧凑排布，横屏/桌面(sm+)左右并排 */}
+          <div className="mt-2.5 sm:mt-3 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-stretch">
+            {/* 当前席位角色预览与天赋详情（手机竖屏横向紧凑卡片，sm+ 纵向卡片） */}
+            <div className="sm:col-span-5 flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-gradient-to-b from-slate-50/90 to-white p-2.5 sm:p-3">
+              {/* 顶部标签 + 头像名称 */}
+              <div className="flex sm:flex-col items-center sm:items-center gap-2.5 sm:gap-1.5">
+                <div className="relative flex shrink-0 items-center justify-center rounded-full bg-white p-1.5 shadow-xs ring-1 ring-slate-200/80">
+                  <CharacterAvatar charKey={activeCharKey} size={46} />
+                  <span
+                    className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white shadow-xs"
+                    style={{ backgroundColor: toColorHex(activeChar.color) }}
+                    title="阵营颜色"
+                  />
+                </div>
+                <div className="min-w-0 flex-1 sm:text-center">
+                  <div className="flex sm:justify-center items-center gap-1.5">
                     <span
-                      className="absolute right-1.5 top-1.5 rounded-full px-1.5 py-0.5 text-[9px] font-extrabold text-white shadow-xs"
+                      className="inline-flex items-center rounded-full px-2 py-0.5 text-[9.5px] font-extrabold text-white"
+                      style={{ backgroundColor: activeChar.uiColor }}
+                    >
+                      玩家{safeIdx + 1} 选角中
+                    </span>
+                  </div>
+                  <div className="mt-0.5 sm:mt-1 truncate text-sm sm:text-base font-extrabold text-slate-900">
+                    {activeChar.name}
+                  </div>
+                </div>
+              </div>
+
+              {/* 天赋框 */}
+              <div
+                className="mt-2 rounded-xl border px-2.5 py-2 text-left"
+                style={{
+                  backgroundColor: activeTalent.accentBg,
+                  borderColor: activeTalent.accentBorder,
+                }}
+              >
+                <div className="flex items-center justify-between gap-1.5">
+                  <span
+                    className="truncate text-[11px] font-extrabold"
+                    style={{ color: activeTalent.accentText }}
+                  >
+                    ✨ {activeTalent.name}
+                  </span>
+                  <span
+                    className="shrink-0 rounded-full bg-white/85 px-1.5 py-0.5 text-[9px] font-bold"
+                    style={{ color: activeTalent.accentText }}
+                  >
+                    {activeTalent.shortTag}
+                  </span>
+                </div>
+                <p className="mt-1 text-[10.5px] sm:text-[11px] leading-snug font-medium text-slate-700">
+                  {activeTalent.desc}
+                </p>
+              </div>
+            </div>
+
+            {/* 6 位角色 3x2 网格 */}
+            <div className="sm:col-span-7 grid grid-cols-3 gap-1.5 sm:gap-2">
+              {CHAR_KEYS.map((key) => {
+                const C = CHARS[key];
+                const T = CHAR_TALENTS[key];
+                const ownerIdx = localChars.indexOf(key);
+                const isMine = ownerIdx === safeIdx;
+                const isOtherLocal = ownerIdx >= 0 && ownerIdx !== safeIdx;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => selectCharForActive(key)}
+                    className={`relative flex flex-col items-center justify-center rounded-xl sm:rounded-2xl border-2 px-1.5 py-2 sm:py-2.5 text-center transition-all cursor-pointer ${
+                      isMine
+                        ? 'border-[#2c9a60] bg-emerald-50/75 shadow-xs'
+                        : isOtherLocal
+                          ? 'border-slate-300 bg-slate-100/75 hover:border-slate-400'
+                          : 'border-slate-200 bg-white hover:border-[#3aa66b]/70 hover:bg-emerald-50/25'
+                    }`}
+                  >
+                    {ownerIdx >= 0 && (
+                      <span
+                        className="absolute right-1 top-1 rounded-full px-1.5 py-[1px] text-[8.5px] font-extrabold text-white shadow-xs"
+                        style={{
+                          backgroundColor: isMine ? '#2c9a60' : C.uiColor,
+                        }}
+                      >
+                        {isMine ? `✓ ${ownerIdx + 1}P` : `${ownerIdx + 1}P`}
+                      </span>
+                    )}
+
+                    <div className={isOtherLocal ? 'opacity-80' : ''}>
+                      <CharacterAvatar charKey={key} size={36} />
+                    </div>
+
+                    <div className="mt-1 flex items-center justify-center gap-1 max-w-full">
+                      <span
+                        className="inline-block h-1.5 w-1.5 shrink-0 rounded-full border border-black/15"
+                        style={{ backgroundColor: toColorHex(C.color) }}
+                      />
+                      <span className="truncate text-[11px] font-extrabold text-slate-800">{C.name}</span>
+                    </div>
+
+                    <span
+                      className="mt-1 inline-block max-w-full truncate rounded-full border px-1.5 py-[1px] text-[9px] font-bold"
                       style={{
-                        backgroundColor: isMine ? '#2c9a60' : C.uiColor,
+                        backgroundColor: T.accentBg,
+                        color: T.accentText,
+                        borderColor: T.accentBorder,
                       }}
                     >
-                      {isMine ? `✓ 玩家${ownerIdx + 1}` : `玩家${ownerIdx + 1}`}
+                      {T.name}
                     </span>
-                  )}
 
-                  <div className={isOtherLocal ? 'opacity-80' : ''}>
-                    <CharacterAvatar charKey={key} size={44} />
-                  </div>
-
-                  <div className="mt-1.5 flex items-center justify-center gap-1 max-w-full">
-                    <span
-                      className="inline-block h-2 w-2 shrink-0 rounded-full border border-black/15"
-                      style={{ backgroundColor: toColorHex(C.color) }}
-                    />
-                    <span className="truncate text-xs font-extrabold text-slate-800">{C.name}</span>
-                  </div>
-
-                  <span
-                    className="mt-1.5 inline-block max-w-full truncate rounded-full border px-2 py-0.5 text-[10px] font-bold"
-                    style={{
-                      backgroundColor: T.accentBg,
-                      color: T.accentText,
-                      borderColor: T.accentBorder,
-                    }}
-                  >
-                    {T.name}
-                  </span>
-
-                  {isOtherLocal && (
-                    <span className="mt-1 text-[9px] font-medium text-slate-400">点击互换</span>
-                  )}
-                </button>
-              );
-            })}
+                    {isOtherLocal && (
+                      <span className="mt-0.5 text-[8.5px] font-medium text-slate-400">点击互换</span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 
-        {/* 底部地图选择与开局按钮 */}
-        <div className="mt-4 pt-3.5 border-t border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-          <div className="sm:w-[235px] shrink-0">
+        {/* 底部地图选择与开局按钮（固定贴底，不随滚动消失） */}
+        <div className="shrink-0 border-t border-slate-100 bg-slate-50/50 px-3.5 py-2.5 sm:px-5 sm:py-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:w-[195px] shrink-0">
             {MAP_ORDER.map((id) => {
               const cfg = MAPS[id];
               const active = selectedMapId === id;
@@ -347,23 +358,23 @@ export const SetupModal: React.FC<SetupModalProps> = ({
                   key={id}
                   type="button"
                   onClick={() => onChangeMapId(id)}
-                  className={`flex w-full items-center justify-between gap-2 rounded-[14px] border-2 px-3 py-2 text-left transition-all cursor-pointer ${
+                  className={`flex w-full items-center justify-between gap-1.5 rounded-xl border-2 px-2.5 py-1.5 text-left transition-all cursor-pointer ${
                     active
-                      ? 'border-[#2c9a60] bg-emerald-50/70'
-                      : 'border-slate-200 bg-slate-50/70 hover:border-slate-300'
+                      ? 'border-[#2c9a60] bg-emerald-50/75'
+                      : 'border-slate-200 bg-white hover:border-slate-300'
                   }`}
                 >
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white text-base shadow-xs">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-white text-sm shadow-xs">
                       {cfg.icon}
                     </span>
                     <div className="min-w-0">
-                      <div className="truncate text-xs font-extrabold text-slate-800">{cfg.name}</div>
-                      <div className="truncate text-[10px] font-medium text-slate-500">{cfg.subtitle}</div>
+                      <div className="truncate text-[11px] font-extrabold text-slate-800">{cfg.name}</div>
+                      <div className="truncate text-[9px] font-medium text-slate-500">{cfg.subtitle}</div>
                     </div>
                   </div>
                   {active && (
-                    <span className="shrink-0 rounded-full bg-[#2c9a60] px-2 py-0.5 text-[10px] font-extrabold text-white">
+                    <span className="shrink-0 rounded-full bg-[#2c9a60] px-1.5 py-0.5 text-[9px] font-extrabold text-white">
                       ✓
                     </span>
                   )}
@@ -374,18 +385,18 @@ export const SetupModal: React.FC<SetupModalProps> = ({
 
           <div className="flex-1">
             {canResume ? (
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={onResume}
-                  className="flex-1 rounded-[14px] bg-gradient-to-b from-[#42b878] to-[#2c9a60] py-3 text-sm sm:text-[15px] font-bold text-white shadow-[0_4px_0_#1f7a49] transition-transform active:translate-y-0.5 whitespace-nowrap cursor-pointer"
+                  className="flex-1 rounded-xl bg-gradient-to-b from-[#42b878] to-[#2c9a60] py-2 sm:py-2.5 text-xs sm:text-sm font-bold text-white shadow-[0_3px_0_#1f7a49] transition-transform active:translate-y-0.5 whitespace-nowrap cursor-pointer"
                 >
                   继续当前对局
                 </button>
                 <button
                   type="button"
                   onClick={onStart}
-                  className="flex-1 rounded-[14px] border border-slate-200 bg-slate-50 py-3 text-sm font-bold text-slate-700 transition-colors hover:bg-slate-100 whitespace-nowrap cursor-pointer"
+                  className="flex-1 rounded-xl border border-slate-200 bg-white py-2 sm:py-2.5 text-xs sm:text-sm font-bold text-slate-700 transition-colors hover:bg-slate-100 whitespace-nowrap cursor-pointer"
                 >
                   {hasChanges
                     ? needMatch > 0
@@ -400,7 +411,7 @@ export const SetupModal: React.FC<SetupModalProps> = ({
               <button
                 type="button"
                 onClick={onStart}
-                className="w-full rounded-[14px] bg-gradient-to-b from-[#42b878] to-[#2c9a60] py-3 text-sm sm:text-base font-bold text-white shadow-[0_4px_0_#1f7a49] transition-transform active:translate-y-0.5 cursor-pointer"
+                className="w-full rounded-xl bg-gradient-to-b from-[#42b878] to-[#2c9a60] py-2.5 text-xs sm:text-sm font-bold text-white shadow-[0_3px_0_#1f7a49] transition-transform active:translate-y-0.5 cursor-pointer"
               >
                 {needMatch > 0
                   ? `开始匹配（自动补齐 ${needMatch} 位对手）`

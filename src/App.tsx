@@ -100,6 +100,7 @@ const INITIAL_SNAPSHOT: GameHudSnapshot = {
   killBanner: null,
   activeGlobalEvent: null,
   randomEventBanner: null,
+  lanternSpawnNotice: null,
   players: [],
 };
 

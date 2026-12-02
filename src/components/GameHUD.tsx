@@ -29,9 +29,76 @@ const QUICK_EMOTES = [
   { icon: '💤', text: '快点呀~' },
 ];
 
+// 头像框与道具列表固定排序（优先级从高到低：泡泡罩、炸弹、饼干、蛋糕、奶茶）
+const ITEM_PRIORITY_ORDER: ItemType[] = ['shield', 'missile', 'refuel', 'sixDie', 'twinDice'];
+
+const SKILL_HEX_CLIP: React.CSSProperties = {
+  clipPath: 'polygon(50% 2%, 95% 26%, 95% 74%, 50% 98%, 5% 74%, 5% 26%)',
+};
+
+function renderTalentSvg(charKey: CharKey) {
+  switch (charKey) {
+    case 'yier':
+      // 甜梦先发：弯月与启程星
+      return (
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M14.5 4.2a7.8 7.8 0 1 0 5.3 12.1 6.4 6.4 0 0 1-5.3-12.1z" fill="currentColor" opacity="0.22" />
+          <path d="M14.5 4.2a7.8 7.8 0 1 0 5.3 12.1 6.4 6.4 0 0 1-5.3-12.1z" />
+          <path d="M18 5.2v3M16.5 6.7h3" strokeWidth="2.1" />
+        </svg>
+      );
+    case 'caomei':
+      // 元气蹦跳：弹跳弧线箭头
+      return (
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M4.5 16.5c2.2-6 5.5-8.5 8-8.5s4.8 2.5 6.8 7" />
+          <polyline points="15.5 14 19.3 15.2 20.2 11.3" />
+          <circle cx="4.5" cy="17.5" r="1.6" fill="currentColor" stroke="none" />
+        </svg>
+      );
+    case 'xiangyu':
+      // 星愿百宝袋：双卡礼包
+      return (
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <rect x="4.5" y="7" width="9.5" height="12.5" rx="2" fill="currentColor" opacity="0.16" />
+          <rect x="4.5" y="7" width="9.5" height="12.5" rx="2" />
+          <rect x="10.2" y="4.5" width="9.5" height="12.5" rx="2" fill="#ffffff" />
+          <path d="M15 8.5l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8.8-1.7z" fill="currentColor" stroke="none" />
+        </svg>
+      );
+    case 'bubu':
+      // 三盾守门：守护盾牌
+      return (
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M12 3.5l7 2.8v5.4c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6.3l7-2.8z" fill="currentColor" opacity="0.2" />
+          <path d="M12 3.5l7 2.8v5.4c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6.3l7-2.8z" />
+          <path d="M9.3 11.8l1.9 2 3.6-3.8" />
+        </svg>
+      );
+    case 'mocha':
+      // 茶香反震：反冲震荡波
+      return (
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3.1" fill="currentColor" />
+          <path d="M7.2 7.2a6.8 6.8 0 0 0 0 9.6M16.8 7.2a6.8 6.8 0 0 1 0 9.6" />
+          <path d="M4.3 4.8a10.4 10.4 0 0 0 0 14.4M19.7 4.8a10.4 10.4 0 0 1 0 14.4" opacity="0.72" />
+        </svg>
+      );
+    case 'haiyan':
+      // 顺风破蛋：疾风羽翼
+      return (
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M4 9.5h11.5a2.5 2.5 0 1 0-2.3-3.5" />
+          <path d="M3.5 13.5h14.5a2.4 2.4 0 1 1-2.2 3.3" />
+          <path d="M6 17.5h6.5" />
+        </svg>
+      );
+  }
+}
+
 interface TopToastItem {
   id: string;
-  kind: 'gift' | 'splash';
+  kind: 'gift' | 'splash' | 'lantern';
   charKey: CharKey;
   item?: ItemType | null;
   playerName?: string;
@@ -112,6 +179,9 @@ export const GameHUD: React.FC<GameHUDProps> = ({
   const [emoteOpen, setEmoteOpen] = useState(false);
   const [partyExpanded, setPartyExpanded] = useState(true);
   const [questExpanded, setQuestExpanded] = useState(false);
+  const [leftTab, setLeftTab] = useState<'quest' | 'items'>('quest');
+  const [selectedQuestKey, setSelectedQuestKey] = useState<'talent' | 'gift' | 'bubu' | null>(null);
+  const [selectedItemKey, setSelectedItemKey] = useState<ItemType | null>(null);
   const [bottomDockExpanded, setBottomDockExpanded] = useState(true);
   const [settingsMenuOpen, setSettingsMenuOpen] = useState(false);
   const [activeEmotes, setActiveEmotes] = useState<Record<number, string>>({});
@@ -119,14 +189,60 @@ export const GameHUD: React.FC<GameHUDProps> = ({
   const [giftOpenedKey, setGiftOpenedKey] = useState<number | null>(null);
   const [giftDismissedKey, setGiftDismissedKey] = useState<number | null>(null);
   const [giftCountdown, setGiftCountdown] = useState<number>(3);
+  const [globalEventExpanded, setGlobalEventExpanded] = useState(false);
+  const [globalEventBubbleOpen, setGlobalEventBubbleOpen] = useState(false);
   const [topToasts, setTopToasts] = useState<TopToastItem[]>([]);
   const lastTopGiftKeyRef = useRef<number | null>(null);
   const lastTopSplashKeyRef = useRef<number | null>(null);
+  const lastTopLanternKeyRef = useRef<number | null>(null);
   const topToastTimersRef = useRef<number[]>([]);
   const lastHumanPidRef = useRef(0);
+  const leftQuestDockRef = useRef<HTMLDivElement | null>(null);
+  const globalEventDockRef = useRef<HTMLDivElement | null>(null);
   const emoteTimers = useRef<Record<number, number>>({});
   const secretTapCount = useRef(0);
   const secretTapTimer = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (selectedQuestKey === null && selectedItemKey === null) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (leftQuestDockRef.current && !leftQuestDockRef.current.contains(e.target as Node)) {
+        setSelectedQuestKey(null);
+        setSelectedItemKey(null);
+      }
+    };
+    window.addEventListener('pointerdown', onPointerDown);
+    return () => window.removeEventListener('pointerdown', onPointerDown);
+  }, [selectedQuestKey, selectedItemKey]);
+
+  // 全局奇遇：刚出现时展示 10 秒，之后自动收起为顶部小图标，点击图标可弹出气泡查看
+  const globalEventTriggerKey = snap.activeGlobalEvent
+    ? `${snap.activeGlobalEvent.id}:${snap.activeGlobalEvent.isFallback ? 'fb' : 'g'}`
+    : null;
+  useEffect(() => {
+    if (!globalEventTriggerKey) {
+      setGlobalEventExpanded(false);
+      setGlobalEventBubbleOpen(false);
+      return;
+    }
+    setGlobalEventExpanded(true);
+    setGlobalEventBubbleOpen(false);
+    const timer = window.setTimeout(() => {
+      setGlobalEventExpanded(false);
+    }, 10000);
+    return () => window.clearTimeout(timer);
+  }, [globalEventTriggerKey]);
+
+  useEffect(() => {
+    if (!globalEventBubbleOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (globalEventDockRef.current && !globalEventDockRef.current.contains(e.target as Node)) {
+        setGlobalEventBubbleOpen(false);
+      }
+    };
+    window.addEventListener('pointerdown', onPointerDown);
+    return () => window.removeEventListener('pointerdown', onPointerDown);
+  }, [globalEventBubbleOpen]);
 
   // 本地玩家任务奖励：先出现礼盒，3 秒内点击或自动打开后，再展示表情包与获得提示
   const giftEventKey = snap.giftQuestEvent?.key ?? null;
@@ -226,6 +342,22 @@ export const GameHUD: React.FC<GameHUDProps> = ({
     snap.splashText,
     showSetup,
   ]);
+
+  useEffect(() => {
+    const ln = snap.lanternSpawnNotice;
+    if (!ln || showSetup) return;
+    if (lastTopLanternKeyRef.current === ln.key) return;
+    lastTopLanternKeyRef.current = ln.key;
+    pushTopToast(
+      {
+        id: `lantern-${ln.key}`,
+        kind: 'lantern',
+        charKey: snap.players[snap.turn]?.charKey ?? 'yier',
+        text: ln.text,
+      },
+      3800,
+    );
+  }, [snap.lanternSpawnNotice?.key, showSetup]);
 
   // 启动时预加载全部 7 张轻量 WebP 表情包到内存，触发时零等待秒开
   useEffect(() => {
@@ -390,7 +522,12 @@ export const GameHUD: React.FC<GameHUDProps> = ({
 
   const activePips = HUD_PIPS[snap.hudDieFace] ?? [];
   const redFace = snap.hudDieFace === 1 || snap.hudDieFace === 4;
-  const secondDieFace = snap.twinDice ? snap.twinDice[1] : null;
+  const rollingSecondFace = snap.twinDice ? ((snap.hudDieFace + 2) % 6) + 1 : null;
+  const secondDieFace = snap.hudDieRolling
+    ? rollingSecondFace
+    : snap.twinDice
+      ? snap.twinDice[1]
+      : null;
   const secondPips = secondDieFace ? (HUD_PIPS[secondDieFace] ?? []) : [];
   const secondRedFace = secondDieFace === 1 || secondDieFace === 4;
 
@@ -633,8 +770,14 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                 toast.exiting ? 'opacity-0 -translate-y-2 scale-95' : 'opacity-95 translate-y-0 scale-100'
               }`}
             >
-              <CharacterAvatar charKey={toast.charKey} size={18} />
-              {toast.kind === 'gift' && toast.item ? (
+              {toast.kind === 'lantern' ? (
+                <span className="inline-flex items-center gap-1 font-extrabold text-amber-800">
+                  <span>{toast.text}</span>
+                </span>
+              ) : (
+                <>
+                  <CharacterAvatar charKey={toast.charKey} size={18} />
+                  {toast.kind === 'gift' && toast.item ? (
                 <>
                   <span>
                     {toast.playerName} 完成
@@ -674,6 +817,8 @@ export const GameHUD: React.FC<GameHUDProps> = ({
               ) : (
                 <span>{toast.text}</span>
               )}
+                </>
+              )}
             </div>
           ))}
         </div>
@@ -697,13 +842,20 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                 .slice(0, i + 1)
                 .filter((p) => p.type === 'ai').length;
               const bubble = activeEmotes[i];
-              const heldItems = ITEM_ORDER.filter((t) => (pl.items?.[t] ?? 0) > 0);
+              const allHeldItems = ITEM_PRIORITY_ORDER.filter((t) => (pl.items?.[t] ?? 0) > 0);
+              const heldItems = allHeldItems.slice(0, 2);
+              const hasMoreItems = allHeldItems.length > 2;
               const isQuestSelected = effectiveQuestPid === i;
               return (
                 <div key={i} className="relative">
                   <button
                     type="button"
-                    onClick={() => { setInspectedPid(i); setQuestExpanded(true); }}
+                    onClick={() => {
+                      setInspectedPid(i);
+                      setQuestExpanded(true);
+                      setSelectedQuestKey(null);
+                      setSelectedItemKey(null);
+                    }}
                     title={`点击查看 ${pl.name} 的任务与道具详情`}
                     className={`pointer-events-auto flex w-full items-start gap-1.5 rounded-[11px] px-2 py-1 md:px-2.5 md:py-1.5 text-left transition-all duration-200 cursor-pointer hover:bg-white ${
                       pl.active
@@ -740,17 +892,21 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                         <b className="truncate text-[10px] md:text-[11px] text-slate-800">
                           {pl.name}
                         </b>
-                        {pl.finishRank !== null ? (
-                          <span className="shrink-0 rounded bg-amber-100 px-1.5 py-0.5 text-[8px] md:text-[9px] font-extrabold text-amber-800 whitespace-nowrap">
-                            {pl.finishRank === 1
-                              ? '🥇 第1名'
-                              : pl.finishRank === 2
-                                ? '🥈 第2名'
-                                : pl.finishRank === 3
-                                  ? '🥉 第3名'
-                                  : `第${pl.finishRank}名`}
-                          </span>
-                        ) : (
+                        {pl.finishRank !== null ? (() => {
+                          const isTiedRank =
+                            snap.players.filter((x) => x.finishRank === pl.finishRank).length > 1;
+                          return (
+                            <span className="shrink-0 rounded bg-amber-100 px-1.5 py-0.5 text-[8px] md:text-[9px] font-extrabold text-amber-800 whitespace-nowrap">
+                              {pl.finishRank === 1
+                                ? isTiedRank ? '🥇 并列第1' : '🥇 第1名'
+                                : pl.finishRank === 2
+                                  ? isTiedRank ? '🥈 并列第2' : '🥈 第2名'
+                                  : pl.finishRank === 3
+                                    ? isTiedRank ? '🥉 并列第3' : '🥉 第3名'
+                                    : isTiedRank ? `并列第${pl.finishRank}` : `第${pl.finishRank}名`}
+                            </span>
+                          );
+                        })() : (
                           <span
                             className="shrink-0 rounded px-1.5 py-0.5 text-[8px] md:text-[9px] font-bold whitespace-nowrap"
                             style={{
@@ -768,19 +924,6 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                           </span>
                         )}
                       </div>
-                      <div className="mt-0.5 flex items-center gap-0.5">
-                        {[0, 1, 2, 3].map((k) => (
-                          <span
-                            key={k}
-                            className={`h-1.5 flex-1 rounded-full transition-colors ${
-                              k < pl.doneCount ? 'bg-[#3aa66b]' : 'bg-slate-200'
-                            }`}
-                          />
-                        ))}
-                        <span className="ml-0.5 text-[9px] font-semibold text-slate-400 tabular-nums">
-                          {pl.doneCount}/4
-                        </span>
-                      </div>
                       <div
                         className="mt-0.5 flex items-center gap-1 text-[9px] font-semibold text-slate-500 tabular-nums leading-tight"
                         title={`踩人 ${pl.kda?.stomps ?? 0} / 被踩 ${pl.kda?.stomped ?? 0} / 击破护盾 ${pl.kda?.shieldBreaks ?? 0}`}
@@ -791,9 +934,9 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                         </span>
                       </div>
 
-                      {/* 持有道具（仅图标与数量） */}
+                      {/* 持有道具（固定优先级最多展示 2 个，超出显示省略号） */}
                       {heldItems.length > 0 && (
-                        <div className="mt-1 flex flex-wrap items-center gap-0.5">
+                        <div className="mt-1 flex flex-nowrap items-center gap-0.5">
                           {heldItems.map((itemKey) => {
                             const def = ITEM_DEFS[itemKey];
                             const cnt = pl.items[itemKey];
@@ -801,18 +944,26 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                               <span
                                 key={itemKey}
                                 title={`${def.name} ×${cnt}（${def.shortEffect}）`}
-                                className="inline-flex items-center gap-0.5 rounded border px-1 py-0.5 text-[9px] font-bold leading-none tabular-nums"
+                                className="inline-flex shrink-0 items-center gap-0.5 rounded border px-[3px] md:px-1 py-0.5 text-[8.5px] md:text-[9px] font-bold leading-none tabular-nums"
                                 style={{
                                   borderColor: `${def.accentColor}45`,
                                   backgroundColor: `${def.accentColor}14`,
                                   color: def.accentColor,
                                 }}
                               >
-                                <ItemIcon item={itemKey} size={11} />
+                                <ItemIcon item={itemKey} size={10} />
                                 <span>×{cnt}</span>
                               </span>
                             );
                           })}
+                          {hasMoreItems && (
+                            <span
+                              title={`共持有 ${allHeldItems.length} 种道具，点击查看全部`}
+                              className="shrink-0 px-0.5 text-[10px] font-extrabold leading-none text-slate-400"
+                            >
+                              ···
+                            </span>
+                          )}
                         </div>
                       )}
                     </div>
@@ -871,177 +1022,410 @@ export const GameHUD: React.FC<GameHUDProps> = ({
             )}
           </div>
 
-          {/* 队伍栏下方：极简透明纯文字任务栏（支持向左收起，文字内容保持不变） */}
-          <div className="flex items-start gap-1">
-            {questExpanded ? (
-              <>
-                <div
-                  className="pointer-events-auto w-[166px] md:w-[194px] rounded-xl border border-white/45 bg-white/48 px-2 py-1.5 backdrop-blur-[4px]"
-                  style={{
-                    textShadow: '0 1px 2px rgba(255,255,255,0.8)',
-                  }}
-                >
+          {/* 队伍栏下方：金铲铲式左侧竖排切换（任务 / 道具）+ 点击弹出气泡详情 */}
+          {(() => {
+            const questHeldItems = ITEM_PRIORITY_ORDER.filter((it) => (questPlayer.items?.[it] ?? 0) > 0);
+            const questTotalItemCount = questHeldItems.reduce(
+              (sum, it) => sum + (questPlayer.items?.[it] ?? 0),
+              0,
+            );
+            const td = questPlayer ? CHAR_TALENTS[questPlayer.charKey] : undefined;
+            const talentRem = questPlayer.talentCharges ?? 0;
+            const r1 = questPlayer.quest?.roll1 ?? 0;
+            const r2 = questPlayer.quest?.roll2 ?? 0;
+            const giftMet = (r1 >= 1 ? 1 : 0) + (r2 >= 1 ? 1 : 0);
+            const stompedCnt = questPlayer.quest?.stomped ?? 0;
+
+            return (
+              <div ref={leftQuestDockRef} className="pointer-events-none flex items-start gap-2">
+                {/* 最左侧竖排 2选1 图标切换条（保持浅白磨砂风格，纯图标） */}
+                <div className="pointer-events-auto flex w-8 md:w-[34px] shrink-0 flex-col divide-y divide-slate-400/20 overflow-hidden rounded-xl border border-white/80 bg-white/68 shadow-[0_6px_16px_rgba(60,80,110,0.16)] backdrop-blur-md">
                   <button
                     type="button"
-                    onClick={() => setQuestExpanded(false)}
-                    title="向左收起任务栏"
-                    aria-label="向左收起任务栏"
-                    className="flex w-full items-center justify-between gap-1 py-0.5 text-left cursor-pointer group"
+                    onClick={() => {
+                      setSelectedQuestKey(null);
+                      setSelectedItemKey(null);
+                      if (questExpanded && leftTab === 'quest') {
+                        setQuestExpanded(false);
+                      } else {
+                        setLeftTab('quest');
+                        setQuestExpanded(true);
+                      }
+                    }}
+                    title={questExpanded && leftTab === 'quest' ? '收起任务栏' : '查看任务与技能'}
+                    aria-label="任务"
+                    className={`flex h-9 md:h-10 w-full items-center justify-center transition-all cursor-pointer ${
+                      questExpanded && leftTab === 'quest'
+                        ? 'bg-white/95 text-[#b57c45] shadow-[inset_0_0_0_1px_rgba(181,124,69,0.2)]'
+                        : 'text-slate-600/90 hover:bg-white/45 hover:text-slate-900'
+                    }`}
                   >
-                    <span
-                      className="truncate max-w-[92px] text-[11px] font-extrabold"
-                      style={{ color: questPlayer.uiColor }}
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.1"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
                     >
-                      {questPlayer.name}
-                    </span>
-                    <span className="flex items-center gap-1 text-[10px] font-bold text-slate-700 whitespace-nowrap">
-                      <span>任务·道具</span>
-                      <span className="text-[9px] text-slate-400 transition-colors group-hover:text-slate-700">◂</span>
-                    </span>
+                      <polygon points="12 2.5 20.5 7.2 20.5 16.8 12 21.5 3.5 16.8 3.5 7.2" />
+                      <circle cx="12" cy="12" r="3.1" fill="currentColor" stroke="none" />
+                    </svg>
                   </button>
 
-                  <div className="mt-1 space-y-1.5 text-slate-800">
-                    {(() => {
-                      const td = questPlayer ? CHAR_TALENTS[questPlayer.charKey] : undefined;
-                      if (!td) return null;
-                      const rem = questPlayer.talentCharges ?? 0;
-                      return (
-                        <div
-                          className="rounded-lg border px-1.5 py-1 text-[10px]"
-                          style={{
-                            backgroundColor: td.accentBg,
-                            borderColor: td.accentBorder,
-                          }}
-                          title={td.desc}
-                        >
-                          {questPlayer.charKey === 'mocha' ? (
-                            <>
-                              <div className="flex items-center justify-between font-extrabold" style={{ color: td.accentText }}>
-                                <span>✨ {td.name}</span>
-                                <span>双效天赋</span>
-                              </div>
-                              <div className="mt-0.5 space-y-0.5 text-[9.5px] leading-snug text-slate-700">
-                                <div className="flex items-center justify-between">
-                                  <span>首熊起飞套盾</span>
-                                  <span className="font-bold tabular-nums" style={{ color: rem > 0 ? td.accentText : '#64748b' }}>
-                                    {rem > 0 ? `剩余 ${rem}/1` : '已用完'}
-                                  </span>
-                                </div>
-                                <div className="flex items-center justify-between">
-                                  <span>破盾震退3格</span>
-                                  <span className="font-bold" style={{ color: td.accentText }}>全局常驻</span>
-                                </div>
-                              </div>
-                            </>
-                          ) : (
-                            <>
-                              <div className="flex items-center justify-between font-extrabold" style={{ color: td.accentText }}>
-                                <span>✨ {td.name}</span>
-                                {td.maxCharges > 0 ? (
-                                  <span className="tabular-nums">剩余 {rem}/{td.maxCharges}</span>
-                                ) : (
-                                  <span>已生效</span>
-                                )}
-                              </div>
-                              <div className="mt-0.5 text-[9.5px] leading-snug text-slate-600">
-                                {td.shortTag}
-                              </div>
-                            </>
-                          )}
-                        </div>
-                      );
-                    })()}
-                    <div>
-                      <div className="flex items-center justify-between text-[11px] font-extrabold">
-                        <span>🎲 一二的馈赠</span>
-                        <span className="text-[10px] font-bold text-amber-800">随机卡×1</span>
-                      </div>
-                      <div className="mt-0.5 space-y-0.5 text-[10px] font-bold tabular-nums">
-                        <div className="flex items-center justify-between">
-                          <span className="text-slate-700">骰子摇出1点</span>
-                          <span
-                            className={
-                              (questPlayer.quest?.roll1 ?? 0) >= 1
-                                ? 'font-extrabold text-emerald-700'
-                                : 'font-extrabold text-slate-700'
-                            }
-                          >
-                            {questPlayer.quest?.roll1 ?? 0}/1
-                          </span>
-                        </div>
-                        <div className="flex items-center justify-between">
-                          <span className="text-slate-700">骰子摇出2点</span>
-                          <span
-                            className={
-                              (questPlayer.quest?.roll2 ?? 0) >= 1
-                                ? 'font-extrabold text-emerald-700'
-                                : 'font-extrabold text-slate-700'
-                            }
-                          >
-                            {questPlayer.quest?.roll2 ?? 0}/1
-                          </span>
-                        </div>
-                      </div>
-                      <div className="mt-0.5 text-[10px] leading-tight font-semibold text-slate-700">
-                        同时满足，自动消耗1次兑换奖励
-                      </div>
-                    </div>
-
-                    <div>
-                      <div className="flex items-center justify-between text-[11px] font-extrabold">
-                        <span>🫧 布布不烦恼</span>
-                        <span className="text-[10px] font-bold text-sky-800">泡泡/奶茶×1</span>
-                      </div>
-                      <div className="mt-0.5 flex items-center justify-between text-[10px] font-bold">
-                        <span className="text-slate-700">被踩累计2次，扣2次兑换</span>
-                        <span className="ml-1 shrink-0 font-extrabold text-sky-800 tabular-nums">
-                          {questPlayer.quest?.stomped ?? 0}/2
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="pt-1 border-t border-slate-500/15">
-                      {ITEM_ORDER.some((it) => (questPlayer.items?.[it] ?? 0) > 0) ? (
-                        <div className="flex flex-wrap gap-1">
-                          {ITEM_ORDER.filter((it) => (questPlayer.items?.[it] ?? 0) > 0).map((itemKey) => {
-                            const def = ITEM_DEFS[itemKey];
-                            const cnt = questPlayer.items[itemKey];
-                            return (
-                              <span
-                                key={itemKey}
-                                title={`${def.name} ×${cnt}（${def.shortEffect}）`}
-                                className="inline-flex items-center gap-0.5 rounded-md bg-white/65 px-1.5 py-0.5 text-[10px] font-bold text-slate-800 tabular-nums"
-                              >
-                                <ItemIcon item={itemKey} size={13} />
-                                <span>{def.name}</span>
-                                <span style={{ color: def.accentColor }}>×{cnt}</span>
-                              </span>
-                            );
-                          })}
-                        </div>
-                      ) : (
-                        <div className="text-[10px] font-semibold text-slate-600">
-                          持有道具：暂无
-                        </div>
-                      )}
-                    </div>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedQuestKey(null);
+                      setSelectedItemKey(null);
+                      if (questExpanded && leftTab === 'items') {
+                        setQuestExpanded(false);
+                      } else {
+                        setLeftTab('items');
+                        setQuestExpanded(true);
+                      }
+                    }}
+                    title={questExpanded && leftTab === 'items' ? '收起道具栏' : '查看道具'}
+                    aria-label="道具"
+                    className={`flex min-h-[38px] md:min-h-[42px] w-full flex-col items-center justify-center gap-0.5 py-1 transition-all cursor-pointer ${
+                      questExpanded && leftTab === 'items'
+                        ? 'bg-white/95 text-[#b57c45] shadow-[inset_0_0_0_1px_rgba(181,124,69,0.2)]'
+                        : 'text-slate-600/90 hover:bg-white/45 hover:text-slate-900'
+                    }`}
+                  >
+                    <svg
+                      width="17"
+                      height="17"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M8 7V5a4 4 0 0 1 8 0v2" />
+                      <rect x="4" y="7" width="16" height="13" rx="3.5" />
+                      <path d="M4 12h16" />
+                      <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none" />
+                    </svg>
+                    {questTotalItemCount > 0 && (
+                      <span className="rounded bg-[#d69a4e] px-1 py-[1px] text-[8.5px] font-black leading-none text-white tabular-nums">
+                        {questTotalItemCount}
+                      </span>
+                    )}
+                  </button>
                 </div>
 
-              </>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setQuestExpanded(true)}
-                title="展开任务栏"
-                aria-label="展开任务栏"
-                className="pointer-events-auto flex items-center gap-0.5 rounded-full bg-white/48 px-2 py-1 text-[10px] font-bold text-slate-600 backdrop-blur-xs transition-colors hover:bg-white/80 hover:text-slate-900 cursor-pointer"
-              >
-                <span>任务</span>
-                <span className="text-[9px]">▸</span>
-              </button>
-            )}
-          </div>
+                {/* 右侧透明浮动列表：无背景框，仅圆形图标可点击，名称与进度透明且不可点击 */}
+                {questExpanded && (
+                  <div className="pointer-events-none flex flex-col items-start gap-2 pt-0.5">
+                    {leftTab === 'quest' ? (
+                      <>
+                        {/* 天赋技能（柔和浅紫边框，与任务区分） */}
+                        {td && (
+                          <div className="pointer-events-none flex items-center gap-2">
+                            <div className="pointer-events-auto relative shrink-0">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setSelectedQuestKey((curKey) =>
+                                    curKey === 'talent' ? null : 'talent',
+                                  )
+                                }
+                                aria-label={`查看技能 ${td.name}`}
+                                className={`flex h-[35px] w-[35px] md:h-[38px] md:w-[38px] items-center justify-center drop-shadow-[0_3px_6px_rgba(30,41,59,0.24)] transition-transform cursor-pointer hover:scale-105 active:scale-95 ${
+                                  selectedQuestKey === 'talent' ? 'scale-105 drop-shadow-[0_0_6px_rgba(255,255,255,0.95)]' : ''
+                                }`}
+                                style={{
+                                  ...SKILL_HEX_CLIP,
+                                  backgroundColor: '#9b84bf',
+                                }}
+                              >
+                                <span
+                                  className="flex h-[30px] w-[30px] md:h-[33px] md:w-[33px] items-center justify-center"
+                                  style={{
+                                    ...SKILL_HEX_CLIP,
+                                    backgroundColor: td.accentBg,
+                                    color: td.accentText,
+                                  }}
+                                >
+                                  {renderTalentSvg(questPlayer.charKey)}
+                                </span>
+                              </button>
+
+                              {selectedQuestKey === 'talent' && (
+                                <div
+                                  onClick={(e) => e.stopPropagation()}
+                                  className="anim-card-pop pointer-events-auto absolute left-full top-1/2 -translate-y-1/2 ml-2.5 z-40 w-[202px] md:w-[232px] max-w-[calc(100vw-112px)] rounded-2xl border border-white/95 bg-white/96 p-2.5 text-[10.5px] leading-snug text-slate-700 shadow-[0_12px_28px_rgba(15,23,42,0.26)] backdrop-blur-md"
+                                >
+                                  <span
+                                    aria-hidden="true"
+                                    className="absolute -left-1.5 top-1/2 -translate-y-1/2 h-3 w-3 rotate-45 border-l border-b border-white/95 bg-white/96"
+                                  />
+                                  <div className="relative">
+                                    <div
+                                      className="mb-1 flex items-center justify-between gap-1 font-extrabold"
+                                      style={{ color: td.accentText }}
+                                    >
+                                      <span>✨ {td.name}</span>
+                                      <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[9px] text-slate-600">
+                                        {questPlayer.name} · 技能
+                                      </span>
+                                    </div>
+                                    <div className="text-[10px] text-slate-700">{td.desc}</div>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+
+                            <div className="pointer-events-none select-none leading-tight [text-shadow:0_1px_3px_rgba(0,0,0,0.92),0_0_6px_rgba(0,0,0,0.55)]">
+                              <div className="text-[11px] md:text-[11.5px] font-extrabold text-white whitespace-nowrap">
+                                {td.name}
+                              </div>
+                              <div className="mt-0.5 text-[9.5px] font-bold text-amber-100 tabular-nums whitespace-nowrap">
+                                {questPlayer.charKey === 'mocha'
+                                  ? `${talentRem}/1·常驻`
+                                  : td.maxCharges > 0
+                                    ? `${talentRem}/${td.maxCharges}`
+                                    : '已生效'}
+                              </div>
+                            </div>
+                          </div>
+                        )}
+
+                        {/* 一二的馈赠（柔和水粉卡其/鼠尾草任务边框，圆形） */}
+                        <div className="pointer-events-none flex items-center gap-2">
+                          <div className="pointer-events-auto relative shrink-0">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setSelectedQuestKey((curKey) => (curKey === 'gift' ? null : 'gift'))
+                              }
+                              aria-label="查看任务 一二的馈赠"
+                              className={`flex h-[34px] w-[34px] md:h-[37px] md:w-[37px] items-center justify-center rounded-full border-2 border-[#bfa07a] bg-[#fbf7f0] text-[#9c7850] shadow-[0_3px_8px_rgba(30,41,59,0.22)] transition-transform cursor-pointer hover:scale-105 active:scale-95 ${
+                                selectedQuestKey === 'gift' ? 'scale-105 ring-2 ring-white/90' : ''
+                              }`}
+                            >
+                              <svg
+                                width="17"
+                                height="17"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2.1"
+                                strokeLinejoin="round"
+                                aria-hidden="true"
+                              >
+                                <rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="#fffdf8" />
+                                <circle cx="8.8" cy="8.8" r="1.5" fill="currentColor" stroke="none" />
+                                <circle cx="15.2" cy="15.2" r="1.5" fill="currentColor" stroke="none" />
+                              </svg>
+                            </button>
+
+                            {selectedQuestKey === 'gift' && (
+                              <div
+                                onClick={(e) => e.stopPropagation()}
+                                className="anim-card-pop pointer-events-auto absolute left-full top-1/2 -translate-y-1/2 ml-2.5 z-40 w-[202px] md:w-[232px] max-w-[calc(100vw-112px)] rounded-2xl border border-amber-200 bg-white/96 p-2.5 text-[10.5px] leading-snug text-slate-700 shadow-[0_12px_28px_rgba(15,23,42,0.26)] backdrop-blur-md"
+                              >
+                                <span
+                                  aria-hidden="true"
+                                  className="absolute -left-1.5 top-1/2 -translate-y-1/2 h-3 w-3 rotate-45 border-l border-b border-amber-200 bg-white/96"
+                                />
+                                <div className="relative space-y-1.5">
+                                  <div className="flex items-center justify-between gap-1 font-extrabold text-amber-800">
+                                    <span>🎲 一二的馈赠</span>
+                                    <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[9px]">
+                                      🎁 随机卡×1
+                                    </span>
+                                  </div>
+                                  <div className="space-y-0.5 rounded-lg bg-amber-50/75 px-2 py-1 text-[10px] tabular-nums">
+                                    <div className="flex items-center justify-between">
+                                      <span>骰子摇出 1 点</span>
+                                      <span className={r1 >= 1 ? 'font-extrabold text-emerald-700' : 'font-bold'}>
+                                        {r1}/1
+                                      </span>
+                                    </div>
+                                    <div className="flex items-center justify-between">
+                                      <span>骰子摇出 2 点</span>
+                                      <span className={r2 >= 1 ? 'font-extrabold text-emerald-700' : 'font-bold'}>
+                                        {r2}/1
+                                      </span>
+                                    </div>
+                                  </div>
+                                  <div className="text-[9.5px] text-slate-600">
+                                    同时满足后自动消耗各 1 次，兑换 1 张随机道具卡。
+                                  </div>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+
+                          <div className="pointer-events-none select-none leading-tight [text-shadow:0_1px_3px_rgba(0,0,0,0.92),0_0_6px_rgba(0,0,0,0.55)]">
+                            <div className="text-[11px] md:text-[11.5px] font-extrabold text-white whitespace-nowrap">
+                              一二的馈赠
+                            </div>
+                            <div
+                              className={`mt-0.5 text-[9.5px] font-bold tabular-nums whitespace-nowrap ${
+                                giftMet > 0 ? 'text-emerald-200' : 'text-amber-100'
+                              }`}
+                            >
+                              {giftMet} / 2
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* 布布不烦恼（柔和雾蓝灰任务边框，圆形） */}
+                        <div className="pointer-events-none flex items-center gap-2">
+                          <div className="pointer-events-auto relative shrink-0">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setSelectedQuestKey((curKey) => (curKey === 'bubu' ? null : 'bubu'))
+                              }
+                              aria-label="查看任务 布布不烦恼"
+                              className={`flex h-[34px] w-[34px] md:h-[37px] md:w-[37px] items-center justify-center rounded-full border-2 border-[#7fa3b8] bg-[#f3f8fb] text-[#587e96] shadow-[0_3px_8px_rgba(30,41,59,0.22)] transition-transform cursor-pointer hover:scale-105 active:scale-95 ${
+                                selectedQuestKey === 'bubu' ? 'scale-105 ring-2 ring-white/90' : ''
+                              }`}
+                            >
+                              <svg
+                                width="18"
+                                height="18"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                aria-hidden="true"
+                              >
+                                <circle cx="10.5" cy="13" r="6.2" fill="#e6f1f8" />
+                                <circle cx="17.5" cy="7.5" r="2.8" fill="#d5e9f5" />
+                                <path d="M8.3 10.6a2.5 2.5 0 0 1 2.4-1.5" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" />
+                              </svg>
+                            </button>
+
+                            {selectedQuestKey === 'bubu' && (
+                              <div
+                                onClick={(e) => e.stopPropagation()}
+                                className="anim-card-pop pointer-events-auto absolute left-full top-1/2 -translate-y-1/2 ml-2.5 z-40 w-[202px] md:w-[232px] max-w-[calc(100vw-112px)] rounded-2xl border border-sky-200 bg-white/96 p-2.5 text-[10.5px] leading-snug text-slate-700 shadow-[0_12px_28px_rgba(15,23,42,0.26)] backdrop-blur-md"
+                              >
+                                <span
+                                  aria-hidden="true"
+                                  className="absolute -left-1.5 top-1/2 -translate-y-1/2 h-3 w-3 rotate-45 border-l border-b border-sky-200 bg-white/96"
+                                />
+                                <div className="relative space-y-1.5">
+                                  <div className="flex items-center justify-between gap-1 font-extrabold text-sky-800">
+                                    <span>🫧 布布不烦恼</span>
+                                    <span className="rounded bg-sky-100 px-1.5 py-0.5 text-[9px]">
+                                      🎁 泡泡/奶茶×1
+                                    </span>
+                                  </div>
+                                  <div className="rounded-lg bg-sky-50/75 px-2 py-1 text-[10px]">
+                                    累计被对手踩中 <b className="text-sky-800">{stompedCnt}/2</b> 次后，自动消耗 2 次随机获得软绵绵泡泡罩或双倍珍珠奶茶。
+                                  </div>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+
+                          <div className="pointer-events-none select-none leading-tight [text-shadow:0_1px_3px_rgba(0,0,0,0.92),0_0_6px_rgba(0,0,0,0.55)]">
+                            <div className="text-[11px] md:text-[11.5px] font-extrabold text-white whitespace-nowrap">
+                              布布不烦恼
+                            </div>
+                            <div
+                              className={`mt-0.5 text-[9.5px] font-bold tabular-nums whitespace-nowrap ${
+                                stompedCnt > 0 ? 'text-sky-200' : 'text-white/85'
+                              }`}
+                            >
+                              {stompedCnt} / 2
+                            </div>
+                          </div>
+                        </div>
+                      </>
+                    ) : questHeldItems.length > 0 ? (
+                      questHeldItems.map((itemKey) => {
+                        const def = ITEM_DEFS[itemKey];
+                        const cnt = questPlayer.items[itemKey];
+                        const isOpen = selectedItemKey === itemKey;
+                        return (
+                          <div key={itemKey} className="pointer-events-none flex items-center gap-2">
+                            <div className="pointer-events-auto relative shrink-0">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setSelectedItemKey((curKey) =>
+                                    curKey === itemKey ? null : itemKey,
+                                  )
+                                }
+                                aria-label={`查看道具 ${def.name}`}
+                                className={`flex h-[34px] w-[34px] md:h-[37px] md:w-[37px] items-center justify-center rounded-xl border-2 bg-white/88 shadow-[0_3px_10px_rgba(30,41,59,0.22)] backdrop-blur-xs transition-transform cursor-pointer hover:scale-105 active:scale-95 ${
+                                  isOpen ? 'scale-105 ring-2 ring-white/90' : ''
+                                }`}
+                                style={{ borderColor: `${def.accentColor}88` }}
+                              >
+                                <ItemIcon item={itemKey} size={23} />
+                              </button>
+
+                              {isOpen && (
+                                <div
+                                  onClick={(e) => e.stopPropagation()}
+                                  className="anim-card-pop pointer-events-auto absolute left-full top-1/2 -translate-y-1/2 ml-2.5 z-40 w-[202px] md:w-[232px] max-w-[calc(100vw-112px)] rounded-2xl border bg-white/96 p-2.5 text-[10.5px] leading-snug text-slate-700 shadow-[0_12px_28px_rgba(15,23,42,0.26)] backdrop-blur-md"
+                                  style={{ borderColor: `${def.accentColor}66` }}
+                                >
+                                  <span
+                                    aria-hidden="true"
+                                    className="absolute -left-1.5 top-1/2 -translate-y-1/2 h-3 w-3 rotate-45 border-l border-b bg-white/96"
+                                    style={{ borderColor: `${def.accentColor}66` }}
+                                  />
+                                  <div className="relative space-y-1">
+                                    <div
+                                      className="flex items-center justify-between gap-1 font-extrabold"
+                                      style={{ color: def.accentColor }}
+                                    >
+                                      <span className="inline-flex items-center gap-1">
+                                        <ItemIcon item={itemKey} size={16} />
+                                        <span>{def.name}</span>
+                                      </span>
+                                      <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[9px] text-slate-600">
+                                        {def.categoryLabel}
+                                      </span>
+                                    </div>
+                                    <div className="text-[10px] text-slate-700">{def.desc}</div>
+                                    <div className="text-[9px] font-semibold text-slate-500">
+                                      限制：{def.limitNote}
+                                    </div>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+
+                            <div className="pointer-events-none select-none leading-tight [text-shadow:0_1px_3px_rgba(0,0,0,0.92),0_0_6px_rgba(0,0,0,0.55)]">
+                              <div className="text-[11px] md:text-[11.5px] font-extrabold text-white whitespace-nowrap">
+                                {def.name}
+                              </div>
+                              <div className="mt-0.5 text-[9.5px] font-bold text-amber-100 tabular-nums whitespace-nowrap">
+                                ×{cnt}
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })
+                    ) : (
+                      <div className="pointer-events-none select-none py-1.5 leading-snug [text-shadow:0_1px_3px_rgba(0,0,0,0.92),0_0_6px_rgba(0,0,0,0.55)]">
+                        <div className="text-[11px] md:text-[11.5px] font-extrabold text-white">
+                          小兜兜空空如也 ~
+                        </div>
+                        <div className="mt-0.5 text-[9.5px] font-bold text-amber-100/95">
+                          去踩花灯或小店淘零食吧 🎒
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })()}
         </div>
 
         {/* Bottom-center focal point: Turn Owner + Action/Event Pills side-by-side above Dice Pod */}
@@ -1435,12 +1819,48 @@ export const GameHUD: React.FC<GameHUDProps> = ({
               >
                 <b className="flex items-center gap-1 text-[15px] text-slate-900">
                   <span>
-                    {snap.twinDice && snap.die !== null
-                      ? `${snap.twinDice[0]}+${snap.twinDice[1]}=${snap.die}`
-                      : snap.die !== null
-                        ? `点数 ${snap.die}`
-                        : '点数 -'}
+                    {snap.hudDieRolling
+                      ? snap.twinDice && rollingSecondFace !== null
+                        ? `${snap.hudDieFace}+${rollingSecondFace}=${snap.hudDieFace + rollingSecondFace}`
+                        : `点数 ${snap.hudDieFace}`
+                      : snap.twinDice && snap.die !== null
+                        ? `${snap.twinDice[0]}+${snap.twinDice[1]}=${snap.die}`
+                        : snap.die !== null
+                          ? `点数 ${snap.die}`
+                          : '点数 -'}
                   </span>
+                  {snap.activeGlobalEvent?.id === 'koiTailwind' && (
+                    <span
+                      title="锦鲤衔风：外圈移动额外 +2 步"
+                      className="shrink-0 rounded-md border border-amber-300 bg-amber-100 px-1 py-0.5 text-[10px] font-extrabold text-amber-800 whitespace-nowrap"
+                    >
+                      +2步
+                    </span>
+                  )}
+                  {snap.activeGlobalEvent?.id === 'cityFireworks' && (
+                    <span
+                      title="满城烟火起：外圈移动额外 +2 步"
+                      className="shrink-0 rounded-md border border-rose-300 bg-rose-100 px-1 py-0.5 text-[10px] font-extrabold text-rose-700 whitespace-nowrap"
+                    >
+                      +2步
+                    </span>
+                  )}
+                  {snap.activeGlobalEvent?.id === 'headwind' && (
+                    <span
+                      title="穿堂风：外圈步数 -1"
+                      className="shrink-0 rounded-md border border-sky-300 bg-sky-100 px-1 py-0.5 text-[10px] font-extrabold text-sky-700 whitespace-nowrap"
+                    >
+                      -1步
+                    </span>
+                  )}
+                  {cur.personalBuffs?.some((b) => b.id === 'honeyNap') && (
+                    <span
+                      title="醉蜂蜜：本次掷骰步数 -2"
+                      className="shrink-0 rounded-md border border-amber-300 bg-amber-50 px-1 py-0.5 text-[10px] font-extrabold text-amber-700 whitespace-nowrap"
+                    >
+                      -2步
+                    </span>
+                  )}
                   {snap.gmDie !== null && (
                     <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500" />
                   )}
@@ -2197,40 +2617,117 @@ export const GameHUD: React.FC<GameHUDProps> = ({
           </div>
         )}
 
-        {/* 全局奇遇 BUFF 常驻状态栏（降噪单行磨砂质感，等宽倒计时清晰展示） */}
-        {snap.activeGlobalEvent && (
-          <div className="pointer-events-none fixed inset-x-0 top-2.5 md:top-3 z-30 flex justify-center px-3">
+        {/* 全局奇遇 BUFF：刚出现播放 10 秒（支持换行防遮挡），10 秒后收起为顶部图标，点击弹出气泡查看 */}
+        {snap.activeGlobalEvent && (() => {
+          const ev = snap.activeGlobalEvent;
+          return (
             <div
-              className="pointer-events-auto flex max-w-[92vw] items-center gap-2 rounded-xl px-3.5 py-1.5 md:px-4 md:py-2 text-white shadow-xl backdrop-blur-md"
-              style={{
-                background: 'rgba(18, 22, 34, 0.86)',
-                border: `1.5px solid ${snap.activeGlobalEvent.accentColor}cc`,
-                boxShadow: `0 8px 24px rgba(0,0,0,0.28), 0 0 18px ${snap.activeGlobalEvent.accentColor}38`,
-              }}
+              className={`pointer-events-none fixed inset-x-0 z-30 flex justify-center px-3 ${
+                globalEventExpanded ? 'top-12 sm:top-2.5 md:top-3' : 'top-2.5 md:top-3'
+              }`}
+              style={{ paddingTop: 'env(safe-area-inset-top)' }}
             >
-              <span className="text-base md:text-lg leading-none">{snap.activeGlobalEvent.icon}</span>
-              <span
-                className="shrink-0 text-[11px] font-bold tracking-wide"
-                style={{ color: snap.activeGlobalEvent.accentColor }}
-              >
-                {snap.activeGlobalEvent.isFallback ? '盛景奇遇' : '全局奇遇'}
-              </span>
-              <span aria-hidden="true" className="text-white/30">·</span>
-              <span className="shrink-0 text-[12px] md:text-[13px] font-black text-white">
-                {snap.activeGlobalEvent.name}
-              </span>
-              <span aria-hidden="true" className="hidden sm:inline text-white/30">·</span>
-              <span className="hidden sm:inline truncate text-[11px] md:text-[12px] font-medium text-slate-200/95">
-                {snap.activeGlobalEvent.shortDesc}
-              </span>
-              <span className="ml-1 shrink-0 rounded-md bg-white/12 px-2 py-0.5 text-[11px] font-extrabold tabular-nums text-amber-200">
-                {snap.activeGlobalEvent.isFallback
-                  ? '加速中'
-                  : `全员剩 ${snap.activeGlobalEvent.remainingRounds} 轮`}
-              </span>
+              <div ref={globalEventDockRef} className="pointer-events-auto relative flex flex-col items-center">
+                {globalEventExpanded ? (
+                  <button
+                    type="button"
+                    onClick={() => setGlobalEventExpanded(false)}
+                    title="点击收起为图标"
+                    className="anim-card-pop flex w-fit max-w-[min(248px,calc(100vw-24px))] sm:max-w-[292px] flex-col items-start gap-1 rounded-2xl px-3 py-1.5 text-left text-white shadow-xl backdrop-blur-md transition-transform hover:scale-[1.01] active:scale-95 cursor-pointer"
+                    style={{
+                      background: 'rgba(18, 22, 34, 0.88)',
+                      border: `1.5px solid ${ev.accentColor}cc`,
+                      boxShadow: `0 8px 24px rgba(0,0,0,0.28), 0 0 16px ${ev.accentColor}38`,
+                    }}
+                  >
+                    <div className="flex w-full items-center justify-between gap-2">
+                      <div className="flex min-w-0 items-center gap-1.5">
+                        <span className="shrink-0 text-sm sm:text-base leading-none">{ev.icon}</span>
+                        <span
+                          className="shrink-0 text-[10px] font-bold tracking-wide"
+                          style={{ color: ev.accentColor }}
+                        >
+                          {ev.isFallback ? '盛景奇遇' : '全局奇遇'}
+                        </span>
+                        <span aria-hidden="true" className="text-white/30">·</span>
+                        <span className="truncate text-[11.5px] sm:text-xs font-black text-white">
+                          {ev.name}
+                        </span>
+                      </div>
+                      <span className="shrink-0 rounded-md bg-white/14 px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums text-amber-200">
+                        {ev.isFallback ? '加速中' : `剩 ${ev.remainingRounds} 轮`}
+                      </span>
+                    </div>
+                    <div className="w-full whitespace-normal break-words text-[10.5px] sm:text-[11px] font-medium leading-snug text-slate-200/95">
+                      {ev.shortDesc}
+                      {ev.isFallback ? '，期间不被其他全局事件覆盖' : ''}
+                    </div>
+                  </button>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setGlobalEventBubbleOpen((v) => !v)}
+                      title={`${ev.name}（点击查看详情）`}
+                      aria-label={`查看当前奇遇 ${ev.name}`}
+                      className={`relative flex h-9 w-9 md:h-10 md:w-10 items-center justify-center rounded-full text-base md:text-lg text-white shadow-lg backdrop-blur-md transition-transform hover:scale-105 active:scale-95 cursor-pointer ${
+                        globalEventBubbleOpen ? 'scale-105 ring-2 ring-amber-200/90' : ''
+                      }`}
+                      style={{
+                        background: 'rgba(18, 22, 34, 0.86)',
+                        border: `1.5px solid ${ev.accentColor}dd`,
+                        boxShadow: `0 6px 18px rgba(0,0,0,0.28), 0 0 12px ${ev.accentColor}45`,
+                      }}
+                    >
+                      <span className="leading-none">{ev.icon}</span>
+                      <span
+                        className="absolute -bottom-1 -right-1 rounded-full px-1 py-[1px] text-[8.5px] font-black leading-none text-slate-950 shadow-xs tabular-nums"
+                        style={{ backgroundColor: ev.isFallback ? '#fde68a' : '#f8fafc' }}
+                      >
+                        {ev.isFallback ? '⚡' : `${ev.remainingRounds}`}
+                      </span>
+                    </button>
+
+                    {globalEventBubbleOpen && (
+                      <div
+                        onClick={(e) => e.stopPropagation()}
+                        className="anim-card-pop absolute left-1/2 top-full mt-2.5 z-40 w-[236px] sm:w-[264px] max-w-[calc(100vw-24px)] -translate-x-1/2 rounded-2xl bg-slate-900/94 p-3 text-left text-white shadow-[0_14px_30px_rgba(15,23,42,0.4)] backdrop-blur-md"
+                        style={{ border: `1.5px solid ${ev.accentColor}cc` }}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="absolute -top-1.5 left-1/2 -translate-x-1/2 h-3 w-3 rotate-45 bg-slate-900/94"
+                          style={{
+                            borderLeft: `1.5px solid ${ev.accentColor}cc`,
+                            borderTop: `1.5px solid ${ev.accentColor}cc`,
+                          }}
+                        />
+                        <div className="relative space-y-1.5">
+                          <div className="flex items-center justify-between gap-1.5">
+                            <div className="flex min-w-0 items-center gap-1.5">
+                              <span className="text-base leading-none">{ev.icon}</span>
+                              <span className="truncate text-xs font-black text-white">{ev.name}</span>
+                            </div>
+                            <span className="shrink-0 rounded-md bg-white/14 px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums text-amber-200">
+                              {ev.isFallback ? '加速中' : `全员剩 ${ev.remainingRounds} 轮`}
+                            </span>
+                          </div>
+                          <div className="whitespace-normal break-words text-[11px] leading-snug text-slate-200">
+                            {ev.shortDesc}
+                            {ev.isFallback ? '，期间不被其他全局事件覆盖。' : ''}
+                          </div>
+                          <div className="text-[9.5px] font-semibold" style={{ color: ev.accentColor }}>
+                            {ev.isFallback ? '盛景奇遇' : '全局奇遇'}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
             </div>
-          </div>
-        )}
+          );
+        })()}
 
         {/* 问号奇遇灯笼 · 主题化非阻塞流光过场横幅（4套包装皮肤，绝不拦截点击） */}
         {snap.randomEventBanner && (() => {
