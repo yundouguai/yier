@@ -95,10 +95,14 @@ const INITIAL_SNAPSHOT: GameHudSnapshot = {
   shopOffer: null,
   shopSecondsLeft: null,
   shopPid: null,
+  honeyPotSecondsLeft: null,
+  honeyPotCount: 0,
+  fireworksGame: null,
   latestEmote: null,
   giftQuestEvent: null,
   killBanner: null,
   activeGlobalEvent: null,
+  activeGlobalEvents: [],
   randomEventBanner: null,
   lanternSpawnNotice: null,
   players: [],
@@ -217,6 +221,7 @@ export default function App() {
       spawnLanternAhead: (kind: 'good' | 'random' = 'good', steps = 1) =>
         engine.gmSpawnLanternAhead(kind, steps),
       respawnLanterns: () => engine.gmRespawnLanterns(),
+      triggerFireworksGame: () => engine.gmTriggerFireworksGame(),
       clearEvent: () => engine.gmClearRandomEvent(),
     };
 
@@ -482,6 +487,8 @@ export default function App() {
           onGmRespawnLanterns={() => engineRef.current?.gmRespawnLanterns()}
           onGmSpawnLanternAhead={(kind, steps) => engineRef.current?.gmSpawnLanternAhead(kind, steps)}
           onGmClearRandomEvent={() => engineRef.current?.gmClearRandomEvent()}
+          onGmTriggerFireworksGame={() => engineRef.current?.gmTriggerFireworksGame()}
+          onRollFireworksDice={(pid, useCake) => engineRef.current?.rollFireworksSeat(pid, useCake)}
           onSetGmTimeOfDay={(tod) => engineRef.current?.setGmTimeOfDay(tod)}
           onToggleGmAutoPlay={() => engineRef.current?.toggleGmAutoPlay()}
           onSetGameSpeed={(speed, gmMode) => engineRef.current?.setGameSpeed(speed, gmMode)}

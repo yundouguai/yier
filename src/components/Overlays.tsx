@@ -244,78 +244,90 @@ export const Overlays: React.FC<OverlaysProps> = ({
             </p>
 
             <div className="mb-5 space-y-2 text-left">
-              {rankings.map((pid, rankIdx) => {
-                const pl = players[pid];
-                if (!pl) return null;
-                const kda = pl.kda ?? { stomps: 0, stomped: 0, shieldBreaks: 0 };
-                const isTopStomper = maxStomps > 0 && kda.stomps === maxStomps;
-                const isTopBreaker = maxShieldBreaks > 0 && kda.shieldBreaks === maxShieldBreaks;
-                const isFierceBear = isTopStomper;
-                const fierceReason = '本局最高踩人';
-                const displayRank = pl.finishRank ?? rankIdx + 1;
-                const isTiedRank =
-                  pl.finishRank !== null &&
-                  players.filter((x) => x.finishRank === pl.finishRank).length > 1;
-                const medal =
-                  displayRank === 1
-                    ? '🥇'
-                    : displayRank === 2
-                      ? '🥈'
-                      : displayRank === 3
-                        ? '🥉'
-                        : String(displayRank);
-                return (
-                  <div
-                    key={pid}
-                    className={`flex items-center gap-2.5 rounded-xl border px-3 py-2 ${
-                      displayRank === 1
-                        ? 'border-amber-200 bg-amber-50/70'
-                        : 'border-slate-100 bg-slate-50/70'
-                    }`}
-                  >
-                    <span className="w-6 text-center text-base font-extrabold text-slate-600">
-                      {medal}
-                    </span>
-                    <CharacterAvatar charKey={pl.charKey} size={30} />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <b className="truncate text-sm text-slate-800">{pl.name}</b>
-                        <span
-                          className="rounded px-1.5 py-0.5 text-[10px] font-bold text-white"
-                          style={{ backgroundColor: pl.uiColor }}
-                        >
-                          {getRoleLabel(pid)}
-                        </span>
-                        {isFierceBear && (
+              {(() => {
+                const humanPids = players
+                  .map((p, i) => (p.type === 'human' ? i : -1))
+                  .filter((i) => i >= 0);
+                const humanRowStyles = [
+                  'border-emerald-300 bg-emerald-50/85 ring-1 ring-emerald-200/75',
+                  'border-sky-300 bg-sky-50/85 ring-1 ring-sky-200/75',
+                  'border-violet-300 bg-violet-50/85 ring-1 ring-violet-200/75',
+                  'border-amber-300 bg-amber-50/85 ring-1 ring-amber-200/75',
+                ];
+                return rankings.map((pid, rankIdx) => {
+                  const pl = players[pid];
+                  if (!pl) return null;
+                  const kda = pl.kda ?? { stomps: 0, stomped: 0, shieldBreaks: 0 };
+                  const isTopStomper = maxStomps > 0 && kda.stomps === maxStomps;
+                  const isTopBreaker = maxShieldBreaks > 0 && kda.shieldBreaks === maxShieldBreaks;
+                  const isFierceBear = isTopStomper;
+                  const fierceReason = '本局最高踩人';
+                  const displayRank = pl.finishRank ?? rankIdx + 1;
+                  const isTiedRank =
+                    pl.finishRank !== null &&
+                    players.filter((x) => x.finishRank === pl.finishRank).length > 1;
+                  const medal =
+                    displayRank === 1
+                      ? '🥇'
+                      : displayRank === 2
+                        ? '🥈'
+                        : displayRank === 3
+                          ? '🥉'
+                          : String(displayRank);
+                  const humanIdx = pl.type === 'human' ? humanPids.indexOf(pid) : -1;
+                  const rowHighlightCls =
+                    humanIdx >= 0
+                      ? humanRowStyles[humanIdx % humanRowStyles.length]
+                      : 'border-slate-100 bg-slate-50/70';
+                  return (
+                    <div
+                      key={pid}
+                      className={`flex items-center gap-2.5 rounded-xl border px-3 py-2 ${rowHighlightCls}`}
+                    >
+                      <span className="w-6 text-center text-base font-extrabold text-slate-600">
+                        {medal}
+                      </span>
+                      <CharacterAvatar charKey={pl.charKey} size={30} />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <b className="truncate text-sm text-slate-800">{pl.name}</b>
                           <span
-                            title={fierceReason}
-                            className="inline-flex items-center gap-0.5 rounded-full border border-rose-200 bg-gradient-to-r from-orange-50 to-rose-50 px-1.5 py-0.5 text-[10px] font-extrabold text-rose-600 shadow-xs"
+                            className="rounded px-1.5 py-0.5 text-[10px] font-bold text-white"
+                            style={{ backgroundColor: pl.uiColor }}
                           >
-                            <span>🔥</span>
-                            <span>暴躁小熊</span>
+                            {getRoleLabel(pid)}
                           </span>
-                        )}
+                          {isFierceBear && (
+                            <span
+                              title={fierceReason}
+                              className="inline-flex items-center gap-0.5 rounded-full border border-rose-200 bg-gradient-to-r from-orange-50 to-rose-50 px-1.5 py-0.5 text-[10px] font-extrabold text-rose-600 shadow-xs"
+                            >
+                              <span>🔥</span>
+                              <span>暴躁小熊</span>
+                            </span>
+                          )}
+                        </div>
+                        <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] font-semibold text-slate-500 tabular-nums">
+                          <span className={isTopStomper ? 'font-extrabold text-rose-600' : ''}>
+                            踩人 {kda.stomps}
+                          </span>
+                          <span>被踩 {kda.stomped}</span>
+                          <span className={isTopBreaker ? 'font-extrabold text-orange-600' : ''}>
+                            破盾 {kda.shieldBreaks}
+                          </span>
+                        </div>
                       </div>
-                      <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] font-semibold text-slate-500 tabular-nums">
-                        <span className={isTopStomper ? 'font-extrabold text-rose-600' : ''}>
-                          踩人 {kda.stomps}
-                        </span>
-                        <span>被踩 {kda.stomped}</span>
-                        <span className={isTopBreaker ? 'font-extrabold text-orange-600' : ''}>
-                          破盾 {kda.shieldBreaks}
-                        </span>
-                      </div>
+                      <span className="shrink-0 text-xs font-bold text-slate-500 tabular-nums">
+                        {pl.doneCount === 4
+                          ? isTiedRank
+                            ? `并列第${displayRank}名`
+                            : '已完赛'
+                          : `${pl.doneCount}/4`}
+                      </span>
                     </div>
-                    <span className="shrink-0 text-xs font-bold text-slate-500 tabular-nums">
-                      {pl.doneCount === 4
-                        ? isTiedRank
-                          ? `并列第${displayRank}名`
-                          : '已完赛'
-                        : `${pl.doneCount}/4`}
-                    </span>
-                  </div>
-                );
-              })}
+                  );
+                });
+              })()}
             </div>
 
             <div className="flex items-center justify-center">

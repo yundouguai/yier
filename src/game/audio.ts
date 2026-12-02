@@ -128,10 +128,11 @@ export function sndHop(): void {
 }
 
 export function sndCap(): void {
-  // 踩扁冲击低频闷响 + 飞出哨音
-  playFilteredNoise(0.11, 420, 1.2, 0.14, 'lowpass', 0);
-  beep(220, 0.14, 'triangle', 0.16, 75, 0);
-  beep(520, 0.18, 'sine', 0.08, 920, 0.08);
+  // 清脆圆润 Q 弹踩踏音：柔和低音鼓点 + 弹性木琴跃音 + 清甜双音风铃
+  beep(196, 0.085, 'sine', 0.135, 84, 0);
+  beep(392, 0.075, 'sine', 0.09, 587.33, 0.015);
+  beep(783.99, 0.11, 'triangle', 0.075, 1046.5, 0.045);
+  beep(1318.51, 0.12, 'sine', 0.045, undefined, 0.075);
 }
 
 export function sndWin(): void {
@@ -174,35 +175,30 @@ export function playWeatherAmbientPulse(tod: 'morning' | 'noon' | 'afternoon' | 
   }
 }
 
-/** 连踩播报：合成音效号角 + 浏览器语音播报 (Double Kill ~ Legendary) */
-export function announceKillStreak(kills: number, speechText: string): void {
+/** 连踩音效：清亮跃动的五声/大调铃琴连奏，按连踩阶梯升级旋律（无刺耳锯齿波与机械人声） */
+export function announceKillStreak(kills: number, _speechText?: string): void {
   if (muted) return;
-  // 1) 气势号角和弦
-  const base = kills >= 5 ? 587 : kills >= 4 ? 523 : kills >= 3 ? 494 : 440;
-  beep(base, 0.12, 'triangle', 0.14, base * 1.02, 0);
-  beep(base * 1.25, 0.14, 'triangle', 0.15, base * 1.26, 0.09);
-  beep(base * 1.5, 0.24, 'sawtooth', 0.11, base * 1.52, 0.18);
+  const melodies: Record<number, number[]> = {
+    2: [523.25, 659.25, 783.99, 1046.5],
+    3: [587.33, 739.99, 880.0, 1174.66, 1479.98],
+    4: [659.25, 830.61, 987.77, 1108.73, 1318.51, 1661.22],
+  };
+  const notes =
+    kills >= 5
+      ? [698.46, 880.0, 1046.5, 1318.51, 1567.98, 1760.0]
+      : melodies[kills] ?? melodies[2];
 
-  // 2) Web Speech 英文语音播报
-  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-    try {
-      const synth = window.speechSynthesis;
-      synth.cancel();
-      const utter = new SpeechSynthesisUtterance(speechText);
-      utter.lang = 'en-US';
-      utter.rate = 0.94;
-      utter.pitch = 0.86;
-      utter.volume = 0.95;
-      const voices = synth.getVoices();
-      const enVoice =
-        voices.find((v) => v.lang.startsWith('en') && /Daniel|Alex|Google US English|Microsoft/i.test(v.name)) ??
-        voices.find((v) => v.lang.startsWith('en'));
-      if (enVoice) utter.voice = enVoice;
-      synth.speak(utter);
-    } catch {
-      // Ignore speech synthesis errors
-    }
-  }
+  notes.forEach((freq, i) => {
+    const t = i * 0.072;
+    const isLast = i === notes.length - 1;
+    const dur = isLast ? 0.28 : 0.12;
+    beep(freq, dur, 'sine', isLast ? 0.13 : 0.105, undefined, t);
+    beep(freq * 2, dur * 0.72, 'triangle', isLast ? 0.048 : 0.032, undefined, t + 0.008);
+  });
+  // 温暖低音托底和声（纯正弦五度）
+  const root = notes[0] * 0.5;
+  beep(root, 0.34, 'sine', 0.075, undefined, 0);
+  beep(root * 1.5, 0.3, 'sine', 0.055, undefined, 0.08);
 }
 
 export function sndLanternEvent(
@@ -291,5 +287,21 @@ export function sndLanternEvent(
   }
   beep(520, 0.12, 'triangle', 0.12, 680, 0);
   beep(680, 0.14, 'sine', 0.1, 820, 0.09);
+}
+
+/** 阶段 2 画舫游船诗意五声音阶古筝清音 */
+export function sndBoatPoemChime(variant: 'scholar' | 'maiden' | 'meet' = 'meet'): void {
+  if (muted || !actx) return;
+  const notes =
+    variant === 'scholar'
+      ? [523.25, 659.25, 783.99, 1046.5]
+      : variant === 'maiden'
+        ? [587.33, 783.99, 880.0, 1174.66]
+        : [523.25, 587.33, 659.25, 783.99, 1046.5];
+  notes.forEach((f, i) => {
+    const t = i * 0.085;
+    beep(f, 0.28, 'sine', 0.055, f * 0.998, t);
+    beep(f * 2, 0.16, 'triangle', 0.018, undefined, t + 0.01);
+  });
 }
 

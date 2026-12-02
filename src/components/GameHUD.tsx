@@ -126,6 +126,8 @@ interface GameHUDProps {
   onGmRespawnLanterns: () => void;
   onGmSpawnLanternAhead: (kind: LanternKind, steps?: number) => void;
   onGmClearRandomEvent: () => void;
+  onGmTriggerFireworksGame: () => void;
+  onRollFireworksDice: (pid: number, useCake?: boolean) => void;
   onSetGmTimeOfDay: (tod: TimeOfDay) => void;
   onToggleGmAutoPlay: () => void;
   onSetGameSpeed: (speed: number, gmMode?: boolean) => void;
@@ -156,6 +158,8 @@ export const GameHUD: React.FC<GameHUDProps> = ({
   onGmRespawnLanterns,
   onGmSpawnLanternAhead,
   onGmClearRandomEvent,
+  onGmTriggerFireworksGame,
+  onRollFireworksDice,
   onSetGmTimeOfDay,
   onToggleGmAutoPlay,
   onSetGameSpeed,
@@ -178,7 +182,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
   const [gmTpPos, setGmTpPos] = useState(0);
   const [emoteOpen, setEmoteOpen] = useState(false);
   const [partyExpanded, setPartyExpanded] = useState(true);
-  const [questExpanded, setQuestExpanded] = useState(false);
+  const [questExpanded, setQuestExpanded] = useState(true);
   const [leftTab, setLeftTab] = useState<'quest' | 'items'>('quest');
   const [selectedQuestKey, setSelectedQuestKey] = useState<'talent' | 'gift' | 'bubu' | null>(null);
   const [selectedItemKey, setSelectedItemKey] = useState<ItemType | null>(null);
@@ -189,8 +193,9 @@ export const GameHUD: React.FC<GameHUDProps> = ({
   const [giftOpenedKey, setGiftOpenedKey] = useState<number | null>(null);
   const [giftDismissedKey, setGiftDismissedKey] = useState<number | null>(null);
   const [giftCountdown, setGiftCountdown] = useState<number>(3);
-  const [globalEventExpanded, setGlobalEventExpanded] = useState(false);
-  const [globalEventBubbleOpen, setGlobalEventBubbleOpen] = useState(false);
+  const [expandedGlobalEventId, setExpandedGlobalEventId] = useState<RandomEventId | null>(null);
+  const [openGlobalBubbleId, setOpenGlobalBubbleId] = useState<RandomEventId | null>(null);
+  const lastGlobalTriggerSeqRef = useRef<number>(0);
   const [topToasts, setTopToasts] = useState<TopToastItem[]>([]);
   const lastTopGiftKeyRef = useRef<number | null>(null);
   const lastTopSplashKeyRef = useRef<number | null>(null);
@@ -215,34 +220,51 @@ export const GameHUD: React.FC<GameHUDProps> = ({
     return () => window.removeEventListener('pointerdown', onPointerDown);
   }, [selectedQuestKey, selectedItemKey]);
 
-  // 全局奇遇：刚出现时展示 10 秒，之后自动收起为顶部小图标，点击图标可弹出气泡查看
-  const globalEventTriggerKey = snap.activeGlobalEvent
-    ? `${snap.activeGlobalEvent.id}:${snap.activeGlobalEvent.isFallback ? 'fb' : 'g'}`
-    : null;
+  // 全局奇遇：新触发时播放 10 秒，之后自动收起为顶部图标，点击任意图标可弹出气泡查看（支持多个全局奇遇同时生效）
+  const activeGlobals = snap.activeGlobalEvents ?? [];
+  const maxGlobalSeq = activeGlobals.reduce((m, e) => Math.max(m, e.triggerSeq ?? 0), 0);
   useEffect(() => {
-    if (!globalEventTriggerKey) {
-      setGlobalEventExpanded(false);
-      setGlobalEventBubbleOpen(false);
+    if (activeGlobals.length === 0) {
+      setExpandedGlobalEventId(null);
+      setOpenGlobalBubbleId(null);
+      lastGlobalTriggerSeqRef.current = 0;
       return;
     }
-    setGlobalEventExpanded(true);
-    setGlobalEventBubbleOpen(false);
-    const timer = window.setTimeout(() => {
-      setGlobalEventExpanded(false);
-    }, 10000);
-    return () => window.clearTimeout(timer);
-  }, [globalEventTriggerKey]);
+    if (expandedGlobalEventId && !activeGlobals.some((e) => e.id === expandedGlobalEventId)) {
+      setExpandedGlobalEventId(null);
+    }
+    if (openGlobalBubbleId && !activeGlobals.some((e) => e.id === openGlobalBubbleId)) {
+      setOpenGlobalBubbleId(null);
+    }
+  }, [activeGlobals, expandedGlobalEventId, openGlobalBubbleId]);
 
   useEffect(() => {
-    if (!globalEventBubbleOpen) return;
+    if (maxGlobalSeq <= 0 || maxGlobalSeq === lastGlobalTriggerSeqRef.current) return;
+    lastGlobalTriggerSeqRef.current = maxGlobalSeq;
+    const newest = activeGlobals.reduce(
+      (best, curEv) => ((curEv.triggerSeq ?? 0) >= (best?.triggerSeq ?? 0) ? curEv : best),
+      activeGlobals[0],
+    );
+    if (!newest) return;
+    setExpandedGlobalEventId(newest.id);
+    setOpenGlobalBubbleId(null);
+    const timer = window.setTimeout(() => {
+      setExpandedGlobalEventId((curId) => (curId === newest.id ? null : curId));
+    }, 10000);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [maxGlobalSeq]);
+
+  useEffect(() => {
+    if (!openGlobalBubbleId) return;
     const onPointerDown = (e: PointerEvent) => {
       if (globalEventDockRef.current && !globalEventDockRef.current.contains(e.target as Node)) {
-        setGlobalEventBubbleOpen(false);
+        setOpenGlobalBubbleId(null);
       }
     };
     window.addEventListener('pointerdown', onPointerDown);
     return () => window.removeEventListener('pointerdown', onPointerDown);
-  }, [globalEventBubbleOpen]);
+  }, [openGlobalBubbleId]);
 
   // 本地玩家任务奖励：先出现礼盒，3 秒内点击或自动打开后，再展示表情包与获得提示
   const giftEventKey = snap.giftQuestEvent?.key ?? null;
@@ -472,7 +494,11 @@ export const GameHUD: React.FC<GameHUDProps> = ({
 
   let actionText = '准备中…';
   if (snap.phase === 'over') actionText = '🏆 对局结束';
-  else if (snap.phase === 'shopChoice') {
+  else if (snap.phase === 'fireworksGame' && snap.fireworksGame) {
+    actionText = `🎆 合力投骰子冲烟火 (${snap.fireworksGame.totalSum}/${snap.fireworksGame.targetSum})`;
+  } else if (snap.phase === 'honeyPotPlace') {
+    actionText = `🍯 请点击棋盘任意格子放置蜂蜜罐 (${snap.honeyPotSecondsLeft ?? 15}s)`;
+  } else if (snap.phase === 'shopChoice') {
     actionText = `🏪 请选择 1 张道具卡 (${snap.shopSecondsLeft ?? 15}s)`;
   } else if (snap.phase === 'rolling') {
     actionText =
@@ -510,6 +536,10 @@ export const GameHUD: React.FC<GameHUDProps> = ({
       rollLabel = `👆 请选棋子${timeSuffix}`;
       rollVariant = 'pick';
     }
+  } else if (snap.phase === 'fireworksGame') {
+    rollLabel = `🎆 烟火投骰中…`;
+  } else if (snap.phase === 'honeyPotPlace') {
+    rollLabel = `🍯 请点选棋盘 (${snap.honeyPotSecondsLeft ?? 15}s)`;
   } else if (snap.phase === 'shopChoice') {
     rollLabel = `🏪 选购中 (${snap.shopSecondsLeft ?? 15}s)`;
   } else if (snap.phase === 'rolling') {
@@ -1014,10 +1044,24 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                 onClick={() => setPartyExpanded(true)}
                 title="展开队伍栏"
                 aria-label="展开队伍栏"
-                className="pointer-events-auto flex items-center gap-0.5 rounded-full bg-white/55 px-2 py-1 text-[10px] font-bold text-slate-600 backdrop-blur-xs transition-colors hover:bg-white/85 hover:text-slate-900 cursor-pointer"
+                className="pointer-events-auto flex h-8 w-8 md:h-[34px] md:w-[34px] items-center justify-center rounded-xl border border-white/80 bg-white/68 text-slate-600/90 shadow-[0_6px_16px_rgba(60,80,110,0.16)] backdrop-blur-md transition-all hover:bg-white/95 hover:text-slate-900 cursor-pointer"
               >
-                <span>队伍</span>
-                <span className="text-[9px]">▸</span>
+                <svg
+                  width="17"
+                  height="17"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="3.5" />
+                  <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                  <path d="M16 3.13a3.5 3.5 0 0 1 0 6.74" />
+                </svg>
               </button>
             )}
           </div>
@@ -1391,8 +1435,10 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                                         {def.categoryLabel}
                                       </span>
                                     </div>
-                                    <div className="text-[10px] text-slate-700">{def.desc}</div>
-                                    <div className="text-[9px] font-semibold text-slate-500">
+                                    <div className="text-[10.5px] font-medium text-slate-700">
+                                      功能：{def.desc}
+                                    </div>
+                                    <div className="text-[9.5px] font-semibold text-amber-700/90">
                                       限制：{def.limitNote}
                                     </div>
                                   </div>
@@ -1677,6 +1723,14 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                     </button>
                     <button
                       type="button"
+                      onClick={onGmTriggerFireworksGame}
+                      className="rounded border border-rose-400/50 bg-rose-500/25 px-1.5 py-0.5 text-[10px] font-bold text-rose-100 hover:bg-rose-500/40 cursor-pointer"
+                      title="立刻触发全员合力投4骰点燃满城烟火小游戏"
+                    >
+                      🎆烟火投骰
+                    </button>
+                    <button
+                      type="button"
                       onClick={onGmClearRandomEvent}
                       className="rounded border border-slate-400/35 bg-slate-500/20 px-1.5 py-0.5 text-[10px] font-bold text-slate-200 hover:bg-slate-500/35 cursor-pointer"
                     >
@@ -1709,7 +1763,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                     ['luckyExtra', '🎲吉星连掷'],
                     ['gardenBox', '🎁百宝箱'],
                     ['beeDetour', '🐝小黄蜂'],
-                    ['honeyNap', '🍯醉蜂蜜'],
+                    ['honeyNap', '🍯蜂蜜罐'],
                   ] as [RandomEventId, string][]).map(([evId, evLabel]) => (
                     <button
                       key={evId}
@@ -1829,7 +1883,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                           ? `点数 ${snap.die}`
                           : '点数 -'}
                   </span>
-                  {snap.activeGlobalEvent?.id === 'koiTailwind' && (
+                  {activeGlobals.some((e) => e.id === 'koiTailwind') && (
                     <span
                       title="锦鲤衔风：外圈移动额外 +2 步"
                       className="shrink-0 rounded-md border border-amber-300 bg-amber-100 px-1 py-0.5 text-[10px] font-extrabold text-amber-800 whitespace-nowrap"
@@ -1837,7 +1891,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                       +2步
                     </span>
                   )}
-                  {snap.activeGlobalEvent?.id === 'cityFireworks' && (
+                  {activeGlobals.some((e) => e.id === 'cityFireworks') && (
                     <span
                       title="满城烟火起：外圈移动额外 +2 步"
                       className="shrink-0 rounded-md border border-rose-300 bg-rose-100 px-1 py-0.5 text-[10px] font-extrabold text-rose-700 whitespace-nowrap"
@@ -1845,7 +1899,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                       +2步
                     </span>
                   )}
-                  {snap.activeGlobalEvent?.id === 'headwind' && (
+                  {activeGlobals.some((e) => e.id === 'headwind') && (
                     <span
                       title="穿堂风：外圈步数 -1"
                       className="shrink-0 rounded-md border border-sky-300 bg-sky-100 px-1 py-0.5 text-[10px] font-extrabold text-sky-700 whitespace-nowrap"
@@ -1855,10 +1909,10 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                   )}
                   {cur.personalBuffs?.some((b) => b.id === 'honeyNap') && (
                     <span
-                      title="醉蜂蜜：本次掷骰步数 -2"
+                      title="蜂蜜醉昏昏：下回合跳过投骰子"
                       className="shrink-0 rounded-md border border-amber-300 bg-amber-50 px-1 py-0.5 text-[10px] font-extrabold text-amber-700 whitespace-nowrap"
                     >
-                      -2步
+                      下轮跳过
                     </span>
                   )}
                   {snap.gmDie !== null && (
@@ -1910,78 +1964,111 @@ export const GameHUD: React.FC<GameHUDProps> = ({
             </button>
           </div>
 
-          {/* 己方道具卡栏 + 已自动选中提示 */}
+          {/* 己方道具卡栏（未选中仅显示图标，选中后展示全名与功能） */}
           {deckPlayer && (heldItemEntries.length > 0 || (snap.armedRefuel && snap.turnUsedAtkDef)) && (
-            <div className="flex flex-wrap items-center justify-center gap-1.5 rounded-2xl border border-white/90 bg-white/92 px-2.5 py-1.5 shadow-[0_8px_22px_rgba(30,40,55,0.16)] backdrop-blur-md">
-              {snap.armedRefuel && snap.turnUsedAtkDef && (
-                <span className="inline-flex items-center gap-1 rounded-xl border border-emerald-400 bg-emerald-50 px-2.5 py-1 text-[10px] font-extrabold text-emerald-800 ring-2 ring-emerald-200">
-                  <ItemIcon item="refuel" size={16} />
-                  <span>
-                    {snap.lanternExtraRoll
-                      ? '再来一口小饼干（已备好 · 吉星连掷后触发）'
-                      : '再来一口小饼干（已备好 · 奖励连掷后触发）'}
-                  </span>
-                </span>
-              )}
-
-              {heldItemEntries.map((itemKey) => {
-                const def = ITEM_DEFS[itemKey];
-                const count = deckPlayer.items[itemKey];
-                const isDefenseCard = itemKey === 'shield';
-                const blockedByCap = isDefenseCard ? snap.turnUsedDef : snap.turnUsedAtkDef;
-                const canUseNow = snap.phase === 'awaitRoll' && !blockedByCap;
-                const isPickingThis = snap.pendingItemTarget === itemKey;
-                const isArmedDiceThis =
-                  !snap.turnUsedAtkDef &&
-                  ((itemKey === 'sixDie' && snap.armedSixDie) ||
-                    (itemKey === 'twinDice' && snap.armedTwinDice) ||
-                    (itemKey === 'refuel' && snap.armedRefuel));
-                return (
-                  <button
-                    key={itemKey}
-                    type="button"
-                    disabled={!canUseNow}
-                    onClick={() => onUseItem(itemKey)}
-                    title={`${def.name}（${def.categoryLabel}）：${def.desc}`}
-                    className={`flex items-center gap-1.5 rounded-xl border px-2.5 py-1 text-left transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-45 ${
-                      isPickingThis
-                        ? 'border-sky-500 bg-sky-50 ring-2 ring-sky-300'
-                        : isArmedDiceThis
-                          ? 'border-amber-500 bg-amber-50 ring-2 ring-amber-300/80 shadow-sm'
-                          : canUseNow
-                            ? 'border-slate-200 bg-white hover:border-amber-400 hover:bg-amber-50/70 shadow-sm'
-                            : 'border-slate-200 bg-slate-50'
-                    }`}
+            <div className="max-w-[calc(100vw-20px)] overflow-x-auto rounded-2xl border border-white/90 bg-white/92 px-1.5 py-1 shadow-[0_6px_16px_rgba(30,40,55,0.14)] backdrop-blur-md">
+              <div className="flex w-max items-center gap-1.5">
+                {snap.armedRefuel && snap.turnUsedAtkDef && (
+                  <span
+                    title={
+                      snap.lanternExtraRoll
+                        ? '再来一口小饼干（已备好 · 吉星连掷后触发）'
+                        : '再来一口小饼干（已备好 · 奖励连掷后触发）'
+                    }
+                    className="inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-xl border border-emerald-400 bg-emerald-50 px-2.5 py-1 text-emerald-900 whitespace-nowrap"
                   >
-                    <ItemIcon item={itemKey} size={22} />
-                    <div className="leading-tight">
-                      <div className="flex items-center gap-1 text-[11px] font-extrabold text-slate-800">
-                        <span>{def.name}</span>
-                        <span
-                          className="rounded px-1 text-[9px] font-bold text-white"
-                          style={{ backgroundColor: def.accentColor }}
-                        >
-                          ×{count}
-                        </span>
-                        {isArmedDiceThis && (
-                          <span className="rounded bg-amber-500 px-1 text-[9px] font-extrabold text-white">
-                            已选
+                    <ItemIcon item="refuel" size={16} />
+                    <span className="flex flex-col items-start leading-tight">
+                      <span className="text-[10.5px] font-black">再来一口小饼干</span>
+                      <span className="text-[9px] font-semibold text-emerald-700">
+                        额外多一次投骰（待连掷后触发）
+                      </span>
+                    </span>
+                  </span>
+                )}
+
+                {heldItemEntries.map((itemKey) => {
+                  const def = ITEM_DEFS[itemKey];
+                  const count = deckPlayer.items[itemKey];
+                  const isDefenseCard = itemKey === 'shield';
+                  const blockedByCap = isDefenseCard ? snap.turnUsedDef : snap.turnUsedAtkDef;
+                  const canUseNow = snap.phase === 'awaitRoll' && !blockedByCap;
+                  const isPickingThis = snap.pendingItemTarget === itemKey;
+                  const isArmedDiceThis =
+                    !snap.turnUsedAtkDef &&
+                    ((itemKey === 'sixDie' && snap.armedSixDie) ||
+                      (itemKey === 'twinDice' && snap.armedTwinDice) ||
+                      (itemKey === 'refuel' && snap.armedRefuel));
+                  const isSelected = isPickingThis || isArmedDiceThis;
+                  const statusNote = isArmedDiceThis
+                    ? '已选中 · 再点取消'
+                    : blockedByCap
+                      ? isDefenseCard
+                        ? '下回合再用'
+                        : '本回合已用过攻击/投骰卡'
+                      : def.shortEffect;
+                  return (
+                    <button
+                      key={itemKey}
+                      type="button"
+                      disabled={!canUseNow}
+                      onClick={() => onUseItem(itemKey)}
+                      aria-label={`${def.name} ×${count}（${statusNote}）`}
+                      title={`${def.name}（${statusNote}）：${def.desc}`}
+                      className={`relative flex shrink-0 items-center transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-45 ${
+                        isSelected
+                          ? `min-h-8 gap-1.5 rounded-xl border px-2.5 py-1 whitespace-nowrap ${
+                              isPickingThis
+                                ? 'border-sky-500 bg-sky-50 text-sky-950 ring-1 ring-sky-300'
+                                : 'border-amber-500 bg-amber-50 text-amber-950 ring-1 ring-amber-300'
+                            }`
+                          : `h-8 w-8 justify-center rounded-xl border ${
+                              canUseNow
+                                ? 'border-slate-200/90 bg-white hover:border-amber-400 hover:bg-amber-50/70 hover:scale-105 active:scale-95'
+                                : 'border-slate-200 bg-slate-50'
+                            }`
+                      }`}
+                    >
+                      {isSelected ? (
+                        <>
+                          <ItemIcon item={itemKey} size={18} />
+                          <div className="flex flex-col items-start text-left leading-tight">
+                            <div className="flex items-center gap-1 text-[10.5px] font-black whitespace-nowrap">
+                              <span>{def.name}</span>
+                              <span
+                                className="rounded-full px-1 py-[0.5px] text-[8.5px] font-bold text-white tabular-nums"
+                                style={{ backgroundColor: def.accentColor }}
+                              >
+                                ×{count}
+                              </span>
+                              <span
+                                className={`text-[9.5px] font-black ${
+                                  isPickingThis ? 'text-sky-600' : 'text-amber-600'
+                                }`}
+                              >
+                                ✓
+                              </span>
+                            </div>
+                            <div className="text-[9px] font-semibold opacity-85 whitespace-nowrap">
+                              {def.shortEffect}
+                            </div>
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          <ItemIcon item={itemKey} size={19} />
+                          <span
+                            className="pointer-events-none absolute -bottom-0.5 -right-0.5 rounded-full px-1 text-[8px] font-black leading-[1.2] text-white tabular-nums shadow-xs"
+                            style={{ backgroundColor: def.accentColor }}
+                          >
+                            {count}
                           </span>
-                        )}
-                      </div>
-                      <div className="text-[9px] font-medium text-slate-500">
-                        {isArmedDiceThis
-                          ? '投骰时使用 · 再点取消'
-                          : blockedByCap
-                            ? isDefenseCard
-                              ? '下回合再洗香香~'
-                              : '已经吃不下啦~'
-                            : def.shortEffect}
-                      </div>
-                    </div>
-                  </button>
-                );
-              })}
+                        </>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           )}
 
@@ -2379,7 +2466,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                     <li className="flex gap-2.5">
                       <span className="shrink-0 font-semibold text-slate-800">被踩与叠叠乐</span>
                       <span>
-                        落点遇单只敌方小熊时直接将其送回基地；若敌方为<b className="text-slate-900">叠叠乐（≥2只同格）</b>，则伤害分摊并被拆散，分别后退 <b className="text-slate-900">6、7、8、9 格</b>（最多退至起点，不回基地）。若目标带有<b className="text-sky-700">软绵绵泡泡罩</b>，则消耗护盾抵挡 1 次踩踏并同格挤脸站立（己方多只带盾叠叠乐合体时自动合并为 1 层护盾）；点数超出终点格会向后回弹。
+                        落点遇单只敌方小熊时直接将其送回基地；若敌方为<b className="text-slate-900">叠叠乐（≥2只同格）</b>，则伤害分摊并被拆散，分别后退 <b className="text-slate-900">6、7、8、9 格</b>（最多退至起点，不回基地）。若目标带有<b className="text-sky-700">软绵绵泡泡罩</b>，则消耗护盾抵挡 1 次踩踏并同格挤脸站立（大跳落点遇盾会先踩头破盾再越过头顶落位；每踩中 1 只敌熊，小熊体型还会长大 <b className="text-emerald-700">5%</b>，叠叠乐累加成长）；点数超出终点格会向后回弹。
                       </span>
                     </li>
                   </ul>
@@ -2452,15 +2539,21 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                   </h4>
                   <ul className="space-y-1.5 text-slate-600">
                     <li className="flex gap-2.5">
-                      <span className="shrink-0 font-semibold text-amber-700">双色灯笼</span>
+                      <span className="shrink-0 font-semibold text-amber-700">出现与盲盒</span>
                       <span>
-                        踩中棋盘上的灯笼即可触发。<b className="text-amber-700">金色灯笼</b>必出好事（增益/祝福）；<b className="text-purple-700">紫色灯笼</b>为随机盲盒（增益、整蛊或全局事件均有机会出现）。
+                        最早在第 8 轮或推进至阶段 1 时解锁刷出。<b className="text-amber-700">金色灯笼</b>必出好事（增益/祝福）；<b className="text-purple-700">紫色灯笼</b>为随机盲盒（增益、整蛊或全局事件均有机会出现）。
+                      </span>
+                    </li>
+                    <li className="flex gap-2.5">
+                      <span className="shrink-0 font-semibold text-slate-800">合力烟火赛</span>
+                      <span>
+                        战局胶着时，全员同时投掷中央 4 枚骰子（可用 🍰 草莓蛋糕稳出 6 点），总和 <b className="text-rose-700">≥ 18 点</b>即可点燃「满城烟火起」（外圈 +2 且终点免反弹）；未点燃则每过 3 轮再试一次。
                       </span>
                     </li>
                     <li className="flex gap-2.5">
                       <span className="shrink-0 font-semibold text-slate-800">生效范围</span>
                       <span>
-                        <b className="text-slate-900">个人事件</b>仅对触发的小熊（或整叠叠叠乐）生效；<b className="text-slate-900">全局事件</b>对全员生效，场上同时最多存在 1 个。
+                        <b className="text-slate-900">个人事件</b>仅对触发小熊生效；<b className="text-slate-900">全局事件</b>支持同时叠加生效（仅锦鲤、穿堂风、满城烟火互相排斥）。
                       </span>
                     </li>
                   </ul>
@@ -2617,112 +2710,281 @@ export const GameHUD: React.FC<GameHUDProps> = ({
           </div>
         )}
 
-        {/* 全局奇遇 BUFF：刚出现播放 10 秒（支持换行防遮挡），10 秒后收起为顶部图标，点击弹出气泡查看 */}
-        {snap.activeGlobalEvent && (() => {
-          const ev = snap.activeGlobalEvent;
+        {/* 15 秒放置「一二宝的蜂蜜罐」非阻塞引导横幅（pointer-events-none 不遮挡棋盘点击） */}
+        {snap.phase === 'honeyPotPlace' && !showSetup && (
+          <div
+            aria-live="polite"
+            className="pointer-events-none fixed inset-x-0 top-14 md:top-16 z-30 flex justify-center px-3"
+            style={{ paddingTop: 'env(safe-area-inset-top)' }}
+          >
+            <div className="anim-card-pop flex max-w-[calc(100vw-24px)] items-center gap-2.5 rounded-2xl border-2 border-amber-300/95 bg-[#fff9ef]/94 px-4 py-2 text-slate-800 shadow-[0_12px_28px_rgba(180,83,9,0.22)] backdrop-blur-md">
+              <span className="text-xl leading-none">🍯</span>
+              <div className="min-w-0 leading-tight">
+                <div className="text-xs md:text-sm font-black text-amber-900">
+                  请点击棋盘任意格子放置蜂蜜罐
+                </div>
+                <div className="text-[10.5px] md:text-[11px] font-semibold text-amber-700/90">
+                  持续 10 轮，踩中者下回合跳过投骰子（超时自动随机放置）
+                </div>
+              </div>
+              <span className="shrink-0 rounded-xl bg-amber-500 px-2.5 py-1 text-xs md:text-sm font-black text-white tabular-nums shadow-xs">
+                ⏱️ {snap.honeyPotSecondsLeft ?? 15}s
+              </span>
+            </div>
+          </div>
+        )}
+
+        {/* 全员合力投骰点燃「满城烟火起」交互面板（顶部横幅 + 底部操控，不遮挡棋盘中央 4 枚 3D 骰子） */}
+        {snap.phase === 'fireworksGame' && snap.fireworksGame && !showSetup && (() => {
+          const fw = snap.fireworksGame!;
+          const rollableHumans = fw.seats.filter((s) => s.isHuman && s.value === null && !s.rolling);
+          const activeHuman = rollableHumans[0] ?? null;
+          return (
+            <>
+              <div
+                aria-live="polite"
+                className="pointer-events-none fixed inset-x-0 top-14 md:top-16 z-30 flex justify-center px-3"
+                style={{ paddingTop: 'env(safe-area-inset-top)' }}
+              >
+                <div
+                  className="anim-card-pop pointer-events-auto flex w-full max-w-[480px] flex-col gap-2 rounded-2xl border-2 px-3.5 py-2.5 text-white shadow-[0_16px_40px_rgba(15,23,42,0.45)] backdrop-blur-md"
+                  style={{
+                    background:
+                      fw.status === 'success'
+                        ? 'linear-gradient(135deg, rgba(127,29,29,0.95), rgba(180,83,9,0.94))'
+                        : 'linear-gradient(135deg, rgba(24,28,48,0.94), rgba(55,24,42,0.94))',
+                    borderColor:
+                      fw.status === 'success'
+                        ? 'rgba(253,224,71,0.95)'
+                        : fw.status === 'fail'
+                          ? 'rgba(251,146,60,0.9)'
+                          : 'rgba(251,113,133,0.85)',
+                  }}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <span className="text-lg leading-none">🎆</span>
+                      <div className="min-w-0 leading-tight">
+                        <div className="truncate text-xs md:text-sm font-black text-amber-100">
+                          全员合力点燃「满城烟火起」
+                        </div>
+                        <div className="text-[10px] font-medium text-rose-100/85">
+                          点击中央对应颜色骰子或下方按钮投掷，总和 ≥ {fw.targetSum} 点立刻触发
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <span className="rounded-xl bg-white/15 px-2.5 py-1 text-xs font-black tabular-nums text-amber-200">
+                        {fw.totalSum} / {fw.targetSum}
+                      </span>
+                      {fw.secondsLeft !== null && fw.status === 'rolling' && (
+                        <span className="rounded-xl bg-rose-500 px-2 py-1 text-xs font-black tabular-nums text-white shadow-xs">
+                          ⏱️ {fw.secondsLeft}s
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                    {fw.seats.map((seat) => {
+                      const canClickSeat =
+                        fw.status === 'rolling' && seat.isHuman && seat.value === null && !seat.rolling;
+                      return (
+                        <button
+                          key={seat.pid}
+                          type="button"
+                          disabled={!canClickSeat}
+                          onClick={() => canClickSeat && onRollFireworksDice(seat.pid, false)}
+                          className={`flex items-center justify-between gap-1.5 rounded-xl border px-2 py-1 text-left transition ${
+                            canClickSeat
+                              ? 'border-amber-300/80 bg-white/15 hover:bg-white/25 cursor-pointer ring-1 ring-amber-300/40'
+                              : 'border-white/12 bg-white/8 cursor-default'
+                          }`}
+                        >
+                          <div className="flex min-w-0 items-center gap-1.5">
+                            <CharacterAvatar charKey={seat.charKey} size={20} />
+                            <span className="truncate text-[10.5px] font-bold text-white/95">
+                              {seat.name}
+                            </span>
+                          </div>
+                          <span
+                            className="shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-black tabular-nums"
+                            style={{
+                              backgroundColor:
+                                seat.value !== null ? `${seat.uiColor}40` : 'rgba(255,255,255,0.1)',
+                              color: seat.value !== null ? '#fef08a' : '#cbd5e1',
+                            }}
+                          >
+                            {seat.rolling
+                              ? '🎲…'
+                              : seat.value !== null
+                                ? `${seat.usedCake ? '🍰' : ''}${seat.value}`
+                                : seat.isHuman
+                                  ? '待投'
+                                  : '准备'}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {fw.status === 'rolling' && activeHuman && (
+                    <div className="flex flex-wrap items-center justify-center gap-2 pt-0.5">
+                      <button
+                        type="button"
+                        onClick={() => onRollFireworksDice(activeHuman.pid, false)}
+                        className="rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 px-3.5 py-1.5 text-xs font-black text-white shadow-md transition hover:brightness-110 active:scale-95 cursor-pointer"
+                      >
+                        🎲 {rollableHumans.length > 1 ? `${activeHuman.name} ` : ''}投掷中央骰子
+                      </button>
+                      {activeHuman.cakeCount > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => onRollFireworksDice(activeHuman.pid, true)}
+                          className="rounded-xl border border-pink-200/70 bg-gradient-to-r from-pink-500 to-rose-500 px-3 py-1.5 text-xs font-black text-white shadow-md transition hover:brightness-110 active:scale-95 cursor-pointer"
+                        >
+                          🍰 草莓蛋糕稳出 6（×{activeHuman.cakeCount}）
+                        </button>
+                      )}
+                    </div>
+                  )}
+
+                  {fw.status === 'success' && (
+                    <div className="rounded-xl bg-amber-400/25 px-3 py-1 text-center text-xs font-black text-amber-100">
+                      ✨ 点数达成！满城烟火璀璨绽放（外圈 +2 格 & 终点免反弹）！
+                    </div>
+                  )}
+                  {fw.status === 'fail' && (
+                    <div className="rounded-xl bg-orange-500/25 px-3 py-1 text-center text-xs font-black text-orange-100">
+                      💨 总和 {fw.totalSum} 点未达 {fw.targetSum} 点，3 轮后再合力冲击烟火！
+                    </div>
+                  )}
+                </div>
+              </div>
+            </>
+          );
+        })()}
+
+        {/* 全局奇遇 BUFF（支持多条同时生效）：新触发播放 10 秒后收起为顶部图标，点击任意图标弹出详情气泡 */}
+        {activeGlobals.length > 0 && (() => {
+          const expandedEv = expandedGlobalEventId
+            ? activeGlobals.find((e) => e.id === expandedGlobalEventId) ?? null
+            : null;
+          const iconEvents = expandedEv
+            ? activeGlobals.filter((e) => e.id !== expandedEv.id)
+            : activeGlobals;
+          const bubbleEv = openGlobalBubbleId
+            ? activeGlobals.find((e) => e.id === openGlobalBubbleId) ?? null
+            : null;
           return (
             <div
               className={`pointer-events-none fixed inset-x-0 z-30 flex justify-center px-3 ${
-                globalEventExpanded ? 'top-12 sm:top-2.5 md:top-3' : 'top-2.5 md:top-3'
+                expandedEv ? 'top-12 sm:top-2.5 md:top-3' : 'top-2.5 md:top-3'
               }`}
               style={{ paddingTop: 'env(safe-area-inset-top)' }}
             >
-              <div ref={globalEventDockRef} className="pointer-events-auto relative flex flex-col items-center">
-                {globalEventExpanded ? (
+              <div ref={globalEventDockRef} className="pointer-events-auto relative flex flex-col items-center gap-1.5">
+                {iconEvents.length > 0 && (
+                  <div className="flex items-center justify-center gap-2">
+                    {iconEvents.map((ev) => {
+                      const isOpen = openGlobalBubbleId === ev.id;
+                      return (
+                        <button
+                          key={ev.id}
+                          type="button"
+                          onClick={() => setOpenGlobalBubbleId((curId) => (curId === ev.id ? null : ev.id))}
+                          title={`${ev.name}（点击查看详情）`}
+                          aria-label={`查看当前奇遇 ${ev.name}`}
+                          className={`relative flex h-9 w-9 md:h-10 md:w-10 items-center justify-center rounded-full text-base md:text-lg text-white shadow-lg backdrop-blur-md transition-transform hover:scale-105 active:scale-95 cursor-pointer ${
+                            isOpen ? 'scale-105 ring-2 ring-amber-200/90' : ''
+                          }`}
+                          style={{
+                            background: 'rgba(18, 22, 34, 0.86)',
+                            border: `1.5px solid ${ev.accentColor}dd`,
+                            boxShadow: `0 6px 18px rgba(0,0,0,0.28), 0 0 12px ${ev.accentColor}45`,
+                          }}
+                        >
+                          <span className="leading-none">{ev.icon}</span>
+                          <span
+                            className="absolute -bottom-1 -right-1 rounded-full px-1 py-[1px] text-[8.5px] font-black leading-none text-slate-950 shadow-xs tabular-nums"
+                            style={{ backgroundColor: ev.isFallback ? '#fde68a' : '#f8fafc' }}
+                          >
+                            {ev.isFallback ? '⚡' : `${ev.remainingRounds}`}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {expandedEv && (
                   <button
                     type="button"
-                    onClick={() => setGlobalEventExpanded(false)}
+                    onClick={() => setExpandedGlobalEventId(null)}
                     title="点击收起为图标"
                     className="anim-card-pop flex w-fit max-w-[min(248px,calc(100vw-24px))] sm:max-w-[292px] flex-col items-start gap-1 rounded-2xl px-3 py-1.5 text-left text-white shadow-xl backdrop-blur-md transition-transform hover:scale-[1.01] active:scale-95 cursor-pointer"
                     style={{
                       background: 'rgba(18, 22, 34, 0.88)',
-                      border: `1.5px solid ${ev.accentColor}cc`,
-                      boxShadow: `0 8px 24px rgba(0,0,0,0.28), 0 0 16px ${ev.accentColor}38`,
+                      border: `1.5px solid ${expandedEv.accentColor}cc`,
+                      boxShadow: `0 8px 24px rgba(0,0,0,0.28), 0 0 16px ${expandedEv.accentColor}38`,
                     }}
                   >
                     <div className="flex w-full items-center justify-between gap-2">
                       <div className="flex min-w-0 items-center gap-1.5">
-                        <span className="shrink-0 text-sm sm:text-base leading-none">{ev.icon}</span>
+                        <span className="shrink-0 text-sm sm:text-base leading-none">{expandedEv.icon}</span>
                         <span
                           className="shrink-0 text-[10px] font-bold tracking-wide"
-                          style={{ color: ev.accentColor }}
+                          style={{ color: expandedEv.accentColor }}
                         >
-                          {ev.isFallback ? '盛景奇遇' : '全局奇遇'}
+                          {expandedEv.isFallback ? '盛景奇遇' : '全局奇遇'}
                         </span>
                         <span aria-hidden="true" className="text-white/30">·</span>
                         <span className="truncate text-[11.5px] sm:text-xs font-black text-white">
-                          {ev.name}
+                          {expandedEv.name}
                         </span>
                       </div>
                       <span className="shrink-0 rounded-md bg-white/14 px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums text-amber-200">
-                        {ev.isFallback ? '加速中' : `剩 ${ev.remainingRounds} 轮`}
+                        {expandedEv.isFallback ? '加速中' : `剩 ${expandedEv.remainingRounds} 轮`}
                       </span>
                     </div>
                     <div className="w-full whitespace-normal break-words text-[10.5px] sm:text-[11px] font-medium leading-snug text-slate-200/95">
-                      {ev.shortDesc}
-                      {ev.isFallback ? '，期间不被其他全局事件覆盖' : ''}
+                      {expandedEv.shortDesc}
                     </div>
                   </button>
-                ) : (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => setGlobalEventBubbleOpen((v) => !v)}
-                      title={`${ev.name}（点击查看详情）`}
-                      aria-label={`查看当前奇遇 ${ev.name}`}
-                      className={`relative flex h-9 w-9 md:h-10 md:w-10 items-center justify-center rounded-full text-base md:text-lg text-white shadow-lg backdrop-blur-md transition-transform hover:scale-105 active:scale-95 cursor-pointer ${
-                        globalEventBubbleOpen ? 'scale-105 ring-2 ring-amber-200/90' : ''
-                      }`}
-                      style={{
-                        background: 'rgba(18, 22, 34, 0.86)',
-                        border: `1.5px solid ${ev.accentColor}dd`,
-                        boxShadow: `0 6px 18px rgba(0,0,0,0.28), 0 0 12px ${ev.accentColor}45`,
-                      }}
-                    >
-                      <span className="leading-none">{ev.icon}</span>
-                      <span
-                        className="absolute -bottom-1 -right-1 rounded-full px-1 py-[1px] text-[8.5px] font-black leading-none text-slate-950 shadow-xs tabular-nums"
-                        style={{ backgroundColor: ev.isFallback ? '#fde68a' : '#f8fafc' }}
-                      >
-                        {ev.isFallback ? '⚡' : `${ev.remainingRounds}`}
-                      </span>
-                    </button>
+                )}
 
-                    {globalEventBubbleOpen && (
-                      <div
-                        onClick={(e) => e.stopPropagation()}
-                        className="anim-card-pop absolute left-1/2 top-full mt-2.5 z-40 w-[236px] sm:w-[264px] max-w-[calc(100vw-24px)] -translate-x-1/2 rounded-2xl bg-slate-900/94 p-3 text-left text-white shadow-[0_14px_30px_rgba(15,23,42,0.4)] backdrop-blur-md"
-                        style={{ border: `1.5px solid ${ev.accentColor}cc` }}
-                      >
-                        <span
-                          aria-hidden="true"
-                          className="absolute -top-1.5 left-1/2 -translate-x-1/2 h-3 w-3 rotate-45 bg-slate-900/94"
-                          style={{
-                            borderLeft: `1.5px solid ${ev.accentColor}cc`,
-                            borderTop: `1.5px solid ${ev.accentColor}cc`,
-                          }}
-                        />
-                        <div className="relative space-y-1.5">
-                          <div className="flex items-center justify-between gap-1.5">
-                            <div className="flex min-w-0 items-center gap-1.5">
-                              <span className="text-base leading-none">{ev.icon}</span>
-                              <span className="truncate text-xs font-black text-white">{ev.name}</span>
-                            </div>
-                            <span className="shrink-0 rounded-md bg-white/14 px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums text-amber-200">
-                              {ev.isFallback ? '加速中' : `全员剩 ${ev.remainingRounds} 轮`}
-                            </span>
-                          </div>
-                          <div className="whitespace-normal break-words text-[11px] leading-snug text-slate-200">
-                            {ev.shortDesc}
-                            {ev.isFallback ? '，期间不被其他全局事件覆盖。' : ''}
-                          </div>
-                          <div className="text-[9.5px] font-semibold" style={{ color: ev.accentColor }}>
-                            {ev.isFallback ? '盛景奇遇' : '全局奇遇'}
-                          </div>
+                {bubbleEv && (
+                  <div
+                    onClick={(e) => e.stopPropagation()}
+                    className="anim-card-pop absolute left-1/2 top-full mt-2 z-40 w-[236px] sm:w-[264px] max-w-[calc(100vw-24px)] -translate-x-1/2 rounded-2xl bg-slate-900/94 p-3 text-left text-white shadow-[0_14px_30px_rgba(15,23,42,0.4)] backdrop-blur-md"
+                    style={{ border: `1.5px solid ${bubbleEv.accentColor}cc` }}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="absolute -top-1.5 left-1/2 -translate-x-1/2 h-3 w-3 rotate-45 bg-slate-900/94"
+                      style={{
+                        borderLeft: `1.5px solid ${bubbleEv.accentColor}cc`,
+                        borderTop: `1.5px solid ${bubbleEv.accentColor}cc`,
+                      }}
+                    />
+                    <div className="relative space-y-1.5">
+                      <div className="flex items-center justify-between gap-1.5">
+                        <div className="flex min-w-0 items-center gap-1.5">
+                          <span className="text-base leading-none">{bubbleEv.icon}</span>
+                          <span className="truncate text-xs font-black text-white">{bubbleEv.name}</span>
                         </div>
+                        <span className="shrink-0 rounded-md bg-white/14 px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums text-amber-200">
+                          {bubbleEv.isFallback ? '加速中' : `全员剩 ${bubbleEv.remainingRounds} 轮`}
+                        </span>
                       </div>
-                    )}
-                  </>
+                      <div className="whitespace-normal break-words text-[11px] leading-snug text-slate-200">
+                        {bubbleEv.shortDesc}
+                      </div>
+                      <div className="text-[9.5px] font-semibold" style={{ color: bubbleEv.accentColor }}>
+                        {bubbleEv.isFallback ? '盛景奇遇' : '全局奇遇'}
+                      </div>
+                    </div>
+                  </div>
                 )}
               </div>
             </div>

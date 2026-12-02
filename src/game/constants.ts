@@ -148,7 +148,7 @@ export const ITEM_DEFS: Record<ItemType, ItemDef> = {
     icon: '🍰',
     shortEffect: '下次必出 6 点',
     limitNote: '没有连投效果',
-    desc: '吃一口幸运草莓蛋糕，下一次掷骰必定掷出 6 点（本次 6 点不触发奖励连投）。',
+    desc: '下一次掷骰必定出 6 点。',
     accentColor: '#e85d75',
   },
   twinDice: {
@@ -159,7 +159,7 @@ export const ITEM_DEFS: Record<ItemType, ItemDef> = {
     icon: '🧋',
     shortEffect: '同时掷两颗骰子',
     limitNote: '总和 ≥5 可起飞 · 无连投',
-    desc: '吨吨炫完双倍珍珠奶茶，同时掷两颗骰子按点数之和前进（点数之和 ≥ 5 即可起飞）。',
+    desc: '同时掷两颗骰子，按点数之和前进。',
     accentColor: '#c97b3e',
   },
   refuel: {
@@ -170,7 +170,7 @@ export const ITEM_DEFS: Record<ItemType, ItemDef> = {
     icon: '🍪',
     shortEffect: '额外多一次投骰',
     limitNote: '连 6 仍计入上限',
-    desc: '嚼一口香喷喷的小饼干，本回合移动后额外获得 1 次投骰机会（连 6 计入上限）。',
+    desc: '本回合移动后再额外投骰 1 次。',
     accentColor: '#d98a2b',
   },
   shield: {
@@ -181,7 +181,7 @@ export const ITEM_DEFS: Record<ItemType, ItemDef> = {
     icon: '🫧',
     shortEffect: '抵挡一次恶作剧或被踩',
     limitNote: '不可叠加 · 合体留 1 层',
-    desc: '为己方场上小熊套上软绵绵泡泡罩，可抵挡 1 次奶油派炸弹或被踩（同格挤脸站立）；叠叠乐合体时最多保留 1 层护盾。',
+    desc: '为场上小熊套盾，抵挡 1 次炸弹或被踩。',
     accentColor: '#3b9ae1',
   },
   missile: {
@@ -192,7 +192,7 @@ export const ITEM_DEFS: Record<ItemType, ItemDef> = {
     icon: '🥧',
     shortEffect: '敌方棋子后退 6 格',
     limitNote: '起点终点除外 · 最多退至起点',
-    desc: '向场上敌方小熊丢出奶油派炸弹（起点与终点除外），使其后退 6 格（最多退回起点；命中叠叠乐则整体同退不拆散，有泡泡罩则抵挡，且不触发大跳或航线）。',
+    desc: '指定敌方小熊后退 6 格（叠叠乐整体同退）。',
     accentColor: '#9b6bff',
   },
 };
@@ -250,6 +250,8 @@ export type GamePhase =
   | 'awaitMove'
   | 'moving'
   | 'shopChoice'
+  | 'honeyPotPlace'
+  | 'fireworksGame'
   | 'aiWait'
   | 'over';
 
@@ -618,16 +620,16 @@ export const RANDOM_EVENT_DEFS: Record<RandomEventId, RandomEventDef> = {
   },
   honeyNap: {
     id: 'honeyNap',
-    name: '蜂蜜醉昏昏',
+    name: '一二宝的蜂蜜罐',
     icon: '🍯',
     scope: 'personal',
     tendency: 'brake',
     theme: 'mischief',
     durationRounds: 0,
-    shortDesc: '下 1 次掷骰步数 -2（最低走 1 格）',
-    codexHint: '下次掷骰步数 -2',
+    shortDesc: '15 秒内在棋盘任意格子放置蜂蜜罐（持续 10 轮），踩中者下回合跳过投骰子',
+    codexHint: '在棋盘任意格放蜂蜜罐（10轮），踩中下回合跳过',
     accentColor: '#c97b3e',
-    badgeText: '个人整蛊',
+    badgeText: '棋盘整蛊',
   },
   gardenBox: {
     id: 'gardenBox',
@@ -696,6 +698,12 @@ export const RANDOM_EVENT_DEFS: Record<RandomEventId, RandomEventDef> = {
   },
 };
 
+export const STEP_EXCLUSIVE_GLOBAL_EVENTS: RandomEventId[] = [
+  'koiTailwind',
+  'headwind',
+  'cityFireworks',
+];
+
 export interface ActiveGlobalEventSnapshot {
   id: RandomEventId;
   name: string;
@@ -705,6 +713,7 @@ export interface ActiveGlobalEventSnapshot {
   isFallback: boolean;
   theme: RandomEventTheme;
   accentColor: string;
+  triggerSeq: number;
 }
 
 export interface RandomEventBannerSnapshot {
@@ -731,6 +740,26 @@ export interface LanternSpawnNotice {
   key: number;
   text: string;
   accentColor: string;
+}
+
+export interface FireworksDiceSeatSnapshot {
+  pid: number;
+  charKey: CharKey;
+  name: string;
+  uiColor: string;
+  isHuman: boolean;
+  value: number | null;
+  rolling: boolean;
+  usedCake: boolean;
+  cakeCount: number;
+}
+
+export interface FireworksGameSnapshot {
+  targetSum: number;
+  totalSum: number;
+  secondsLeft: number | null;
+  status: 'rolling' | 'success' | 'fail';
+  seats: FireworksDiceSeatSnapshot[];
 }
 
 export interface GameHudSnapshot {
@@ -782,11 +811,15 @@ export interface GameHudSnapshot {
   shopOffer: ItemType[] | null;
   shopSecondsLeft: number | null;
   shopPid: number | null;
+  honeyPotSecondsLeft: number | null;
+  honeyPotCount: number;
   giftQuestEvent: GiftQuestEvent | null;
   killBanner: KillBannerEvent | null;
   activeGlobalEvent: ActiveGlobalEventSnapshot | null;
+  activeGlobalEvents: ActiveGlobalEventSnapshot[];
   randomEventBanner: RandomEventBannerSnapshot | null;
   lanternSpawnNotice: LanternSpawnNotice | null;
+  fireworksGame: FireworksGameSnapshot | null;
   players: HudPlayerSnapshot[];
 }
 
