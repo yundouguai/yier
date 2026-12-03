@@ -9,6 +9,7 @@ import { MatchmakingState, Overlays } from './components/Overlays';
 import { SetupModal } from './components/SetupModal';
 import { FlightChessEngine } from './game/FlightChessEngine';
 import { isAudioMuted, toggleAudioMuted } from './game/audio';
+import { preloadWhitelistedFonts } from './game/fonts';
 import {
   AI_PERSONALITY_ORDER,
   AiPersonality,
@@ -192,41 +193,48 @@ export default function App() {
     const container = mountRef.current;
     if (!container) return;
 
-    const engine = new FlightChessEngine(
-      container,
-      activeSeats,
-      autoStart,
-      (nextSnap) => setSnap(nextSnap),
-      (lost) => setContextLost(lost),
-      () => {
-        if (!transitionWaitRef.current) return;
-        transitionWaitRef.current = false;
-        const revealTid = window.setTimeout(() => {
-          setMatchmaking((prev) => (prev ? { ...prev, closing: true } : null));
-          engineRef.current?.startMatch();
-          const doneTid = window.setTimeout(() => {
-            setMatchmaking(null);
-          }, 360);
-          matchTimersRef.current.push(doneTid);
-        }, 120);
-        matchTimersRef.current.push(revealTid);
-      },
-      activeMapId,
-      quality,
-    );
-    engineRef.current = engine;
-    (window as unknown as Record<string, unknown>).__gm = {
-      triggerEvent: (id: Parameters<FlightChessEngine['gmTriggerRandomEvent']>[0]) =>
-        engine.gmTriggerRandomEvent(id),
-      spawnLanternAhead: (kind: 'good' | 'random' = 'good', steps = 1) =>
-        engine.gmSpawnLanternAhead(kind, steps),
-      respawnLanterns: () => engine.gmRespawnLanterns(),
-      triggerFireworksGame: () => engine.gmTriggerFireworksGame(),
-      clearEvent: () => engine.gmClearRandomEvent(),
-    };
+    let disposed = false;
+    let engine: FlightChessEngine | null = null;
+
+    void preloadWhitelistedFonts(650).then(() => {
+      if (disposed) return;
+      engine = new FlightChessEngine(
+        container,
+        activeSeats,
+        autoStart,
+        (nextSnap) => setSnap(nextSnap),
+        (lost) => setContextLost(lost),
+        () => {
+          if (!transitionWaitRef.current) return;
+          transitionWaitRef.current = false;
+          const revealTid = window.setTimeout(() => {
+            setMatchmaking((prev) => (prev ? { ...prev, closing: true } : null));
+            engineRef.current?.startMatch();
+            const doneTid = window.setTimeout(() => {
+              setMatchmaking(null);
+            }, 360);
+            matchTimersRef.current.push(doneTid);
+          }, 120);
+          matchTimersRef.current.push(revealTid);
+        },
+        activeMapId,
+        quality,
+      );
+      engineRef.current = engine;
+      (window as unknown as Record<string, unknown>).__gm = {
+        triggerEvent: (id: Parameters<FlightChessEngine['gmTriggerRandomEvent']>[0]) =>
+          engine?.gmTriggerRandomEvent(id),
+        spawnLanternAhead: (kind: 'good' | 'random' = 'good', steps = 1) =>
+          engine?.gmSpawnLanternAhead(kind, steps),
+        respawnLanterns: () => engine?.gmRespawnLanterns(),
+        triggerFireworksGame: () => engine?.gmTriggerFireworksGame(),
+        clearEvent: () => engine?.gmClearRandomEvent(),
+      };
+    });
 
     return () => {
-      engine.dispose();
+      disposed = true;
+      engine?.dispose();
       engineRef.current = null;
     };
     // Re-create engine only when starting a new game session

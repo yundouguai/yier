@@ -93,9 +93,17 @@ export const Overlays: React.FC<OverlaysProps> = ({
               </span>
             </h2>
             <p className="mt-1 text-xs text-slate-500">
-              {isLaunching
-                ? '4 位玩家已就位，场景加载完成后自动进入'
-                : `已就位 ${Math.min(4, matchmaking.localChars.length + matchmaking.joinedCount)}/4 位玩家，即将进入古城棋盘`}
+              {isLaunching ? (
+                '4 位玩家已就位，场景加载完成后自动进入'
+              ) : (
+                <>
+                  已就位{' '}
+                  <span className="font-display-num font-bold text-slate-700">
+                    {Math.min(4, matchmaking.localChars.length + matchmaking.joinedCount)}/4
+                  </span>{' '}
+                  位玩家，即将进入古城棋盘
+                </>
+              )}
             </p>
 
             <div className="mt-5 grid grid-cols-4 gap-2">
@@ -284,7 +292,7 @@ export const Overlays: React.FC<OverlaysProps> = ({
                       key={pid}
                       className={`flex items-center gap-2.5 rounded-xl border px-3 py-2 ${rowHighlightCls}`}
                     >
-                      <span className="w-6 text-center text-base font-extrabold text-slate-600">
+                      <span className="font-display-num w-6 text-center text-base font-extrabold text-slate-600">
                         {medal}
                       </span>
                       <CharacterAvatar charKey={pl.charKey} size={30} />
@@ -309,15 +317,17 @@ export const Overlays: React.FC<OverlaysProps> = ({
                         </div>
                         <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] font-semibold text-slate-500 tabular-nums">
                           <span className={isTopStomper ? 'font-extrabold text-rose-600' : ''}>
-                            踩人 {kda.stomps}
+                            踩人 <span className="font-display-num">{kda.stomps}</span>
                           </span>
-                          <span>被踩 {kda.stomped}</span>
+                          <span>
+                            被踩 <span className="font-display-num">{kda.stomped}</span>
+                          </span>
                           <span className={isTopBreaker ? 'font-extrabold text-orange-600' : ''}>
-                            破盾 {kda.shieldBreaks}
+                            破盾 <span className="font-display-num">{kda.shieldBreaks}</span>
                           </span>
                         </div>
                       </div>
-                      <span className="shrink-0 text-xs font-bold text-slate-500 tabular-nums">
+                      <span className="font-display-num shrink-0 text-xs font-bold text-slate-500 tabular-nums">
                         {pl.doneCount === 4
                           ? isTiedRank
                             ? `并列第${displayRank}名`
