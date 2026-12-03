@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { PlayerConfig, toColorHex } from './constants';
+import { canvasFont } from './fonts';
 
 function prepColorTex(t: THREE.CanvasTexture, anisotropy: number): THREE.CanvasTexture {
   t.colorSpace = THREE.SRGBColorSpace;
@@ -710,11 +711,11 @@ export function createStartPadTexture(P: PlayerConfig, anisotropy: number): THRE
   }
 
   g.fillStyle = inkCol;
-  g.font = 'bold 54px "Songti SC","Noto Serif SC",Georgia,serif';
+  g.font = canvasFont('calligraphy', 54, 700);
   g.textAlign = 'center';
   g.textBaseline = 'middle';
   g.fillText('起 程', 128, 108);
-  g.font = 'bold 26px Georgia,"Times New Roman",serif';
+  g.font = canvasFont('display', 26, 400);
   g.fillStyle = subCol;
   g.fillText('START', 128, 162);
   return prepColorTex(new THREE.CanvasTexture(c), anisotropy);
@@ -952,7 +953,7 @@ export function createNumberBadgeTexture(
     g.lineWidth = 8;
     g.stroke();
     g.fillStyle = '#ffffff';
-    g.font = 'bold 72px system-ui,sans-serif';
+    g.font = canvasFont('display', 72, 400);
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.fillText(text, 64, 68);
@@ -971,7 +972,7 @@ export function createNumberBadgeTexture(
     g.lineWidth = 8;
     g.stroke();
     g.fillStyle = '#ffffff';
-    g.font = text.length >= 6 ? 'bold 54px system-ui,sans-serif' : 'bold 62px system-ui,sans-serif';
+    g.font = canvasFont('display', text.length >= 6 ? 54 : 62, 400);
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.fillText(text, c.width / 2, 66);
@@ -1022,7 +1023,7 @@ export function createGatePlaqueTexture(
   // 超清晰大号金字楷书「熊 熊 坊」
   const chars = Array.from(title);
   const display = chars.join(' ');
-  g.font = '900 124px "STKaiti","KaiTi","PingFang SC","Microsoft YaHei","Songti SC",serif';
+  g.font = canvasFont('calligraphy', 124, 700);
   g.textAlign = 'center';
   g.textBaseline = 'middle';
 
@@ -1242,7 +1243,7 @@ export function createLandingPadTexture(P: PlayerConfig, anisotropy = 4): THREE.
 
   // 中央醒目停机坪 P 字标识
   g.fillStyle = ringCol;
-  g.font = '900 132px "Inter", "PingFang SC", "Microsoft YaHei", sans-serif';
+  g.font = canvasFont('display', 132, 400);
   g.textAlign = 'center';
   g.textBaseline = 'middle';
   g.shadowColor = 'rgba(28, 16, 8, 0.35)';

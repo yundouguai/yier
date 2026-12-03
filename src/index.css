@@ -1,5 +1,13 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: "MiSans VF", sans-serif;
+  --font-mono: "MiSans VF", sans-serif;
+  --font-serif: "LXGW WenKai", "MiSans VF", serif;
+  --font-display: "Smiley Sans Oblique", "MiSans VF", sans-serif;
+  --font-calligraphy: "LXGW WenKai", "MiSans VF", serif;
+}
+
 @layer base {
   html,
   body,
@@ -8,7 +16,7 @@
     height: 100%;
     overflow: hidden;
     background-color: #e6d6bc;
-    font-family: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    font-family: "MiSans VF", sans-serif;
     user-select: none;
     -webkit-user-select: none;
   }
@@ -17,6 +25,14 @@
     display: block;
     touch-action: none;
   }
+}
+
+.font-display-num {
+  font-family: "Smiley Sans Oblique", "MiSans VF", sans-serif;
+}
+
+.font-calligraphy {
+  font-family: "LXGW WenKai", "MiSans VF", serif;
 }
 
 @keyframes boardShake {

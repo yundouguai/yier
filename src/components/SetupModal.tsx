@@ -168,7 +168,7 @@ export const SetupModal: React.FC<SetupModalProps> = ({
                     <div className="min-w-0 flex-1 leading-tight">
                       <div className="flex items-center gap-1">
                         <span
-                          className="rounded px-1 py-[1px] text-[8.5px] sm:text-[9px] font-extrabold text-white whitespace-nowrap"
+                          className="font-display-num rounded px-1 py-[1px] text-[8.5px] sm:text-[9px] font-extrabold text-white whitespace-nowrap"
                           style={{ backgroundColor: C.uiColor }}
                         >
                           {idx + 1}P
@@ -305,7 +305,7 @@ export const SetupModal: React.FC<SetupModalProps> = ({
                   >
                     {ownerIdx >= 0 && (
                       <span
-                        className="absolute right-1 top-1 rounded-full px-1.5 py-[1px] text-[8.5px] font-extrabold text-white shadow-xs"
+                        className="font-display-num absolute right-1 top-1 rounded-full px-1.5 py-[1px] text-[8.5px] font-extrabold text-white shadow-xs"
                         style={{
                           backgroundColor: isMine ? '#2c9a60' : C.uiColor,
                         }}
