@@ -1,5 +1,5 @@
+import type { IRng } from '../core/rng';
 import * as THREE from 'three';
-import { beep, sndLanternEvent } from '../audio';
 import {
   CharKey,
   FLIGHT_FROM,
@@ -36,6 +36,7 @@ export function getProgressStage(ctx: EngineCtx): ProgressStage {
 export function pickWeightedItem(
   weights: Record<ItemType, number>,
   exclude?: Set<ItemType>,
+  rng?: IRng,
 ): ItemType {
   const candidates = ITEM_ORDER.filter(
     (it) => (!exclude || !exclude.has(it)) && (weights[it] ?? 0) > 0,
@@ -45,7 +46,7 @@ export function pickWeightedItem(
     return fallback[0] ?? ITEM_ORDER[0];
   }
   const total = candidates.reduce((acc, it) => acc + weights[it], 0);
-  let r = Math.random() * total;
+  let r = (rng ? rng.next() : Math.random()) * total;
   for (const it of candidates) {
     r -= weights[it];
     if (r <= 0) return it;
@@ -173,7 +174,7 @@ export function pickRingTileInQuadrant(
     if (spacedOk) cands.push(idx);
   }
   if (cands.length === 0) return -1;
-  return cands[Math.floor(Math.random() * cands.length)];
+  return cands[Math.floor(ctx.rng.next() * cands.length)];
 }
 
 export function syncFlightRouteVisuals(ctx: EngineCtx): void {
@@ -262,7 +263,7 @@ export function addLanternBatch(
 
     // 随机洗牌后按当前区域灯笼数升序排列（优先补 0 盏的区，其次 1 盏的区）
     for (let i = eligibleQuads.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
+      const j = Math.floor(ctx.rng.next() * (i + 1));
       [eligibleQuads[i], eligibleQuads[j]] = [eligibleQuads[j], eligibleQuads[i]];
     }
     eligibleQuads.sort((a, b) => quadCounts[a] - quadCounts[b]);
@@ -304,8 +305,8 @@ export function addLanternBatch(
         const tile = RING_TILES[item.ringIdx];
         if (tile) ctx.spawnLanternBurst(tile.cx, tile.cz, item.kind);
       }
-      beep(880, 0.1, 'triangle', 0.095, undefined, 0);
-      beep(1174.66, 0.14, 'triangle', 0.095, undefined, 0.09);
+      ctx.audio.play('beep', { freq: 880, dur: 0.1, wave: 'triangle', gain: 0.095, delaySec: 0 });
+      ctx.audio.play('beep', { freq: 1174.66, dur: 0.14, wave: 'triangle', gain: 0.095, delaySec: 0.09 });
     }
     if (opts?.notice) {
       const goodAdded = spawned.filter((s) => s.kind === 'good').length;
@@ -421,9 +422,9 @@ export function showRandomEventBanner(
     ...(overrides ?? {}),
   };
   if (ctx.randomEventBannerTimer !== null) {
-    window.clearTimeout(ctx.randomEventBannerTimer);
+    ctx.time.clearTimeout(ctx.randomEventBannerTimer);
   }
-  ctx.randomEventBannerTimer = window.setTimeout(() => {
+  ctx.randomEventBannerTimer = ctx.time.setTimeout(() => {
     ctx.randomEventBanner = null;
     ctx.randomEventBannerTimer = null;
     if (!ctx.disposed) ctx.emitSnapshot();
@@ -483,21 +484,21 @@ export function pickEventForLantern(
       freshPool.length > 0 ? freshPool : pool.filter((id) => isEligible(id, true));
     const finalPool =
       eligiblePool.length > 0 ? eligiblePool : (['windBoost'] as RandomEventId[]);
-    return finalPool[Math.floor(Math.random() * finalPool.length)];
+    return finalPool[Math.floor(ctx.rng.next() * finalPool.length)];
   };
 
   if (kind === 'good') {
     const goodGlobals = (['koiTailwind', 'wishDirect'] as RandomEventId[]).filter((id) =>
       isEligible(id, false),
     );
-    if (isOver && goodGlobals.length > 0 && Math.random() < 0.65) {
+    if (isOver && goodGlobals.length > 0 && ctx.rng.next() < 0.65) {
       return pickFrom(goodGlobals);
     }
     return pickFrom(['koiTailwind', 'wishDirect', 'windBoost', 'luckyExtra']);
   }
 
   if (isTooFast) {
-    const r = Math.random();
+    const r = ctx.rng.next();
     const slowGlobals = (['headwind', 'flightRest'] as RandomEventId[]).filter((id) =>
       isEligible(id, false),
     );
@@ -976,7 +977,7 @@ export async function triggerMysteryEvent(
   const swapCandidates = resolvedId === 'swapPos' ? findSwapCandidates(ctx, actorPlane) : [];
   const swapTarget =
     swapCandidates.length > 0
-      ? swapCandidates[Math.floor(Math.random() * swapCandidates.length)]
+      ? swapCandidates[Math.floor(ctx.rng.next() * swapCandidates.length)]
       : null;
   const hasDualSwapCam =
     resolvedId === 'swapPos' &&
@@ -1045,22 +1046,22 @@ export async function triggerMysteryEvent(
       if (resolvedId === 'koiTailwind') {
         triggerVisuals = () => {
           ctx.spawnBoardBlessingWaveFx(0xffc947);
-          sndLanternEvent('auspicious', 'blessing');
+          ctx.audio.play('lantern_random', { lanternTheme: 'auspicious', lanternEventId: 'blessing' });
         };
       } else if (resolvedId === 'wishDirect') {
         triggerVisuals = () => {
           ctx.spawnBoardBlessingWaveFx(0xff7d95);
-          sndLanternEvent('auspicious', 'blessing');
+          ctx.audio.play('lantern_random', { lanternTheme: 'auspicious', lanternEventId: 'blessing' });
         };
       } else if (resolvedId === 'headwind') {
         triggerVisuals = () => {
           ctx.spawnWindVortexFx(0, 0, 0x7cb2ff, true);
-          sndLanternEvent('weather', 'headwind');
+          ctx.audio.play('lantern_random', { lanternTheme: 'weather', lanternEventId: 'headwind' });
         };
       } else {
         triggerVisuals = () => {
           ctx.spawnWindVortexFx(0, 0, 0x9fb8e8, true);
-          sndLanternEvent('weather', 'flightRest');
+          ctx.audio.play('lantern_random', { lanternTheme: 'weather', lanternEventId: 'flightRest' });
         };
       }
       followUpAnimation = () => ctx.sleepEvent(1100);
@@ -1079,7 +1080,7 @@ export async function triggerMysteryEvent(
       syncFlightRouteVisuals(ctx);
       triggerVisuals = () => {
         ctx.spawnFireworksVolleyFx();
-        sndLanternEvent('festival', 'cityFireworks');
+        ctx.audio.play('lantern_random', { lanternTheme: 'festival', lanternEventId: 'cityFireworks' });
       };
       followUpAnimation = () => ctx.sleepEvent(1350);
     } else if (resolvedId === 'luckyExtra') {
@@ -1088,7 +1089,7 @@ export async function triggerMysteryEvent(
       triggerVisuals = () => {
         ctx.spawnLuckyStarFx(actorCell[0], actorCell[1]);
         ctx.showPieceSpeech(actorPlane, '🎲 吉星连掷！再摇一次~', 2800);
-        sndLanternEvent('auspicious', 'luckyExtra');
+        ctx.audio.play('lantern_random', { lanternTheme: 'auspicious', lanternEventId: 'luckyExtra' });
       };
       followUpAnimation = () => animateBearEventReaction(ctx, activeStack, 'luckyExtra');
     } else if (resolvedId === 'honeyNap') {
@@ -1096,7 +1097,7 @@ export async function triggerMysteryEvent(
         detail = `棋盘上已有 ${ctx.honeyPots.length} 个蜂蜜罐，暂无法继续摆放~`;
         triggerVisuals = () => {
           ctx.showPieceSpeech(actorPlane, '🍯 蜂蜜罐已经放满 2 个啦~', 2400);
-          sndLanternEvent('mischief', 'honeyNap');
+          ctx.audio.play('lantern_random', { lanternTheme: 'mischief', lanternEventId: 'honeyNap' });
         };
         followUpAnimation = () => animateBearEventReaction(ctx, activeStack, 'beeHome');
       } else if (P.type === 'ai' || ctx.gmAutoPlay) {
@@ -1105,7 +1106,7 @@ export async function triggerMysteryEvent(
         detail = `${P.name} 获得一二宝的蜂蜜罐，已在棋盘放好蜂蜜陷阱（持续 10 轮）！`;
         triggerVisuals = () => {
           ctx.showPieceSpeech(actorPlane, '🍯 嘿嘿，偷偷放好蜂蜜罐~', 2800);
-          sndLanternEvent('mischief', 'honeyNap');
+          ctx.audio.play('lantern_random', { lanternTheme: 'mischief', lanternEventId: 'honeyNap' });
         };
         followUpAnimation = async () => {
           await ctx.sleepEvent(260);
@@ -1123,21 +1124,21 @@ export async function triggerMysteryEvent(
         detail = `${P.name} 获得一二宝的蜂蜜罐，15 秒内在棋盘任意格子摆放（持续 10 轮）！`;
         triggerVisuals = () => {
           ctx.showPieceSpeech(actorPlane, '🍯 选个任意格子放蜂蜜罐吧~', 2600);
-          sndLanternEvent('mischief', 'honeyNap');
+          ctx.audio.play('lantern_random', { lanternTheme: 'mischief', lanternEventId: 'honeyNap' });
         };
         followUpAnimation = async () => {
           await ctx.waitForHoneyPotPlacement(actorPlane.pid, validHoneyRings, fromGm);
         };
       }
     } else if (resolvedId === 'gardenBox') {
-      if (Math.random() < 0.8) {
+      if (ctx.rng.next() < 0.8) {
         const got = ctx.grantRandomItem(actorPlane.pid);
         const idef = ITEM_DEFS[got];
         detail = `${P.name} 拆开灯笼福袋，开出 ${idef.icon} ${idef.name}！`;
         triggerVisuals = () => {
           ctx.spawnGardenBoxFx(actorCell[0], actorCell[1], true);
           ctx.showPieceSpeech(actorPlane, `${idef.icon} 开出${idef.name}！`, 2800);
-          sndLanternEvent('mischief', 'gardenBoxItem');
+          ctx.audio.play('lantern_random', { lanternTheme: 'mischief', lanternEventId: 'gardenBoxItem' });
         };
         followUpAnimation = () => animateBearEventReaction(ctx, activeStack, 'gardenBoxItem');
       } else {
@@ -1145,7 +1146,7 @@ export async function triggerMysteryEvent(
         triggerVisuals = () => {
           ctx.spawnGardenBoxFx(actorCell[0], actorCell[1], false);
           ctx.showPieceSpeech(actorPlane, '🥾 啊这…陈年旧靴子！', 2800);
-          sndLanternEvent('mischief', 'gardenBoxBoot');
+          ctx.audio.play('lantern_random', { lanternTheme: 'mischief', lanternEventId: 'gardenBoxBoot' });
         };
         followUpAnimation = () => animateBearEventReaction(ctx, activeStack, 'gardenBoxBoot');
       }
@@ -1156,7 +1157,7 @@ export async function triggerMysteryEvent(
         detail = `小黄蜂绕了一圈，${P.name} 还没出门躲过一劫！`;
         triggerVisuals = () => {
           ctx.spawnBeeSwarmFx(actorCell[0], actorCell[1], true);
-          sndLanternEvent('mischief', 'beeBlocked');
+          ctx.audio.play('lantern_random', { lanternTheme: 'mischief', lanternEventId: 'beeBlocked' });
         };
         followUpAnimation = () => animateBearEventReaction(ctx, activeStack, 'beeHome');
       } else if (shieldedBear) {
@@ -1173,7 +1174,7 @@ export async function triggerMysteryEvent(
           ctx.spawnShieldBreak(cc[0], cc[1]);
           ctx.spawnBeeSwarmFx(cc[0], cc[1], true);
           ctx.showPieceSpeech(actorPlane, '🫧 泡泡罩弹飞蜜蜂啦！', 2800);
-          sndLanternEvent('mischief', 'beeBlocked');
+          ctx.audio.play('lantern_random', { lanternTheme: 'mischief', lanternEventId: 'beeBlocked' });
         };
         followUpAnimation = () => animateBearEventReaction(ctx, activeStack, 'beeBlocked');
       } else {
@@ -1185,7 +1186,7 @@ export async function triggerMysteryEvent(
             : `惹到护林小黄蜂！${P.name} 的小熊慌乱逃跑退后 3 格！`;
         triggerVisuals = () => {
           ctx.showPieceSpeech(actorPlane, '🐝 救命！蜜蜂追过来啦~', 2800);
-          sndLanternEvent('mischief', 'beeDetour');
+          ctx.audio.play('lantern_random', { lanternTheme: 'mischief', lanternEventId: 'beeDetour' });
         };
         followUpAnimation = async () => {
           await fleeFromBeesBackward(ctx, activeStack, prevPos, targetPos);
@@ -1213,7 +1214,7 @@ export async function triggerMysteryEvent(
         triggerVisuals = () => {
           ctx.spawnWindVortexFx(actorCell[0], actorCell[1], 0x2dd4bf, false);
           ctx.showPieceSpeech(actorPlane, '🌪️ 清风踏云！乘风飞过去~', 2800);
-          sndLanternEvent('auspicious', 'windBoost');
+          ctx.audio.play('lantern_random', { lanternTheme: 'auspicious', lanternEventId: 'windBoost' });
         };
         followUpAnimation = async () => {
           await glideWithWind(ctx, activeStack, prevPos, targetPos);
@@ -1269,7 +1270,7 @@ export async function triggerMysteryEvent(
       } else {
         triggerVisuals = () => {
           ctx.spawnWindVortexFx(actorCell[0], actorCell[1], 0x2dd4bf, false);
-          sndLanternEvent('auspicious', 'windBoost');
+          ctx.audio.play('lantern_random', { lanternTheme: 'auspicious', lanternEventId: 'windBoost' });
         };
         followUpAnimation = () => animateBearEventReaction(ctx, activeStack, 'luckyExtra');
       }
@@ -1305,7 +1306,7 @@ export async function triggerMysteryEvent(
           ctx.spawnSwapArcFx(targetDest[0], targetDest[1], myDest[0], myDest[1]);
           ctx.showPieceSpeech(actorPlane, '✨ 乾坤大挪移！飞换位啦~', 3000);
           ctx.showPieceSpeech(target, '😲 咦？我怎么飞过来了！', 3000);
-          sndLanternEvent('mischief', 'swapPos');
+          ctx.audio.play('lantern_random', { lanternTheme: 'mischief', lanternEventId: 'swapPos' });
         };
 
         const myYaw = ctx.faceTravelDir(actorPlane);
@@ -1345,7 +1346,7 @@ export async function triggerMysteryEvent(
             : `场上暂无非终点区的其他外圈小熊，星光换位未触发~`;
         triggerVisuals = () => {
           ctx.showPieceSpeech(actorPlane, '✨ 暂无可换位目标，未触发~', 2600);
-          sndLanternEvent('mischief', 'swapPos');
+          ctx.audio.play('lantern_random', { lanternTheme: 'mischief', lanternEventId: 'swapPos' });
         };
         followUpAnimation = () => animateBearEventReaction(ctx, activeStack, 'beeHome');
       }

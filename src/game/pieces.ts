@@ -1,3 +1,4 @@
+import type { PlaneState } from './core/types';
 import * as THREE from 'three';
 import { PlayerConfig, SLOTS, lineOf } from './constants';
 import {
@@ -34,18 +35,28 @@ export interface PlaneParts {
   rightRibbonTip?: THREE.Group;
 }
 
-export interface PlaneData {
-  pid: number;
-  idx: number;
-  pos: number;
-  animating: boolean;
-  phase: number;
-  shielded: boolean;
-  stompCount: number;
-  honeySleep?: boolean;
-  enteredSeq?: number;
+export interface PlaneVisual {
+  mesh: THREE.Group;
+  shieldMesh?: THREE.Group;
+}
+
+export interface PlaneData extends PlaneState {
   shieldMesh?: THREE.Group;
   mesh: THREE.Group;
+}
+
+export function toPlaneState(plane: PlaneData): PlaneState {
+  return {
+    pid: plane.pid,
+    idx: plane.idx,
+    pos: plane.pos,
+    animating: plane.animating,
+    phase: plane.phase,
+    shielded: plane.shielded,
+    stompCount: plane.stompCount,
+    honeySleep: plane.honeySleep,
+    enteredSeq: plane.enteredSeq,
+  };
 }
 
 function getPropDiscTex(anisotropy = 4): THREE.CanvasTexture {

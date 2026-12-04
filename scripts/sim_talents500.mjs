@@ -1,9 +1,17 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __cfgDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src/game/config');
+const __itemsCfg = JSON.parse(fs.readFileSync(path.join(__cfgDir, 'items.json'), 'utf-8'));
+const __boardCfg = JSON.parse(fs.readFileSync(path.join(__cfgDir, 'board.json'), 'utf-8'));
+
 // 500 局角色天赋平衡性与阶段 0 提速模拟器
 const GAMES = 5000;
-const HOME_END = 56;
-const FLIGHT_FROM = 18;
-const FLIGHT_STEP = 12;
-const ITEM_ORDER = ['sixDie', 'twinDice', 'refuel', 'shield', 'missile'];
+const HOME_END = __boardCfg.HOME_END;
+const FLIGHT_FROM = __boardCfg.FLIGHT_FROM;
+const FLIGHT_STEP = __boardCfg.FLIGHT_STEP;
+const ITEM_ORDER = __itemsCfg.ITEM_ORDER;
 const BASIC_ITEMS = ['sixDie', 'twinDice', 'refuel', 'shield'];
 const TALENTS = ['yier', 'caomei', 'xiangyu', 'bubu', 'mocha', 'haiyan'];
 const TALENT_NAMES = {
@@ -15,19 +23,9 @@ const TALENT_NAMES = {
   haiyan: '海盐布布(顺风破蛋)',
 };
 
-const GIFT_WEIGHTS = {
-  0: { sixDie: 30, twinDice: 30, refuel: 30, shield: 10, missile: 0 },
-  1: { sixDie: 85 / 3, twinDice: 85 / 3, refuel: 85 / 3, shield: 10, missile: 5 },
-  2: { sixDie: 22.5, twinDice: 22.5, refuel: 22.5, shield: 22.5, missile: 10 },
-  3: { sixDie: 18.75, twinDice: 18.75, refuel: 18.75, shield: 18.75, missile: 25 },
-};
+const GIFT_WEIGHTS = __itemsCfg.GIFT_QUEST_ITEM_WEIGHTS;
 
-const SHOP_WEIGHTS = {
-  0: { sixDie: 30, twinDice: 30, refuel: 30, shield: 10, missile: 0 },
-  1: { sixDie: 20, twinDice: 20, refuel: 20, shield: 20, missile: 20 },
-  2: { sixDie: 20, twinDice: 20, refuel: 20, shield: 20, missile: 20 },
-  3: { sixDie: 18, twinDice: 18, refuel: 18, shield: 18, missile: 28 },
-};
+const SHOP_WEIGHTS = __itemsCfg.SHOP_ITEM_WEIGHTS;
 
 function pickWeighted(weights, excludeSet = null) {
   const entries = Object.entries(weights).filter(([k, w]) => w > 0 && (!excludeSet || !excludeSet.has(k)));

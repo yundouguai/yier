@@ -1,0 +1,177 @@
+{
+  "STAGE_ROUND_BUDGETS": [
+    12,
+    8,
+    8,
+    12
+  ],
+  "STAGE_CUM_TARGETS": [
+    12,
+    20,
+    28,
+    40
+  ],
+  "RANDOM_EVENT_ORDER": [
+    "koiTailwind",
+    "wishDirect",
+    "windBoost",
+    "luckyExtra",
+    "cityFireworks",
+    "gardenBox",
+    "swapPos",
+    "beeDetour",
+    "honeyNap",
+    "headwind",
+    "flightRest"
+  ],
+  "RANDOM_EVENT_DEFS": {
+    "headwind": {
+      "id": "headwind",
+      "name": "古城穿堂风",
+      "icon": "🍃",
+      "scope": "global",
+      "tendency": "brake",
+      "theme": "weather",
+      "durationRounds": 2,
+      "shortDesc": "全员外圈步数 -1（最低走 1 格）",
+      "codexHint": "全员外圈步数 -1（持续 2 轮）",
+      "accentColor": "#4f78c4",
+      "badgeText": "全局干扰"
+    },
+    "flightRest": {
+      "id": "flightRest",
+      "name": "仙鹤歇翅中",
+      "icon": "☁️",
+      "scope": "global",
+      "tendency": "brake",
+      "theme": "weather",
+      "durationRounds": 2,
+      "shortDesc": "4 条航线暂停直飞，落格改为同色跳",
+      "codexHint": "航线暂停直飞（持续 2 轮）",
+      "accentColor": "#5c72b8",
+      "badgeText": "全局干扰"
+    },
+    "koiTailwind": {
+      "id": "koiTailwind",
+      "name": "锦鲤衔风来",
+      "icon": "🎏",
+      "scope": "global",
+      "tendency": "boost",
+      "theme": "auspicious",
+      "durationRounds": 2,
+      "shortDesc": "全员外圈 +2，掷出 4/5/6 可起飞",
+      "codexHint": "全员外圈 +2 且 4/5/6 可起飞（持续 2 轮）",
+      "accentColor": "#e58e26",
+      "badgeText": "全局增益"
+    },
+    "wishDirect": {
+      "id": "wishDirect",
+      "name": "花灯许愿夜",
+      "icon": "🏮",
+      "scope": "global",
+      "tendency": "boost",
+      "theme": "auspicious",
+      "durationRounds": 2,
+      "shortDesc": "终点免反弹，外圈相遇友好借过",
+      "codexHint": "终点免反弹、外圈不踩人（持续 2 轮）",
+      "accentColor": "#e85d75",
+      "badgeText": "全局增益"
+    },
+    "beeDetour": {
+      "id": "beeDetour",
+      "name": "小黄蜂追追",
+      "icon": "🐝",
+      "scope": "personal",
+      "tendency": "brake",
+      "theme": "mischief",
+      "durationRounds": 0,
+      "shortDesc": "当前小熊（含整叠叠叠乐）慌乱后退 3 格（泡泡罩可挡）",
+      "codexHint": "触发小熊慌乱后退 3 格",
+      "accentColor": "#d99a26",
+      "badgeText": "个人整蛊"
+    },
+    "honeyNap": {
+      "id": "honeyNap",
+      "name": "一二宝的蜂蜜罐",
+      "icon": "🍯",
+      "scope": "personal",
+      "tendency": "brake",
+      "theme": "mischief",
+      "durationRounds": 0,
+      "shortDesc": "15 秒内在棋盘任意格子放置蜂蜜罐（持续 10 轮），踩中者下回合跳过投骰子",
+      "codexHint": "在棋盘任意格放蜂蜜罐（10轮），踩中下回合跳过",
+      "accentColor": "#c97b3e",
+      "badgeText": "棋盘整蛊"
+    },
+    "gardenBox": {
+      "id": "gardenBox",
+      "name": "灯笼百宝箱",
+      "icon": "🎁",
+      "scope": "personal",
+      "tendency": "fun",
+      "theme": "mischief",
+      "durationRounds": 0,
+      "shortDesc": "80% 获得随机道具卡，20% 摸出陈年旧靴子",
+      "codexHint": "80% 得道具 / 20% 摸空靴",
+      "accentColor": "#8f5cf6",
+      "badgeText": "个人随机"
+    },
+    "swapPos": {
+      "id": "swapPos",
+      "name": "星光乾坤移",
+      "icon": "✨",
+      "scope": "personal",
+      "tendency": "fun",
+      "theme": "mischief",
+      "durationRounds": 0,
+      "shortDesc": "与场上随机 1 只非终点区对手小熊互换位置（无目标时不触发）",
+      "codexHint": "与非终点区对手换位",
+      "accentColor": "#a855f7",
+      "badgeText": "个人随机"
+    },
+    "windBoost": {
+      "id": "windBoost",
+      "name": "清风踏云步",
+      "icon": "🌪️",
+      "scope": "personal",
+      "tendency": "boost",
+      "theme": "auspicious",
+      "durationRounds": 0,
+      "shortDesc": "当前小熊立刻乘风向前滑行 4 格",
+      "codexHint": "立刻向前滑行 4 格",
+      "accentColor": "#1f9d8b",
+      "badgeText": "个人增益"
+    },
+    "luckyExtra": {
+      "id": "luckyExtra",
+      "name": "吉星连掷令",
+      "icon": "🎲",
+      "scope": "personal",
+      "tendency": "boost",
+      "theme": "auspicious",
+      "durationRounds": 0,
+      "shortDesc": "立刻免费获得 1 次额外摇骰机会",
+      "codexHint": "免费再掷一次骰子",
+      "accentColor": "#e88b26",
+      "badgeText": "个人增益"
+    },
+    "cityFireworks": {
+      "id": "cityFireworks",
+      "name": "满城烟火起",
+      "icon": "🎆",
+      "scope": "global",
+      "tendency": "boost",
+      "theme": "festival",
+      "durationRounds": 99,
+      "shortDesc": "全员外圈 +2 格且终点免反弹",
+      "codexHint": "战局胶着时全员加速 +2 且终点免反弹",
+      "accentColor": "#e84d4d",
+      "badgeText": "全局增益"
+    }
+  },
+  "STEP_EXCLUSIVE_GLOBAL_EVENTS": [
+    "koiTailwind",
+    "headwind",
+    "cityFireworks"
+  ]
+}

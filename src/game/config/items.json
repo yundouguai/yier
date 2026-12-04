@@ -1,0 +1,126 @@
+{
+  "ITEM_ORDER": [
+    "sixDie",
+    "twinDice",
+    "refuel",
+    "shield",
+    "missile"
+  ],
+  "ITEM_DEFS": {
+    "sixDie": {
+      "type": "sixDie",
+      "name": "幸运草莓蛋糕",
+      "category": "attack",
+      "categoryLabel": "加速甜点",
+      "icon": "🍰",
+      "shortEffect": "下次必出 6 点",
+      "limitNote": "没有连投效果",
+      "desc": "下一次掷骰必定出 6 点。",
+      "accentColor": "#e85d75"
+    },
+    "twinDice": {
+      "type": "twinDice",
+      "name": "双倍珍珠奶茶",
+      "category": "attack",
+      "categoryLabel": "加速饮品",
+      "icon": "🧋",
+      "shortEffect": "同时掷两颗骰子",
+      "limitNote": "总和 ≥5 可起飞 · 无连投",
+      "desc": "同时掷两颗骰子，按点数之和前进。",
+      "accentColor": "#c97b3e"
+    },
+    "refuel": {
+      "type": "refuel",
+      "name": "再来一口小饼干",
+      "category": "attack",
+      "categoryLabel": "元气零食",
+      "icon": "🍪",
+      "shortEffect": "额外多一次投骰",
+      "limitNote": "连 6 仍计入上限",
+      "desc": "本回合移动后再额外投骰 1 次。",
+      "accentColor": "#d98a2b"
+    },
+    "shield": {
+      "type": "shield",
+      "name": "软绵绵泡泡罩",
+      "category": "counter",
+      "categoryLabel": "反制守护",
+      "icon": "🫧",
+      "shortEffect": "抵挡一次恶作剧或被踩",
+      "limitNote": "不可叠加 · 合体留 1 层",
+      "desc": "为场上小熊套盾，抵挡 1 次炸弹或被踩。",
+      "accentColor": "#3b9ae1"
+    },
+    "missile": {
+      "type": "missile",
+      "name": "奶油派炸弹",
+      "category": "attack",
+      "categoryLabel": "俏皮恶作剧",
+      "icon": "🥧",
+      "shortEffect": "敌方棋子后退 6 格",
+      "limitNote": "起点终点除外 · 最多退至起点",
+      "desc": "指定敌方小熊后退 6 格（叠叠乐整体同退）。",
+      "accentColor": "#9b6bff"
+    }
+  },
+  "GIFT_QUEST_ITEM_WEIGHTS": {
+    "0": {
+      "sixDie": 30,
+      "twinDice": 30,
+      "refuel": 30,
+      "shield": 10,
+      "missile": 0
+    },
+    "1": {
+      "sixDie": 28.333333333333332,
+      "twinDice": 28.333333333333332,
+      "refuel": 28.333333333333332,
+      "shield": 10,
+      "missile": 5
+    },
+    "2": {
+      "sixDie": 22.5,
+      "twinDice": 22.5,
+      "refuel": 22.5,
+      "shield": 22.5,
+      "missile": 10
+    },
+    "3": {
+      "sixDie": 18.75,
+      "twinDice": 18.75,
+      "refuel": 18.75,
+      "shield": 18.75,
+      "missile": 25
+    }
+  },
+  "SHOP_ITEM_WEIGHTS": {
+    "0": {
+      "sixDie": 25,
+      "twinDice": 25,
+      "refuel": 25,
+      "shield": 25,
+      "missile": 0
+    },
+    "1": {
+      "sixDie": 20,
+      "twinDice": 20,
+      "refuel": 20,
+      "shield": 20,
+      "missile": 20
+    },
+    "2": {
+      "sixDie": 20,
+      "twinDice": 20,
+      "refuel": 20,
+      "shield": 20,
+      "missile": 20
+    },
+    "3": {
+      "sixDie": 20,
+      "twinDice": 20,
+      "refuel": 20,
+      "shield": 20,
+      "missile": 20
+    }
+  }
+}

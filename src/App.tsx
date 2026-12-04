@@ -209,7 +209,7 @@ export default function App() {
           transitionWaitRef.current = false;
           const revealTid = window.setTimeout(() => {
             setMatchmaking((prev) => (prev ? { ...prev, closing: true } : null));
-            engineRef.current?.startMatch();
+            engineRef.current?.dispatch({ type: 'START_MATCH' });
             const doneTid = window.setTimeout(() => {
               setMatchmaking(null);
             }, 360);
@@ -288,7 +288,7 @@ export default function App() {
   const handleStartGame = useCallback(() => {
     if (draftLocalChars.length < 1 || draftLocalChars.length > 4) return;
     clearMatchTimers();
-    engineRef.current?.setPaused(false);
+    engineRef.current?.dispatch({ type: 'SET_PAUSED', paused: false });
     setSnap((prev) => ({ ...prev, paused: false }));
 
     if (draftLocalChars.length === 4) {
@@ -349,7 +349,7 @@ export default function App() {
   const handleReturnSetup = useCallback(() => {
     if (snap.phase !== 'idle' && snap.winnerPid === null) {
       setDraftLocalChars([...activeLocalChars]);
-      engineRef.current?.setPaused(true);
+      engineRef.current?.dispatch({ type: 'SET_PAUSED', paused: true });
       setShowSetup(true);
     } else {
       clearMatchTimers();
@@ -366,7 +366,7 @@ export default function App() {
     setDraftLocalChars([...activeLocalChars]);
     setDraftMapId(activeMapId);
     setShowSetup(false);
-    engineRef.current?.setPaused(false);
+    engineRef.current?.dispatch({ type: 'SET_PAUSED', paused: false });
   }, [activeLocalChars]);
 
   const handlePlayAgain = useCallback(() => {
@@ -389,7 +389,7 @@ export default function App() {
     } catch {
       // ignore storage errors
     }
-    engineRef.current?.setQuality(next);
+    engineRef.current?.dispatch({ type: 'SET_QUALITY', quality: next });
   }, []);
 
   const handleToggleMute = useCallback(() => {
@@ -401,33 +401,33 @@ export default function App() {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.repeat) return;
       if (e.key === 'v' || e.key === 'V') {
-        engineRef.current?.cycleCamMode();
+        engineRef.current?.dispatch({ type: 'CYCLE_CAM_MODE' });
         return;
       }
       if (e.key === 'r' || e.key === 'R') {
-        engineRef.current?.resetView();
+        engineRef.current?.dispatch({ type: 'RESET_VIEW' });
         return;
       }
       if (showSetup || matchmaking !== null) return;
       if (e.key === 'p' || e.key === 'P') {
-        engineRef.current?.togglePause();
+        engineRef.current?.dispatch({ type: 'TOGGLE_PAUSE' });
         return;
       }
       if (snap.paused || snap.winnerPid !== null) return;
 
       if (e.key === 'Escape' && snap.pendingItemTarget !== null) {
-        engineRef.current?.cancelItemTarget();
+        engineRef.current?.dispatch({ type: 'CANCEL_ITEM_TARGET' });
         return;
       }
 
       if (e.code === 'Space' || e.code === 'Enter') {
         e.preventDefault();
-        engineRef.current?.triggerActionPod();
+        engineRef.current?.dispatch({ type: 'TRIGGER_ACTION_POD' });
       } else if (
         snap.phase === 'awaitMove' &&
         ['1', '2', '3', '4'].includes(e.key)
       ) {
-        engineRef.current?.pickMovableIndex(Number(e.key) - 1);
+        engineRef.current?.dispatch({ type: 'PICK_MOVABLE_INDEX', index: Number(e.key) - 1 });
       }
     };
 
@@ -487,29 +487,29 @@ export default function App() {
           quality={quality}
           onToggleMute={handleToggleMute}
           onChangeQuality={handleChangeQuality}
-          onSetGmDie={(val) => engineRef.current?.setGmDie(val)}
-          onGmGrantItem={(item) => engineRef.current?.gmGrantItem(item)}
-          onGmClearItems={() => engineRef.current?.gmClearItems()}
-          onGmTeleportPlane={(pid, idx, pos) => engineRef.current?.gmTeleportPlane(pid, idx, pos)}
-          onGmTriggerRandomEvent={(evId) => engineRef.current?.gmTriggerRandomEvent(evId)}
-          onGmRespawnLanterns={() => engineRef.current?.gmRespawnLanterns()}
-          onGmSpawnLanternAhead={(kind, steps) => engineRef.current?.gmSpawnLanternAhead(kind, steps)}
-          onGmClearRandomEvent={() => engineRef.current?.gmClearRandomEvent()}
-          onGmTriggerFireworksGame={() => engineRef.current?.gmTriggerFireworksGame()}
-          onRollFireworksDice={(pid, useCake) => engineRef.current?.rollFireworksSeat(pid, useCake)}
-          onSetGmTimeOfDay={(tod) => engineRef.current?.setGmTimeOfDay(tod)}
-          onToggleGmAutoPlay={() => engineRef.current?.toggleGmAutoPlay()}
-          onSetGameSpeed={(speed, gmMode) => engineRef.current?.setGameSpeed(speed, gmMode)}
-          onActionPod={() => engineRef.current?.triggerActionPod()}
-          onUseItem={(item) => engineRef.current?.useItem(item)}
-          onPickItemTarget={(pid, idx) => engineRef.current?.pickItemTarget(pid, idx)}
-          onCancelItemTarget={() => engineRef.current?.cancelItemTarget()}
-          onPickShopItem={(item) => engineRef.current?.pickShopItem(item)}
-          onSetCamMode={(mode) => engineRef.current?.setCamMode(mode)}
-          onResetView={() => engineRef.current?.resetView()}
+          onSetGmDie={(val) => engineRef.current?.dispatch({ type: 'GM_SET_DIE', value: val })}
+          onGmGrantItem={(item) => engineRef.current?.dispatch({ type: 'GM_GRANT_ITEM', item })}
+          onGmClearItems={() => engineRef.current?.dispatch({ type: 'GM_CLEAR_ITEMS' })}
+          onGmTeleportPlane={(pid, idx, pos) => engineRef.current?.dispatch({ type: 'GM_TELEPORT_PLANE', pid, planeIdx: idx, pos })}
+          onGmTriggerRandomEvent={(evId) => engineRef.current?.dispatch({ type: 'GM_TRIGGER_RANDOM_EVENT', eventId: evId })}
+          onGmRespawnLanterns={() => engineRef.current?.dispatch({ type: 'GM_RESPAWN_LANTERNS' })}
+          onGmSpawnLanternAhead={(kind, steps) => engineRef.current?.dispatch({ type: 'GM_SPAWN_LANTERN_AHEAD', kind, steps })}
+          onGmClearRandomEvent={() => engineRef.current?.dispatch({ type: 'GM_CLEAR_RANDOM_EVENT' })}
+          onGmTriggerFireworksGame={() => engineRef.current?.dispatch({ type: 'GM_TRIGGER_FIREWORKS' })}
+          onRollFireworksDice={(pid, useCake) => engineRef.current?.dispatch({ type: 'ROLL_FIREWORKS_SEAT', pid, useCake })}
+          onSetGmTimeOfDay={(tod) => engineRef.current?.dispatch({ type: 'GM_SET_TIME_OF_DAY', timeOfDay: tod })}
+          onToggleGmAutoPlay={() => engineRef.current?.dispatch({ type: 'GM_TOGGLE_AUTO_PLAY' })}
+          onSetGameSpeed={(speed, gmMode) => engineRef.current?.dispatch({ type: 'SET_GAME_SPEED', speed, gmMode })}
+          onActionPod={() => engineRef.current?.dispatch({ type: 'TRIGGER_ACTION_POD' })}
+          onUseItem={(item) => engineRef.current?.dispatch({ type: 'USE_ITEM', item })}
+          onPickItemTarget={(pid, idx) => engineRef.current?.dispatch({ type: 'PICK_ITEM_TARGET', pid, planeIdx: idx })}
+          onCancelItemTarget={() => engineRef.current?.dispatch({ type: 'CANCEL_ITEM_TARGET' })}
+          onPickShopItem={(item) => engineRef.current?.dispatch({ type: 'PICK_SHOP_ITEM', item })}
+          onSetCamMode={(mode) => engineRef.current?.dispatch({ type: 'SET_CAM_MODE', mode })}
+          onResetView={() => engineRef.current?.dispatch({ type: 'RESET_VIEW' })}
           onReturnSetup={handleReturnSetup}
-          onTogglePause={() => engineRef.current?.togglePause()}
-          onHumanEmote={(pid) => engineRef.current?.reactToHumanEmote(pid)}
+          onTogglePause={() => engineRef.current?.dispatch({ type: 'TOGGLE_PAUSE' })}
+          onHumanEmote={(pid) => engineRef.current?.dispatch({ type: 'REACT_TO_HUMAN_EMOTE', pid })}
         />
       )}
 
@@ -534,7 +534,7 @@ export default function App() {
         matchmaking={matchmaking}
         allHumansFinishedPrompt={allHumansPrompt}
         onCancelMatchmaking={handleCancelMatchmaking}
-        onResume={() => engineRef.current?.togglePause()}
+        onResume={() => engineRef.current?.dispatch({ type: 'TOGGLE_PAUSE' })}
         onPlayAgain={handlePlayAgain}
         onReturnSetup={handleReturnSetup}
         onSpectate={() => {

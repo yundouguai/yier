@@ -1,7 +1,8 @@
-import { announceKillStreak, beep } from '../audio';
+import { pickUniqueShopOfferPure, resolveKillStreakInfo } from '../core/quest-rules';
 import {
   GIFT_QUEST_ITEM_WEIGHTS,
   ITEM_DEFS,
+  ITEM_ORDER,
   ItemType,
   SHOP_ITEM_WEIGHTS,
 } from '../constants';
@@ -19,17 +20,8 @@ export function recordTurnKillStreak(
   const killer = ctx.players[killerPid];
   if (!killer) return;
 
-  const map: Record<number, { title: string; cn: string; voice: string }> = {
-    2: { title: 'DOUBLE KILL!', cn: '双杀', voice: 'Double Kill!' },
-    3: { title: 'TRIPLE KILL!', cn: '三杀', voice: 'Triple Kill!' },
-    4: { title: 'QUADRA KILL!', cn: '四杀', voice: 'Quadra Kill!' },
-    5: { title: 'PENTA KILL!', cn: '五杀', voice: 'Penta Kill!' },
-  };
-  const info = map[kills] ?? {
-    title: 'LEGENDARY!',
-    cn: '超神暴走',
-    voice: 'Legendary!',
-  };
+  const info = resolveKillStreakInfo(kills);
+  if (!info) return;
 
   ctx.killBanner = {
     key: ++ctx.killBannerKey,
@@ -40,11 +32,19 @@ export function recordTurnKillStreak(
     playerCharKey: killer.key,
     playerColor: killer.uiColor,
   };
-  announceKillStreak(kills, info.voice);
+  ctx.eventQueue.emit({
+    type: 'KILL_STREAK_BANNER',
+    killerPid,
+    kills,
+    title: info.title,
+    cn: info.cn,
+    voice: info.voice,
+  });
+  ctx.audio.play('kill_streak', { kills, voiceText: info.voice });
   ctx.emitSnapshot();
-  if (ctx.killBannerTimer !== null) window.clearTimeout(ctx.killBannerTimer);
-  if (ctx.randomEventBannerTimer !== null) window.clearTimeout(ctx.randomEventBannerTimer);
-  ctx.killBannerTimer = window.setTimeout(() => {
+  if (ctx.killBannerTimer !== null) ctx.time.clearTimeout(ctx.killBannerTimer);
+  if (ctx.randomEventBannerTimer !== null) ctx.time.clearTimeout(ctx.randomEventBannerTimer);
+  ctx.killBannerTimer = ctx.time.setTimeout(() => {
     if (ctx.disposed) return;
     ctx.killBanner = null;
     ctx.emitSnapshot();
@@ -53,33 +53,8 @@ export function recordTurnKillStreak(
 
 export function pickUniqueShopOffer(ctx: EngineCtx, pid?: number): ItemType[] {
   const stage = ctx.getProgressStage();
-  const weights = SHOP_ITEM_WEIGHTS[stage];
-  const picked = new Set<ItemType>();
-  const offer: ItemType[] = [];
   const boostedMissile = pid !== undefined && ctx.isMegaStackMissileBoostActiveFor(pid);
-  // 进入阶段 3，商店三选一必定刷出奶油派炸弹
-  if (stage >= 3) {
-    picked.add('missile');
-    offer.push('missile');
-  } else if (boostedMissile) {
-    if (Math.random() < 0.5) {
-      picked.add('missile');
-      offer.push('missile');
-    } else {
-      // 精准控制商店出现奶油派炸弹的概率为 50%
-      picked.add('missile');
-    }
-  }
-  while (offer.length < 3) {
-    const next = ctx.pickWeightedItem(weights, picked);
-    picked.add(next);
-    offer.push(next);
-  }
-  for (let i = offer.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [offer[i], offer[j]] = [offer[j], offer[i]];
-  }
-  return offer;
+  return pickUniqueShopOfferPure(stage, SHOP_ITEM_WEIGHTS, ITEM_ORDER, boostedMissile, ctx.rng);
 }
 
 export function grantItem(ctx: EngineCtx, pid: number, item: ItemType): void {
@@ -94,7 +69,7 @@ export function grantRandomItem(ctx: EngineCtx, pid: number): ItemType {
   let item: ItemType;
   if (ctx.isMegaStackMissileBoostActiveFor(pid)) {
     item =
-      Math.random() < 0.5
+      ctx.rng.next() < 0.5
         ? 'missile'
         : ctx.pickWeightedItem(GIFT_QUEST_ITEM_WEIGHTS[stage], new Set<ItemType>(['missile']));
   } else {
@@ -129,7 +104,7 @@ export function recordRollQuest(ctx: EngineCtx, pid: number, faces: number[]): v
     const got = grantRandomItem(ctx, pid);
     const def = ITEM_DEFS[got];
     const pl = ctx.players[pid];
-    beep(820, 0.12, 'triangle', 0.14);
+    ctx.audio.play('beep', { freq: 820, dur: 0.12, wave: 'triangle', gain: 0.14 });
     ctx.setMsg(`🎯 ${pl.name} 完成「一二的馈赠」，获得 ${def.icon} ${def.name}！`, pl.uiColor);
     ctx.giftQuestEvent = {
       questType: 'gift',
@@ -140,8 +115,8 @@ export function recordRollQuest(ctx: EngineCtx, pid: number, faces: number[]): v
       item: got,
       key: ++ctx.giftQuestKey,
     };
-    if (ctx.giftQuestTimer !== null) window.clearTimeout(ctx.giftQuestTimer);
-    ctx.giftQuestTimer = window.setTimeout(() => {
+    if (ctx.giftQuestTimer !== null) ctx.time.clearTimeout(ctx.giftQuestTimer);
+    ctx.giftQuestTimer = ctx.time.setTimeout(() => {
       if (ctx.disposed) return;
       ctx.giftQuestEvent = null;
       ctx.emitSnapshot();
@@ -156,11 +131,11 @@ export function recordStompQuest(ctx: EngineCtx, victimPid: number, count = 1): 
   q.stomped += count;
   while (q.stomped >= 2) {
     q.stomped -= 2;
-    const reward: ItemType = Math.random() < 0.7 ? 'shield' : 'twinDice';
+    const reward: ItemType = ctx.rng.next() < 0.7 ? 'shield' : 'twinDice';
     grantItem(ctx, victimPid, reward);
     const def = ITEM_DEFS[reward];
     const pl = ctx.players[victimPid];
-    beep(720, 0.12, 'triangle', 0.14);
+    ctx.audio.play('beep', { freq: 720, dur: 0.12, wave: 'triangle', gain: 0.14 });
     ctx.setMsg(`${def.icon} ${pl.name} 触发「布布不烦恼」，任务奖励：${def.name} ×1！`, pl.uiColor);
     ctx.giftQuestEvent = {
       questType: 'bubu',
@@ -171,8 +146,8 @@ export function recordStompQuest(ctx: EngineCtx, victimPid: number, count = 1): 
       item: reward,
       key: ++ctx.giftQuestKey,
     };
-    if (ctx.giftQuestTimer !== null) window.clearTimeout(ctx.giftQuestTimer);
-    ctx.giftQuestTimer = window.setTimeout(() => {
+    if (ctx.giftQuestTimer !== null) ctx.time.clearTimeout(ctx.giftQuestTimer);
+    ctx.giftQuestTimer = ctx.time.setTimeout(() => {
       if (ctx.disposed) return;
       ctx.giftQuestEvent = null;
       ctx.emitSnapshot();
