@@ -9,6 +9,7 @@ export function isAudioMuted(): boolean {
 export function setAudioMuted(next: boolean): void {
   muted = next;
   if (muted) {
+    stopAllBgm();
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       try {
         window.speechSynthesis.cancel();
@@ -43,6 +44,8 @@ export function ensureAudio(): void {
   if (actx && actx.state === 'suspended') {
     actx.resume().catch(() => {});
   }
+  bgmUnlocked = true;
+  startBgmInstant();
 }
 
 function getNoiseBuffer(ctx: AudioContext): AudioBuffer {
@@ -302,6 +305,99 @@ export function sndBoatPoemChime(variant: 'scholar' | 'maiden' | 'meet' = 'meet'
     const t = i * 0.085;
     beep(f, 0.28, 'sine', 0.055, f * 0.998, t);
     beep(f * 2, 0.16, 'triangle', 0.018, undefined, t + 0.01);
+  });
+}
+
+// —— 四段式背景音乐（与 cocos 版一致：阶段 0/1/2/3 各一曲，切曲 3 秒交叉淡化）——
+
+const BGM_TRACKS = ['bgm', 'bgm-stage1', 'bgm-late', 'bgm-final'] as const;
+type BgmTrack = (typeof BGM_TRACKS)[number];
+const BGM_VOLUME = 0.35;
+const BGM_FADE_MS = 3000;
+let bgmUnlocked = false;
+let bgmTrack: BgmTrack = 'bgm';
+const bgmEls = new Map<BgmTrack, HTMLAudioElement>();
+const bgmFades = new Map<HTMLAudioElement, number>();
+
+function bgmElFor(track: BgmTrack): HTMLAudioElement {
+  let el = bgmEls.get(track);
+  if (!el) {
+    el = new Audio(`/audio/${track}.mp3`);
+    el.loop = true;
+    el.preload = 'auto';
+    el.volume = 0;
+    bgmEls.set(track, el);
+  }
+  return el;
+}
+
+function cancelBgmFade(el: HTMLAudioElement): void {
+  const id = bgmFades.get(el);
+  if (id !== undefined) {
+    cancelAnimationFrame(id);
+    bgmFades.delete(el);
+  }
+}
+
+function bgmFade(el: HTMLAudioElement, to: number, done?: () => void): void {
+  cancelBgmFade(el);
+  const from = el.volume;
+  const t0 = performance.now();
+  const step = () => {
+    const k = Math.min(1, (performance.now() - t0) / BGM_FADE_MS);
+    el.volume = from + (to - from) * k;
+    if (k < 1) {
+      bgmFades.set(el, requestAnimationFrame(step));
+    } else {
+      bgmFades.delete(el);
+      done?.();
+    }
+  };
+  bgmFades.set(el, requestAnimationFrame(step));
+}
+
+function trackForStage(stage: number): BgmTrack {
+  return stage >= 3 ? 'bgm-final' : stage >= 2 ? 'bgm-late' : stage >= 1 ? 'bgm-stage1' : 'bgm';
+}
+
+/** 立即以正常音量起播当前曲目（首次解锁/解除静音/回前台用，切曲才走淡化） */
+function startBgmInstant(): void {
+  if (muted || !bgmUnlocked) return;
+  const el = bgmElFor(bgmTrack);
+  if (!el.paused) return;
+  cancelBgmFade(el);
+  el.volume = BGM_VOLUME;
+  el.play().catch(() => {});
+}
+
+/** 当前曲淡入，其余正在播的曲子 3s 淡出后暂停 */
+function crossfadeBgm(): void {
+  BGM_TRACKS.forEach((t) => {
+    if (t === bgmTrack) return;
+    const el = bgmEls.get(t);
+    if (el && !el.paused) bgmFade(el, 0, () => el.pause());
+  });
+  const to = bgmElFor(bgmTrack);
+  cancelBgmFade(to);
+  to.volume = 0;
+  to.play()
+    .then(() => bgmFade(to, BGM_VOLUME))
+    .catch(() => {});
+}
+
+/** 进度阶段变化时切曲（阶段 0 → bgm，1 → bgm-stage1，2 → bgm-late，3+ → bgm-final） */
+export function setBgmStage(stage: number): void {
+  const want = trackForStage(stage);
+  if (want === bgmTrack) return;
+  bgmTrack = want;
+  if (muted || !bgmUnlocked) return;
+  crossfadeBgm();
+}
+
+function stopAllBgm(): void {
+  bgmEls.forEach((el) => {
+    cancelBgmFade(el);
+    el.pause();
   });
 }
 
