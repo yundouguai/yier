@@ -7,6 +7,7 @@ import {
   beep,
   announceKillStreak,
   playWeatherAmbientPulse,
+  setBgmStage,
   sndCap,
   sndHop,
   sndLanternEvent,
@@ -1048,6 +1049,9 @@ export class FlightChessEngine {
 
   public startMatch(): void {
     if (this.disposed || this.phase !== 'idle') return;
+    this.eventStage = 0;
+    this.stageRounds = 0;
+    setBgmStage(0);
     this.beginRollPhase(false);
     this.triggerOpeningTalentBubbles();
   }
@@ -4503,6 +4507,7 @@ export class FlightChessEngine {
             if (nextStage !== this.eventStage) {
               this.eventStage = nextStage;
               this.stageRounds = 0;
+              setBgmStage(nextStage);
               const fb = this.activeGlobalEvents.find((ev) => ev.isFallback);
               if (fb) {
                 fb.pendingEndInfo = {
