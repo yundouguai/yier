@@ -15,7 +15,8 @@
     "verify:cocos-core": "node scripts/verify-cocos-core.mjs",
     "sync:cocos": "node scripts/sync-to-cocos.mjs",
     "tables:build": "node scripts/compile-tables.mjs",
-    "tables:sync": "node scripts/sync-tables-all.mjs"
+    "tables:sync": "node scripts/sync-tables-all.mjs",
+    "tables:watch": "node scripts/watch-tables.mjs"
   },
   "dependencies": {
     "@chinese-fonts/dyh": "^3.0.0",
