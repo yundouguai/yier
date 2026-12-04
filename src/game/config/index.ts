@@ -87,3 +87,6 @@ export function setActiveGameConfig(next: GameConfig): void {
 }
 
 export const DEFAULT_GAME_CONFIG: GameConfig = activeConfig;
+
+export { CONFIG_HASH, GAME_TABLES } from './generated-tables';
+export type { GameTablesBundle } from './generated-tables';

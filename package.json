@@ -13,7 +13,9 @@
     "sim": "node scripts/sim100.mjs",
     "lint:core": "tsc -p tsconfig.core.json --noEmit",
     "verify:cocos-core": "node scripts/verify-cocos-core.mjs",
-    "sync:cocos": "node scripts/sync-to-cocos.mjs"
+    "sync:cocos": "node scripts/sync-to-cocos.mjs",
+    "tables:build": "node scripts/compile-tables.mjs",
+    "tables:sync": "node scripts/sync-tables-all.mjs"
   },
   "dependencies": {
     "@chinese-fonts/dyh": "^3.0.0",

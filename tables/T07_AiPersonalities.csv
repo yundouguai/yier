@@ -1,0 +1,5 @@
+personalityId,name,shopPriorityOrder,desc
+vengeful,记仇型,missile|shield|sixDie|refuel|twinDice,记小本本！被踩或被炸必记仇，优先导弹与追击报复
+chill,佛系型,shield|refuel|twinDice|sixDie|missile,随缘出行，偏爱护盾保平安，极少主动踩人与乱放导弹
+rusher,激进速通,sixDie|refuel|twinDice|missile|shield,只想最快通关！狂抢加速道具，挡路敌机一律踩回起点
+tactician,精算稳健,sixDie|missile|shield|twinDice|refuel,讲究收益与节奏，擅长叠机推进与精准打击领跑者

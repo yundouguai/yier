@@ -1,0 +1,12 @@
+eventId,name,theme,kind,weight,durationRounds,exclusiveGroup,shortDesc
+koiTailwind,锦鲤衔风来,auspicious,good,10,2,step_global,全员外圈 +2，掷出 4/5/6 可起飞
+wishDirect,花灯许愿夜,auspicious,good,10,2,,终点免反弹，外圈相遇友好借过
+windBoost,清风踏云步,auspicious,good,10,0,,当前小熊立刻乘风向前滑行 4 格
+luckyExtra,吉星连掷令,auspicious,good,10,0,,立刻免费获得 1 次额外摇骰机会
+cityFireworks,满城烟火起,festival,good,10,99,step_global,全员外圈 +2 格且终点免反弹
+gardenBox,灯笼百宝箱,mischief,random,10,0,,80% 获得随机道具卡，20% 摸出陈年旧靴子
+swapPos,星光乾坤移,mischief,random,10,0,,与场上随机 1 只非终点区对手小熊互换位置（无目标时不触发）
+beeDetour,小黄蜂追追,mischief,random,10,0,,当前小熊（含整叠叠叠乐）慌乱后退 3 格（泡泡罩可挡）
+honeyNap,一二宝的蜂蜜罐,mischief,random,10,0,,15 秒内在棋盘任意格子放置蜂蜜罐（持续 10 轮），踩中者下回合跳过投骰子
+headwind,古城穿堂风,weather,random,10,2,step_global,全员外圈步数 -1（最低走 1 格）
+flightRest,仙鹤歇翅中,weather,random,10,2,,4 条航线暂停直飞，落格改为同色跳
