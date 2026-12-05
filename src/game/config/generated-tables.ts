@@ -1,9 +1,9 @@
 /* eslint-disable */
 // 本文件由 yier/scripts/compile-tables.mjs 从 tables/T01..T08.csv 自动编译生成，请勿手工修改。
-export const CONFIG_HASH = '7da1d1246af0' as const;
+export const CONFIG_HASH = '657554baaac0' as const;
 
 export const GAME_TABLES = {
-  "configHash": "7da1d1246af0",
+  "configHash": "657554baaac0",
   "schemaVersion": 1,
   "globalRules": {
     "takeoffMinDie": 5,
@@ -606,7 +606,7 @@ export const GAME_TABLES = {
       "params": {
         "hits": 1
       },
-      "desc": "为场上小熊套盾，抵挡 1 次炸弹或被踩。"
+      "desc": "为场上非基地、非终点的小熊整叠套盾，抵挡一次踩踏、航线击落、导弹或小黄蜂；不阻止蜂蜜醉睡或换位。抹茶反震仅在外环被踩碎盾时触发。"
     },
     {
       "itemId": "missile",
@@ -777,7 +777,7 @@ export const GAME_TABLES = {
       "weight": 10,
       "durationRounds": 0,
       "exclusiveGroup": null,
-      "shortDesc": "15 秒内在棋盘任意格子放置蜂蜜罐（持续 10 轮），踩中者下回合跳过投骰子"
+      "shortDesc": "15 秒内在高亮合法格放置蜂蜜罐（持续 10 轮），踩中者下回合跳过投骰子"
     },
     {
       "eventId": "headwind",

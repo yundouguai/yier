@@ -98,8 +98,8 @@
       "tendency": "brake",
       "theme": "mischief",
       "durationRounds": 0,
-      "shortDesc": "15 秒内在棋盘任意格子放置蜂蜜罐（持续 10 轮），踩中者下回合跳过投骰子",
-      "codexHint": "在棋盘任意格放蜂蜜罐（10轮），踩中下回合跳过",
+      "shortDesc": "15 秒内在高亮合法格放置蜂蜜罐（持续 10 轮），踩中者下回合跳过投骰子",
+      "codexHint": "在高亮合法格放蜂蜜罐（10轮），踩中下回合跳过",
       "accentColor": "#c97b3e",
       "badgeText": "棋盘整蛊"
     },

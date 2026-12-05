@@ -2,5 +2,5 @@ itemId,name,category,consumeTiming,cancelable,targetMinPos,targetMaxPos,effectOp
 sixDie,幸运草莓蛋糕,attack,onRoll,true,0,0,FORCE_DIE,"{""die"": 6}",下一次掷骰必定出 6 点。
 twinDice,双倍珍珠奶茶,attack,onRoll,true,0,0,ROLL_TWO_DICE,"{""count"": 2}",同时掷两颗骰子，按点数之和前进。
 refuel,再来一口小饼干,attack,onRoll,true,0,0,EXTRA_ROLL,"{""rolls"": 1}",本回合移动后再额外投骰 1 次。
-shield,软绵绵泡泡罩,counter,onUse,false,0,55,GRANT_SHIELD,"{""hits"": 1}",为场上小熊套盾，抵挡 1 次炸弹或被踩。
+shield,软绵绵泡泡罩,counter,onUse,false,0,55,GRANT_SHIELD,"{""hits"": 1}",为场上非基地、非终点的小熊整叠套盾，抵挡一次踩踏、航线击落、导弹或小黄蜂；不阻止蜂蜜醉睡或换位。抹茶反震仅在外环被踩碎盾时触发。
 missile,奶油派炸弹,attack,onUse,false,1,55,MISSILE_STRIKE,"{""sendHome"": true}",指定敌方小熊后退 6 格（叠叠乐整体同退）。

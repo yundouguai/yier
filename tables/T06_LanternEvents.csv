@@ -7,6 +7,6 @@ cityFireworks,满城烟火起,festival,good,10,99,step_global,全员外圈 +2 �
 gardenBox,灯笼百宝箱,mischief,random,10,0,,80% 获得随机道具卡，20% 摸出陈年旧靴子
 swapPos,星光乾坤移,mischief,random,10,0,,与场上随机 1 只非终点区对手小熊互换位置（无目标时不触发）
 beeDetour,小黄蜂追追,mischief,random,10,0,,当前小熊（含整叠叠叠乐）慌乱后退 3 格（泡泡罩可挡）
-honeyNap,一二宝的蜂蜜罐,mischief,random,10,0,,15 秒内在棋盘任意格子放置蜂蜜罐（持续 10 轮），踩中者下回合跳过投骰子
+honeyNap,一二宝的蜂蜜罐,mischief,random,10,0,,15 秒内在高亮合法格放置蜂蜜罐（持续 10 轮），踩中者下回合跳过投骰子
 headwind,古城穿堂风,weather,random,10,2,step_global,全员外圈步数 -1（最低走 1 格）
 flightRest,仙鹤歇翅中,weather,random,10,2,,4 条航线暂停直飞，落格改为同色跳

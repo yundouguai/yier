@@ -393,7 +393,7 @@ export function waitForHoneyPotPlacement(
 
   const P = ctx.players[placerPid];
   ctx.setMsg(
-    `🍯 ${P?.name ?? '玩家'} 请在 15 秒内点击棋盘任意格子放置蜂蜜罐！`,
+    `🍯 ${P?.name ?? '玩家'} 请在 15 秒内点击高亮合法格放置蜂蜜罐！`,
     RANDOM_EVENT_DEFS.honeyNap.accentColor,
     4500,
   );
