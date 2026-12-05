@@ -108,7 +108,7 @@ export function startFireworksCoopGame(ctx: EngineCtx, onDone: () => void): void
   if (ctx.disposed || ctx.phase === 'over') return;
   if (!ctx.fireworksDiceRig) initFireworksDiceRig(ctx);
 
-  const targetSum = Math.min(22, ctx.players.length * 4 + 2);
+  const targetSum = 16;
   const prevCamPlane = ctx.camFollowPlane;
   const prevCamObj = ctx.camFollowObj;
   const prevCloseup = ctx.camFollowCloseup;
@@ -198,7 +198,7 @@ export function startFireworksCoopGame(ctx: EngineCtx, onDone: () => void): void
       const needed = ctx.fireworksState.targetSum - curSum;
       const cakes = ctx.playerItems[idx]?.sixDie ?? 0;
       const useCake =
-        cakes > 0 &&
+        cakes > 0 && needed > unrolledCount && needed <= unrolledCount * 6 &&
         (cakes >= 2 || needed / Math.max(1, unrolledCount) >= 4.2 || Math.random() < 0.42);
       rollFireworksSeat(ctx, idx, useCake);
     });

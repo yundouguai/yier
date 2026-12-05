@@ -473,14 +473,10 @@ export class FlightChessEngine {
     this.onSnapshot = onSnapshot;
     this.onContextLostCb = onContextLost;
 
-    const activeSeats = seats.filter((s) => s.on);
-    const chosen =
-      activeSeats.length >= 2 && activeSeats.length <= 4
-        ? activeSeats
-        : [
-            { on: true, char: 'yier' as const, type: 'human' as const },
-            { on: true, char: 'bubu' as const, type: 'ai' as const },
-          ];
+    const chosen: SeatConfig[] = seats.filter((seat) => seat.on).slice(0, 4);
+    if (!chosen.length) chosen.push({ on: true, char: 'yier', type: 'human' });
+    const characters = ['yier', 'bubu', 'mocha', 'haiyan'] as const;
+    while (chosen.length < 4) chosen.push({ on: true, char: characters[chosen.length], type: 'ai' });
 
     const slotIndices = SEAT_ORDER[chosen.length];
     const aiSeatsCount = chosen.filter((c) => c.type === 'ai').length;

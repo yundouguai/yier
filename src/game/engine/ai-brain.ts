@@ -210,12 +210,15 @@ export function simulateMoveOutcome(
   if (p.pos === -1) {
     return { pos: 0, ringStops: [] as number[], jump: false, fly: false, bounced: false };
   }
-  let np = p.pos + die;
-  let bounced = false;
-  if (np > HOME_END) {
-    np = HOME_END - (np - HOME_END);
-    bounced = true;
+  // Match the backend predictor and actual walk: reflect at both 56 and 51.
+  let np = p.pos, direction = 1, reachedEnd = false;
+  for (let step = 0; step < die; step++) {
+    if (np === HOME_END) direction = -1;
+    if (np === 51 && direction === -1) direction = 1;
+    np += direction;
+    reachedEnd ||= np === HOME_END;
   }
+  const bounced = reachedEnd && np !== HOME_END;
   if (np === HOME_END) {
     return { pos: HOME_END, ringStops: [] as number[], jump: false, fly: false, bounced };
   }
