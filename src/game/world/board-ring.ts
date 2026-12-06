@@ -23,6 +23,7 @@ import {
 } from '../textures';
 import { batchStaticGroup, mat } from './shared';
 import type { BoardTileKit, WorldBuildContext, WorldRefs } from './types';
+import {tagPlayerBoardMaterial} from './player-board-skins';
 
 export function buildBoardRingAndPaths(
   ctx: WorldBuildContext,
@@ -78,6 +79,7 @@ export function buildBoardRingAndPaths(
         roughness: P?.key === 'yier' || !P ? 0.66 : 0.58,
       });
       tileTopMatCache.set(key, m);
+      tagPlayerBoardMaterial(m,P,'tile');
     }
     return m;
   };
@@ -96,6 +98,7 @@ export function buildBoardRingAndPaths(
         roughness: P?.key === 'yier' || !P ? 0.66 : 0.58,
       });
       triTopMatCache.set(key, m);
+      tagPlayerBoardMaterial(m,P,'triangle');
     }
     return m;
   };
@@ -120,6 +123,7 @@ export function buildBoardRingAndPaths(
         polygonOffsetUnits: -1,
       });
       medallionMatCache.set(key, m);
+      tagPlayerBoardMaterial(m,P,'medallion');
     }
     return m;
   };
@@ -139,6 +143,7 @@ export function buildBoardRingAndPaths(
         polygonOffsetUnits: -1,
       });
       shopMedallionMatCache.set(P.key, m);
+      tagPlayerBoardMaterial(m,P,'shop');
     }
     return m;
   };
@@ -544,6 +549,7 @@ export function buildBoardRingAndPaths(
         }),
       );
       turnArrowMesh.position.set(t.cx, 0.123, t.cz);
+      tagPlayerBoardMaterial(turnArrowMesh.material,P,'line');
       turnArrowMesh.castShadow = true;
       turnArrowMesh.receiveShadow = true;
       scene.add(turnArrowMesh);
@@ -574,6 +580,7 @@ export function buildBoardRingAndPaths(
       lineMat,
     );
     line.computeLineDistances();
+    tagPlayerBoardMaterial(lineMat,P,'line');
     scene.add(line);
     flightRouteLines.push({ line, mat: lineMat, baseColor: lineOf(P) });
 
@@ -590,6 +597,7 @@ export function buildBoardRingAndPaths(
     takeoffTop.rotation.z = fyaw + Math.PI;
     takeoffTop.position.set(a[0], 0.124, a[1]);
     takeoffTop.receiveShadow = true;
+    tagPlayerBoardMaterial(takeoffTop.material,P,'flight-top');
     takeoffPadGroup.add(takeoffTop);
 
     const takeoffRim = new THREE.Mesh(
@@ -603,6 +611,7 @@ export function buildBoardRingAndPaths(
     takeoffRim.rotation.x = -Math.PI / 2;
     takeoffRim.position.set(a[0], 0.125, a[1]);
     takeoffPadGroup.add(takeoffRim);
+    tagPlayerBoardMaterial(takeoffRim.material,P,'line');
     scene.add(takeoffPadGroup);
 
     // 飞机起飞格心悬浮 3D 迷你小飞机（空置时沿航线方向悬停轻晃转桨，有小熊落入时平滑缩小让位零穿帮）
@@ -611,6 +620,16 @@ export function buildBoardRingAndPaths(
     hoverWrap.position.set(a[0], 0.50, a[1]);
     hoverWrap.rotation.y = fyaw;
     const miniPlane = makePlaneModel(lineOf(P), P.colorLight, anisotropy, true);
+    miniPlane.traverse(object=>{
+      if(!(object instanceof THREE.Mesh))return;
+      for(const material of Array.isArray(object.material)?object.material:[object.material]){
+        if(!(material instanceof THREE.MeshStandardMaterial))continue;
+        const color=material.color.getHex();
+        if(color===lineOf(P))tagPlayerBoardMaterial(material,P,'line');
+        else if(color===P.colorLight)tagPlayerBoardMaterial(material,P,'body-light');
+        else if(color===P.color)tagPlayerBoardMaterial(material,P,'body-color');
+      }
+    });
     miniPlane.scale.setScalar(0.48);
     miniPlane.rotation.x = -0.15;
     hoverWrap.add(miniPlane);
@@ -624,6 +643,7 @@ export function buildBoardRingAndPaths(
       depthWrite: false,
     });
     const hoverAura = new THREE.Mesh(new THREE.RingGeometry(0.24, 0.31, 28), hoverAuraMat);
+    tagPlayerBoardMaterial(hoverAuraMat,P,'line');
     hoverAura.rotation.x = -Math.PI / 2;
     hoverAura.position.set(a[0], 0.128, a[1]);
     scene.add(hoverAura);
@@ -649,6 +669,7 @@ export function buildBoardRingAndPaths(
     pPadTop.rotation.x = -Math.PI / 2;
     pPadTop.position.set(b[0], 0.124, b[1]);
     pPadTop.receiveShadow = true;
+    tagPlayerBoardMaterial(pPadTop.material,P,'landing');
     scene.add(pPadTop);
 
     const pPadRim = new THREE.Mesh(
@@ -660,6 +681,7 @@ export function buildBoardRingAndPaths(
       }),
     );
     pPadRim.rotation.x = -Math.PI / 2;
+    tagPlayerBoardMaterial(pPadRim.material,P,'line');
     pPadRim.position.set(b[0], 0.125, b[1]);
     scene.add(pPadRim);
   });
@@ -690,6 +712,7 @@ export function buildBoardRingAndPaths(
         );
         dangerMark.rotation.x = -Math.PI / 2;
         dangerMark.rotation.z = -(Math.PI / 2) * (P.slotId + 1);
+        Object.assign(dangerMark.userData,{playerSlot:P.slotId,playerStyle:'danger'});
         dangerMark.position.set(c[0], 0.1235, c[1]);
         dangerMark.receiveShadow = true;
         scene.add(dangerMark);

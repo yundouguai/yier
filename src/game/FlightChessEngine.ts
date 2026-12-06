@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { FONT_STACKS } from './fonts';
+import {createPlayerBoardSkin,type PlayerBoardStyle} from './world/player-board-skins';
 import {
   ensureAudio,
   beep,
@@ -144,6 +145,12 @@ function detectSoftwareGl(): boolean {
 }
 
 export class FlightChessEngine {
+  private readonly visualReview=import.meta.env.DEV&&new URLSearchParams(location.search).has('visualTime');
+  private readonly visualReviewPhase = (() => {
+    const query=new URLSearchParams(location.search),value=Number(query.get('visualFrame'));
+    return this.visualReview&&query.has('visualFrame')&&Number.isFinite(value)&&value>=0?value:null;
+  })();
+  private reviewWorldRoots:THREE.Object3D[]=[];
   private container: HTMLElement;
   private readonly mapId: MapId;
   private readonly mapConfig: MapConfig;
@@ -626,7 +633,13 @@ export class FlightChessEngine {
     this.scene.add(this.fillLight);
 
     // World & Pieces
-    this.world = buildWorldByMapId(this.mapId, this.scene, this.players, this.anisotropy);
+    const randomBeforeReview=Math.random;
+    const beforeReviewRoots=new Set(this.scene.children);
+    const reviewLayout=import.meta.env.DEV&&new URLSearchParams(window.location.search).has('visualTime');
+    if(reviewLayout){let seed=123456789;Math.random=()=>((seed=(1664525*seed+1013904223)>>>0)/4294967296);}
+    try {this.world = buildWorldByMapId(this.mapId, this.scene, this.players, this.anisotropy);}
+    finally {Math.random=randomBeforeReview;}
+    if(reviewLayout)this.reviewWorldRoots=this.scene.children.filter(root=>!beforeReviewRoots.has(root));
     this.applyQualitySettings();
     this.applyTimeOfDayLerp(1);
     if (this.world.boats[1]) this.world.boats[1].g.visible = false;
@@ -2379,6 +2392,84 @@ export class FlightChessEngine {
 
   public setGmTimeOfDay(tod: TimeOfDay): void {
     gmCommands.setGmTimeOfDay(this.ctx, tod);
+  }
+  public setReviewCamera(view:'overview'|'low'|'close'|'tree'='overview'):void {
+    this.setCamMode('free');
+    this.camGoalActive=false;this.camFollowPlane=null;this.camDualFocusActive=false;
+    this.camera.fov=42;this.camera.updateProjectionMatrix();
+    const position=view==='low'?[24,12,24]:view==='close'?[12,10,12]:view==='tree'?[4,5,6]:[20,24,20];
+    const target=view==='tree'?[0,2,12]:[0,0,0];
+    this.camera.position.set(position[0],position[1],position[2]);this.controls.target.set(target[0],target[1],target[2]);this.controls.update();
+  }
+
+  /** Development-only transfer of the original GPU's filtered HDR environment. */
+  public async reviewPieceAnimation(kind:string):Promise<void>{
+    if(!this.visualReview||this.phase==='moving'||this.itemBusy)return;
+    this.phase='moving';this.gameSpeed=1;this.paused=false;
+    for(const p of this.planes){p.pos=-1;p.shielded=false;p.animating=false;p.stompCount=0;bearRig.resetBearRig(p);}
+    const first=this.planesOf(0),other=this.planesOf(1);
+    if(kind==='boarding')first.slice(0,3).forEach(p=>{p.pos=18;});
+    if(kind==='stomp'){first[0].pos=8;other[0].pos=47;}
+    if(kind==='cream')other.slice(0,2).forEach(p=>{p.pos=12;});
+    if(kind==='huddle'){first.slice(0,2).forEach(p=>{p.pos=8;});other.slice(0,2).forEach(p=>{p.pos=47;});}
+    this.relayout();this.syncShieldVisuals();this.setReviewCamera('close');
+    try{
+      if(kind==='boarding'){
+        const stack=first.slice(0,3),from=this.posToCell(this.players[0],18),to=this.posToCell(this.players[0],30);
+        stack.forEach(p=>{p.animating=true;p.pos=30;});await this.flyAsPlane(stack,from,to,lineOf(this.players[0]),2200);
+      }else if(kind==='stomp')await this.captureAt(first[0]);
+      else if(kind==='cream')await this.fireMissile(0,other[0]);
+    }finally{this.phase='awaitRoll';this.relayout();this.emitSnapshot();}
+  }
+
+  public exportReviewEnvironment():void {
+    if(!import.meta.env.DEV)return;
+    const texture=this.envRT.texture;
+    const size=this.envRT.width,levels=texture.mipmaps.length;
+    const height=Array.from({length:levels},(_,i)=>size>>i).reduce((a,b)=>a+b,0);
+    const target=new THREE.WebGLRenderTarget(size*6,height,{type:THREE.FloatType,format:THREE.RGBAFormat,depthBuffer:false});
+    const material=new THREE.ShaderMaterial({
+      uniforms:{environment:{value:texture},faceSize:{value:size},levelCount:{value:levels}},
+      vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',
+      fragmentShader:`uniform samplerCube environment;uniform float faceSize;uniform int levelCount;
+      void main(){float y=gl_FragCoord.y;float s=faceSize;float level=0.;
+        for(int i=0;i<12;i++){if(i>=levelCount-1||y<s)break;y-=s;s*=.5;level+=1.;}
+        float face=floor(gl_FragCoord.x/s);vec2 uv=vec2(mod(gl_FragCoord.x,s),y)/s*2.-1.;
+        vec3 d=vec3(0.);if(face<1.)d=vec3(1.,-uv.y,-uv.x);else if(face<2.)d=vec3(-1.,-uv.y,uv.x);
+        else if(face<3.)d=vec3(uv.x,1.,uv.y);else if(face<4.)d=vec3(uv.x,-1.,-uv.y);
+        else if(face<5.)d=vec3(uv.x,-uv.y,1.);else if(face<6.)d=vec3(-uv.x,-uv.y,-1.);
+        if(face>=6.)gl_FragColor=vec4(0.);else gl_FragColor=textureLod(environment,normalize(d),level);
+      }`,depthTest:false,depthWrite:false,toneMapped:false,
+    });
+    const geometry=new THREE.PlaneGeometry(2,2),scene=new THREE.Scene();scene.add(new THREE.Mesh(geometry,material));
+    const before=this.renderer.getRenderTarget();
+    this.renderer.setRenderTarget(target);this.renderer.render(scene,new THREE.Camera());
+    const pixels=new Float32Array(target.width*height*4);this.renderer.readRenderTargetPixels(target,0,0,target.width,height,pixels);
+    this.renderer.setRenderTarget(before);
+    const data=Array.from(pixels,n=>THREE.DataUtils.toHalfFloat(n));
+    const blob=new Blob([JSON.stringify({size,levels,width:target.width,height,data})],{type:'application/json'});
+    const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='source-environment.json';a.click();
+    window.setTimeout(()=>URL.revokeObjectURL(url),1000);geometry.dispose();material.dispose();target.dispose();
+  }
+  public async exportReviewTextures():Promise<void>{
+    if(!import.meta.env.DEV)return;
+    const manifest=await fetch('/review-textures.json').then(r=>r.json()) as {name:string;rootIndex:number;childPath:number[];materialIndex:number;channel:string;skinStyle?:PlayerBoardStyle;character?:CharKey}[];
+    const textures=manifest.map(ref=>{
+      if(ref.skinStyle&&ref.character){
+        const skin=createPlayerBoardSkin(ref.skinStyle,{...CHARS[ref.character],...SLOTS[0],slotId:0,type:'human'},4);
+        const image=skin.map?.image as HTMLCanvasElement;
+        if(!image?.toDataURL)throw new Error('Missing board skin texture '+ref.name);
+        const png=image.toDataURL('image/png');skin.map?.dispose();return {name:ref.name,png};
+      }
+      let object=this.reviewWorldRoots[ref.rootIndex];for(const index of ref.childPath)object=object.children[index];
+      const mesh=object as THREE.Mesh;const material=(Array.isArray(mesh.material)?mesh.material[ref.materialIndex]:mesh.material) as THREE.MeshStandardMaterial;
+      let texture=material.map;
+      if(ref.channel==='earth'){const shader={uniforms:{},vertexShader:'',fragmentShader:''} as unknown as Parameters<THREE.Material['onBeforeCompile']>[0];material.onBeforeCompile(shader,this.renderer);texture=shader.uniforms.uEarthMap.value as THREE.Texture;}
+      const image=texture?.image as HTMLCanvasElement;if(!image?.toDataURL)throw new Error('Missing review texture '+ref.name);
+      return {name:ref.name,png:image.toDataURL('image/png')};
+    });
+    const atmosphere={fireflyBase:this.world.fireflyBase,fireflyOpacity:this.world.fireflyMat?.opacity,fireflySize:this.world.fireflyMat?.size,fireflyColor:this.world.fireflyMat?.color.getHex()};
+    const blob=new Blob([JSON.stringify({softwareGL:this.isSoftwareGl,quality:this.quality,textures,atmosphere})],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='source-textures.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
 
   public setGameSpeed(speed: number, gmMode = false): void {
@@ -5120,6 +5211,7 @@ export class FlightChessEngine {
 
   private applyTimeOfDayLerp(k: number): void {
     timeofday.applyTimeOfDayLerp(this.ctx, k);
+    if(this.visualReview){const picker=document.getElementById('visual-time-review');if(picker)picker.dataset.renderedTime=k>=1?this.timeOfDay:'';}
   }
 
   private stepFrame(): void {
@@ -5128,7 +5220,8 @@ export class FlightChessEngine {
       return;
     }
     const dt = Math.min(this.clock.getDelta(), 0.1);
-    const t = this.clock.elapsedTime;
+    const t = this.visualReviewPhase ?? this.clock.elapsedTime;
+    const environmentDt = this.visualReviewPhase === null ? dt : 0;
     this.frameCounter++;
 
     if (!this.paused && !this.isSoftwareGl && !this.renderer.shadowMap.autoUpdate) {
@@ -5149,15 +5242,17 @@ export class FlightChessEngine {
 
 
     if (!this.paused) {
-      this.timeMs += dt * 1000;
+      // visualFrame freezes environment particles, not dice/boarding/stomp tweens.
+      // Automatic timeout input is disabled separately on the review route.
+      this.timeMs += dt*1000;
       fxParticles.stepTimeOfDayBlend(this.ctx, dt);
-      worldLife.updateWorldEnvironmentAndTrees(this.ctx, dt, t);
+      worldLife.updateWorldEnvironmentAndTrees(this.ctx, environmentDt, t);
 
       if (t >= this.nextWeatherAudioAt) {
         playWeatherAmbientPulse(this.timeOfDay);
         this.nextWeatherAudioAt = t + (this.timeOfDay === 'evening' ? 5.2 : 6.8) + Math.random() * 4.5;
       }
-      if (this.deadline !== null && this.timeMs >= this.deadline && !this.itemBusy) {
+      if (!this.visualReview&&this.deadline !== null && this.timeMs >= this.deadline && !this.itemBusy) {
         this.deadline = null;
         if (this.phase === 'awaitRoll' && !this.isAI()) {
           if (this.pendingItemTarget !== null) {
@@ -5212,8 +5307,8 @@ export class FlightChessEngine {
 
       boardPieces.updateBoardPieces(this.ctx, t);
 
-      worldLife.updateWaterLotusWillowAndPetals(this.ctx, dt, t);
-      crittersBoats.updateMoatKoisAndDucks(this.ctx, dt, t);
+      worldLife.updateWaterLotusWillowAndPetals(this.ctx, environmentDt, t);
+      crittersBoats.updateMoatKoisAndDucks(this.ctx, environmentDt, t);
 
       worldLife.updateBoardVisualMarkers(this.ctx, dt, t);
       worldLife.updateCourtFencesPulse(this.ctx, t);

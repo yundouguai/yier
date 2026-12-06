@@ -12,6 +12,7 @@ import {
 } from '../textures';
 import { addBox, batchStaticGroup, mat } from './shared';
 import type { BoardTileKit, WorldBuildContext, WorldRefs } from './types';
+import {tagPlayerBoardMaterial} from './player-board-skins';
 
 export function buildCastleAndGates(ctx: WorldBuildContext): {
   skipStairGate: number;
@@ -407,6 +408,7 @@ export function buildCastleAndGates(ctx: WorldBuildContext): {
       }
     }
     const banMat = mat(P ? P.color : 0xb5aea0);
+    tagPlayerBoardMaterial(banMat,P,'body-color');
     (
       [
         [-sx * 0.61, 0, 0],
@@ -676,6 +678,7 @@ export function buildCourtyardsAndStartPads(
         metalness: 0.1,
       });
       P.base.forEach((b) => {
+        tagPlayerBoardMaterial(standRimMat,P,'line');
         const pad = new THREE.Mesh(
           new THREE.CylinderGeometry(0.41, 0.44, 0.034, 8),
           boxwoodStandMat,
@@ -742,6 +745,7 @@ export function buildCourtyardsAndStartPads(
       );
       startBase.position.set(lx, 0.104, lz);
       startBase.castShadow = true;
+      tagPlayerBoardMaterial(startBase.material,P,'takeoff-wood');
       startBase.receiveShadow = true;
       scene.add(startBase);
 
@@ -764,6 +768,7 @@ export function buildCourtyardsAndStartPads(
       startTop.rotation.z = Math.atan2(tx - lx, tz - lz);
       startTop.position.set(lx, 0.123, lz);
       startTop.receiveShadow = true;
+      tagPlayerBoardMaterial(startTop.material,P,'start');
       scene.add(startTop);
 
       // 优化起点方向指示：用平贴地面的精致立体导流箭头替代原先突兀的三角锥
@@ -802,6 +807,7 @@ export function buildCourtyardsAndStartPads(
         }),
       );
       stepArrow.rotation.y = Math.atan2(ux, uz);
+      tagPlayerBoardMaterial(stepArrow.material,P,'line');
       // 放置在启程台外缘与首格之间的中点偏外侧，避免与启程台圆环穿插
       const arrowDist = Math.min(dirLen * 0.56, 0.56);
       stepArrow.position.set(lx + ux * arrowDist, 0.118, lz + uz * arrowDist);
@@ -916,6 +922,7 @@ export function buildCenterAltarAndGoal(
         roughness: P?.key === 'yier' || !P ? 0.66 : 0.58,
       }),
     );
+    tagPlayerBoardMaterial(mesh.material,P,'goal');
     mesh.receiveShadow = true;
     scene.add(mesh);
   };
@@ -965,6 +972,7 @@ export function buildCenterAltarAndGoal(
       }),
     );
     sealRing.rotation.x = -Math.PI / 2;
+    tagPlayerBoardMaterial(sealRing.material,P,'final-line');
     sealRing.position.set(P.final[0], 0.1208, P.final[1]);
     scene.add(sealRing);
 

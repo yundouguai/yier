@@ -221,6 +221,26 @@ export default function App() {
         quality,
       );
       engineRef.current = engine;
+      const review=import.meta.env.DEV?new URLSearchParams(location.search).get('visualTime'):null;
+      if(review&&['morning','noon','afternoon','evening'].includes(review)){
+        document.getElementById('visual-time-review')?.remove();
+        const picker=document.createElement('select');picker.id='visual-time-review';picker.setAttribute('aria-label','视觉验收时段');picker.style.cssText='position:fixed;right:12px;top:58px;z-index:99999';
+        for(const [value,label] of [['morning','清晨'],['noon','中午'],['afternoon','傍晚'],['evening','夜晚']]){const option=document.createElement('option');option.value=value;option.textContent=label;picker.appendChild(option);}
+        picker.value=review;picker.onchange=()=>{engine?.setGmTimeOfDay(picker.value as 'morning'|'noon'|'afternoon'|'evening');engine?.setReviewCamera();};document.body.appendChild(picker);
+        document.getElementById('visual-environment-export')?.remove();
+        const exportEnv=document.createElement('button');exportEnv.id='visual-environment-export';exportEnv.textContent='导出原版环境反射';exportEnv.style.cssText='position:fixed;right:12px;top:84px;z-index:99999';exportEnv.onclick=()=>engine?.exportReviewEnvironment();document.body.appendChild(exportEnv);
+        document.getElementById('visual-texture-export')?.remove();
+        const exportTex=document.createElement('button');exportTex.id='visual-texture-export';exportTex.textContent='导出原版贴图';exportTex.style.cssText='position:fixed;right:12px;top:110px;z-index:99999';exportTex.onclick=()=>{void engine?.exportReviewTextures();};document.body.appendChild(exportTex);
+        document.getElementById('visual-camera-review')?.remove();
+        const cameraPicker=document.createElement('select');cameraPicker.id='visual-camera-review';cameraPicker.setAttribute('aria-label','视觉验收机位');cameraPicker.style.cssText='position:fixed;right:12px;top:136px;z-index:99999';
+        for(const [value,label] of [['overview','全景'],['low','低视角'],['close','棋盘近景'],['tree','爱心树近景']]){const option=document.createElement('option');option.value=value;option.textContent=label;cameraPicker.appendChild(option);}
+        cameraPicker.onchange=()=>engine?.setReviewCamera(cameraPicker.value as 'overview'|'low'|'close'|'tree');document.body.appendChild(cameraPicker);
+        document.getElementById('visual-piece-review')?.remove();
+        const scenarios=document.createElement('div');scenarios.id='visual-piece-review';scenarios.style.cssText='position:fixed;right:12px;top:162px;z-index:99999;display:flex;gap:4px';
+        for(const [kind,label] of [['boarding','逐只登机验收'],['stomp','踩踏验收'],['cream','奶油派验收'],['huddle','共格验收']]){const button=document.createElement('button');button.textContent=label;button.onclick=()=>{void engine?.reviewPieceAnimation(kind);};scenarios.appendChild(button);}document.body.appendChild(scenarios);
+        const timer=window.setTimeout(()=>{if(disposed||!engine)return;engine.setGmTimeOfDay(review as 'morning'|'noon'|'afternoon'|'evening');engine.setReviewCamera();},3500);
+        matchTimersRef.current.push(timer);
+      }
       (window as unknown as Record<string, unknown>).__gm = {
         triggerEvent: (id: Parameters<FlightChessEngine['gmTriggerRandomEvent']>[0]) =>
           engine?.gmTriggerRandomEvent(id),
@@ -236,6 +256,11 @@ export default function App() {
       disposed = true;
       engine?.dispose();
       engineRef.current = null;
+      document.getElementById('visual-time-review')?.remove();
+      document.getElementById('visual-environment-export')?.remove();
+      document.getElementById('visual-texture-export')?.remove();
+      document.getElementById('visual-camera-review')?.remove();
+      document.getElementById('visual-piece-review')?.remove();
     };
     // Re-create engine only when starting a new game session
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -261,6 +286,11 @@ export default function App() {
           personality: personalities[idx],
         })),
       ];
+      if(import.meta.env.DEV&&new URLSearchParams(location.search).has('visualTime')){
+        const requested=new URLSearchParams(location.search).get('visualCharacters')?.split(',');
+        const characters=(requested?.length===4&&requested.every(key=>key in CHARS)?requested:['yier','caomei','xiangyu','bubu']) as CharKey[];
+        nextSeats.splice(0,nextSeats.length,...characters.map(char=>({on:true,char,type:'human' as const})));
+      }
       setActiveMapId(draftMapId);
       setActiveLocalChars([...locals]);
       setActiveSeats(nextSeats);
