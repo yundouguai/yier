@@ -1,0 +1,9 @@
+poolType,stage,sixDie,twinDice,refuel,shield,missile,guaranteeItem
+gift,0,30,30,30,10,0,
+gift,1,28.3333,28.3333,28.3333,10,5,
+gift,2,22.5,22.5,22.5,22.5,10,
+gift,3,18.75,18.75,18.75,18.75,25,
+shop,0,25,25,25,25,0,
+shop,1,20,20,20,20,20,
+shop,2,20,20,20,20,20,
+shop,3,20,20,20,20,20,missile

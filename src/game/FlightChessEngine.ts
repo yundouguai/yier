@@ -1,3 +1,17 @@
+import { createWebAudioPort, createWebStoragePort, createWebTimePort } from './adapters';
+import {
+  PresentationEventQueue,
+  ReplayRecorder,
+  assertNever,
+  compareArrivalOrder as coreCompareArrivalOrder,
+  computePlanesStateHash,
+  computeProgressStage as coreComputeProgressStage,
+  createRng,
+  planeKey,
+} from './core';
+import type { GameCommand, IAudioPort, IRng, IStoragePort, ITimePort, ReplayLog } from './core';
+import { toPlaneState } from './pieces';
+import type { PlaneVisual } from './pieces';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -176,6 +190,15 @@ export class FlightChessEngine {
   private frameCounter = 0;
   private shadowInterval = 1;
   private anisotropy: number;
+
+  // P0–P2 Portable Core Services & Visual Registry
+  private readonly rng: IRng = createRng();
+  private readonly audio: IAudioPort = createWebAudioPort();
+  private readonly storage: IStoragePort = createWebStoragePort();
+  private readonly time: ITimePort = createWebTimePort();
+  private readonly eventQueue: PresentationEventQueue = new PresentationEventQueue();
+  private readonly planeVisuals: Map<string, PlaneVisual> = new Map();
+  private readonly replayRecorder: ReplayRecorder = new ReplayRecorder(this.rng.getSeed());
 
   private players: PlayerConfig[];
   private planes: PlaneData[] = [];
@@ -447,7 +470,7 @@ export class FlightChessEngine {
   private downXY: [number, number] | null = null;
   private diceHovered = false;
   private lastHoverRaycast = 0;
-  private nextGlobalCakeEatAt = 24 + Math.random() * 18;
+  private nextGlobalCakeEatAt = 24 + this.rng.next() * 18;
   private nextWeatherAudioAt = 4.5;
 
   private boundResize: () => void;
@@ -492,7 +515,7 @@ export class FlightChessEngine {
     );
     const otherPersonalities = AI_PERSONALITY_ORDER.filter((p) => p !== 'tactician');
     for (let i = otherPersonalities.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
+      const j = Math.floor(this.rng.next() * (i + 1));
       [otherPersonalities[i], otherPersonalities[j]] = [
         otherPersonalities[j],
         otherPersonalities[i],
@@ -503,7 +526,7 @@ export class FlightChessEngine {
         ? (['tactician', ...otherPersonalities.slice(0, Math.max(0, aiSeatsCount - 1))] as AiPersonality[])
         : ([...otherPersonalities, 'tactician'] as AiPersonality[]).slice(0, Math.max(1, aiSeatsCount));
     for (let i = fallbackPersonalities.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
+      const j = Math.floor(this.rng.next() * (i + 1));
       [fallbackPersonalities[i], fallbackPersonalities[j]] = [
         fallbackPersonalities[j],
         fallbackPersonalities[i],
@@ -523,7 +546,7 @@ export class FlightChessEngine {
     // 兜底保证至少 1 位 AI 为精算型
     const aiPlayers = this.players.filter((pl) => pl.type === 'ai');
     if (aiPlayers.length > 0 && !aiPlayers.some((pl) => pl.personality === 'tactician')) {
-      aiPlayers[Math.floor(Math.random() * aiPlayers.length)].personality = 'tactician';
+      aiPlayers[Math.floor(this.rng.next() * aiPlayers.length)].personality = 'tactician';
     }
     this.offenseScores = this.players.map(() => this.players.map(() => 0));
     this.playerTurnCount = this.players.map(() => 0);
@@ -656,7 +679,7 @@ export class FlightChessEngine {
       if (P.key === 'xiangyu') {
         const granted: ItemType[] = [];
         for (let k = 0; k < 2; k++) {
-          const it = ITEM_ORDER[Math.floor(Math.random() * ITEM_ORDER.length)];
+          const it = ITEM_ORDER[Math.floor(this.rng.next() * ITEM_ORDER.length)];
           this.playerItems[pid][it] = (this.playerItems[pid][it] ?? 0) + 1;
           granted.push(it);
         }
@@ -1141,7 +1164,7 @@ export class FlightChessEngine {
       if (allowed && this.mapConfig.enableCritterSpawns && this.world.critters.length < maxCritters) {
         if (kind === 'bird') {
           // 阶段 3 及之后天上飞鸟出现概率降低 50%
-          if (this.maxDoneStage < 3 || Math.random() < 0.5) {
+          if (this.maxDoneStage < 3 || this.rng.next() < 0.5) {
             const allowSeagullPerch = tod === 'noon' || tod === 'afternoon';
             this.world.spawnCritter?.('bird', { perch: allowSeagullPerch ? undefined : false });
           }
@@ -1974,7 +1997,7 @@ export class FlightChessEngine {
     this.clearHL();
     this.emitSnapshot();
 
-    const rocket = buildToyMissileMesh(lineOf(P));
+    const rocket = buildToyMissileMesh();
     const startVec = new THREE.Vector3(P.court[0] * 0.55, 1.4, P.court[1] * 0.55);
     const tc = this.posToCell(T, target.pos);
     const endVec = new THREE.Vector3(tc[0], 0.45, tc[1]);
@@ -2210,6 +2233,7 @@ export class FlightChessEngine {
   }
 
   public useItem(type: ItemType): void {
+    this.eventQueue.emit({ type: 'ITEM_USED', pid: this.turn, item: type });
     if (this.paused || this.disposed || this.itemBusy) return;
     if (this.phase !== 'awaitRoll' || this.isAI()) return;
     const inv = this.playerItems[this.turn];
@@ -2329,6 +2353,7 @@ export class FlightChessEngine {
   }
 
   public pickShopItem(item: ItemType): void {
+    if (this.shopPid !== null) { this.eventQueue.emit({ type: 'SHOP_PICKED', pid: this.shopPid, item }); }
     if (this.disposed || this.phase !== 'shopChoice' || this.shopPid === null) return;
     if (this.shopOffer && !this.shopOffer.includes(item)) return;
     ensureAudio();
@@ -2765,7 +2790,7 @@ export class FlightChessEngine {
           : turnNo === 3
             ? 2
             : 1;
-    return minFace + Math.floor(Math.random() * (7 - minFace));
+    return minFace + Math.floor(this.rng.next() * (7 - minFace));
   }
 
   private async animDice(die: number): Promise<void> {
@@ -2780,12 +2805,12 @@ export class FlightChessEngine {
     const sy = this.diceRig.dice.rotation.y;
     const sz = this.diceRig.dice.rotation.z;
     const [tx, ty, tz] = ORIENT[die];
-    const dirX = Math.random() < 0.5 ? 1 : -1;
-    const dirY = Math.random() < 0.5 ? 1 : -1;
-    const dirZ = Math.random() < 0.5 ? 1 : -1;
-    const turnsX = (5 + Math.floor(Math.random() * 2)) * Math.PI * 2 * dirX;
-    const turnsY = (4 + Math.floor(Math.random() * 2)) * Math.PI * 2 * dirY;
-    const turnsZ = (4 + Math.floor(Math.random() * 2)) * Math.PI * 2 * dirZ;
+    const dirX = this.rng.next() < 0.5 ? 1 : -1;
+    const dirY = this.rng.next() < 0.5 ? 1 : -1;
+    const dirZ = this.rng.next() < 0.5 ? 1 : -1;
+    const turnsX = (5 + Math.floor(this.rng.next() * 2)) * Math.PI * 2 * dirX;
+    const turnsY = (4 + Math.floor(this.rng.next() * 2)) * Math.PI * 2 * dirY;
+    const turnsZ = (4 + Math.floor(this.rng.next() * 2)) * Math.PI * 2 * dirZ;
     let lastHudTick = 0;
     await this.tween(1650, (t) => {
       const ease = 1 - Math.pow(1 - t, 3);
@@ -2795,7 +2820,7 @@ export class FlightChessEngine {
       this.diceRig.dice.position.y = DICE_REST_Y + Math.sin(t * Math.PI) * 1.45;
       if (t < 0.9 && t - lastHudTick > 0.06) {
         lastHudTick = t;
-        this.hudDieFace = 1 + ((this.hudDieFace + Math.floor(Math.random() * 5)) % 6);
+        this.hudDieFace = 1 + ((this.hudDieFace + Math.floor(this.rng.next() * 5)) % 6);
         this.emitSnapshot();
       }
     });
@@ -2827,13 +2852,13 @@ export class FlightChessEngine {
     const sz2 = dice2.rotation.z;
     const [tx1, ty1, tz1] = ORIENT[d1];
     const [tx2, ty2, tz2] = ORIENT[d2];
-    const dir = () => (Math.random() < 0.5 ? 1 : -1);
-    const tX1 = (5 + Math.floor(Math.random() * 2)) * Math.PI * 2 * dir();
-    const tY1 = (4 + Math.floor(Math.random() * 2)) * Math.PI * 2 * dir();
-    const tZ1 = (4 + Math.floor(Math.random() * 2)) * Math.PI * 2 * dir();
-    const tX2 = (5 + Math.floor(Math.random() * 2)) * Math.PI * 2 * dir();
-    const tY2 = (4 + Math.floor(Math.random() * 2)) * Math.PI * 2 * dir();
-    const tZ2 = (4 + Math.floor(Math.random() * 2)) * Math.PI * 2 * dir();
+    const dir = () => (this.rng.next() < 0.5 ? 1 : -1);
+    const tX1 = (5 + Math.floor(this.rng.next() * 2)) * Math.PI * 2 * dir();
+    const tY1 = (4 + Math.floor(this.rng.next() * 2)) * Math.PI * 2 * dir();
+    const tZ1 = (4 + Math.floor(this.rng.next() * 2)) * Math.PI * 2 * dir();
+    const tX2 = (5 + Math.floor(this.rng.next() * 2)) * Math.PI * 2 * dir();
+    const tY2 = (4 + Math.floor(this.rng.next() * 2)) * Math.PI * 2 * dir();
+    const tZ2 = (4 + Math.floor(this.rng.next() * 2)) * Math.PI * 2 * dir();
     const startX = dice.position.x;
 
     let lastHudTick = 0;
@@ -2857,7 +2882,7 @@ export class FlightChessEngine {
       );
       if (t < 0.9 && t - lastHudTick > 0.06) {
         lastHudTick = t;
-        this.hudDieFace = 1 + ((this.hudDieFace + Math.floor(Math.random() * 5)) % 6);
+        this.hudDieFace = 1 + ((this.hudDieFace + Math.floor(this.rng.next() * 5)) % 6);
         this.emitSnapshot();
       }
     });
@@ -4015,7 +4040,7 @@ export class FlightChessEngine {
       const c = this.posToCell(P, targetPos);
       const yaw = this.faceTravelDir(plane);
       const flipMode =
-        stack.length >= 2 ? (Math.random() < 0.5 ? 'spinLeft' : 'spinRight') : 'frontFlip';
+        stack.length >= 2 ? (this.rng.next() < 0.5 ? 'spinLeft' : 'spinRight') : 'frontFlip';
 
       const enemiesOnRing =
         targetPos >= 1 && targetPos <= 50 && !this.hasGlobalEvent('wishDirect')
@@ -5076,7 +5101,7 @@ export class FlightChessEngine {
         .map((pl, idx) => ({ pl, idx }))
         .filter((x) => x.pl.type === 'ai');
       if (aiWatchers.length > 0) {
-        const watcher = aiWatchers[Math.floor(Math.random() * aiWatchers.length)];
+        const watcher = aiWatchers[Math.floor(this.rng.next() * aiWatchers.length)];
         this.emitAiEmote(watcher.idx, 'watchHuman', 3400, undefined, {
           probMult: 0.9,
           delayMinMs: 2600,
@@ -5250,7 +5275,7 @@ export class FlightChessEngine {
 
       if (t >= this.nextWeatherAudioAt) {
         playWeatherAmbientPulse(this.timeOfDay);
-        this.nextWeatherAudioAt = t + (this.timeOfDay === 'evening' ? 5.2 : 6.8) + Math.random() * 4.5;
+        this.nextWeatherAudioAt = t + (this.timeOfDay === 'evening' ? 5.2 : 6.8) + this.rng.next() * 4.5;
       }
       if (!this.visualReview&&this.deadline !== null && this.timeMs >= this.deadline && !this.itemBusy) {
         this.deadline = null;
@@ -5278,7 +5303,7 @@ export class FlightChessEngine {
         this.honeyPotDeadline = null;
         const valid = Array.from(this.validHoneyPotRingSet);
         const randRing =
-          valid.length > 0 ? valid[Math.floor(Math.random() * valid.length)] : -1;
+          valid.length > 0 ? valid[Math.floor(this.rng.next() * valid.length)] : -1;
         this.resolveHoneyPotPlacement(randRing, true);
       }
       if (
@@ -5462,6 +5487,137 @@ export class FlightChessEngine {
     });
   }
 
+  /** P1: 获取演出事件队列，供外层播放器或回放录制器订阅 */
+  public getEventQueue(): PresentationEventQueue {
+    return this.eventQueue;
+  }
+
+  /** P0: 获取本局确定性随机种子 */
+  public getRngSeed(): number {
+    return this.rng.getSeed();
+  }
+
+  /** P1: 计算当前棋盘纯状态哈希，用于 Web 原型与 Cocos Creator 3.8.8 回放一致性校验 */
+  public getStateHash(): string {
+    return computePlanesStateHash(
+      this.planes.map((p) => toPlaneState(p)),
+      this.turn,
+      this.die,
+    );
+  }
+
+  /** P3: 统一指令入口（Web HUD 与 Cocos Creator 3.8.8 UI 共享同一份 GameCommand 契约） */
+  public dispatch(cmd: GameCommand): void {
+    switch (cmd.type) {
+      case 'START_MATCH':
+        this.startMatch();
+        break;
+      case 'TRIGGER_ACTION_POD':
+        this.triggerActionPod();
+        break;
+      case 'PICK_MOVABLE_INDEX':
+        this.pickMovableIndex(cmd.index);
+        break;
+      case 'USE_ITEM':
+        this.useItem(cmd.item);
+        break;
+      case 'CANCEL_ITEM_TARGET':
+        this.cancelItemTarget();
+        break;
+      case 'PICK_ITEM_TARGET':
+        this.pickItemTarget(cmd.pid, cmd.planeIdx);
+        break;
+      case 'PICK_SHOP_ITEM':
+        this.pickShopItem(cmd.item);
+        break;
+      case 'ROLL_FIREWORKS_SEAT':
+        this.rollFireworksSeat(cmd.pid, cmd.useCake);
+        break;
+      case 'REACT_TO_HUMAN_EMOTE':
+        this.reactToHumanEmote(cmd.pid);
+        break;
+      case 'TOGGLE_PAUSE':
+        this.togglePause();
+        break;
+      case 'SET_PAUSED':
+        this.setPaused(cmd.paused);
+        break;
+      case 'SET_GAME_SPEED':
+        this.setGameSpeed(cmd.speed, cmd.gmMode);
+        break;
+      case 'SET_QUALITY':
+        this.setQuality(cmd.quality);
+        break;
+      case 'SET_CAM_MODE':
+        this.setCamMode(cmd.mode);
+        break;
+      case 'CYCLE_CAM_MODE':
+        this.cycleCamMode();
+        break;
+      case 'RESET_VIEW':
+        this.resetView();
+        break;
+      case 'GM_SET_DIE':
+        this.setGmDie(cmd.value);
+        break;
+      case 'GM_GRANT_ITEM':
+        this.gmGrantItem(cmd.item);
+        break;
+      case 'GM_CLEAR_ITEMS':
+        this.gmClearItems();
+        break;
+      case 'GM_TELEPORT_PLANE':
+        this.gmTeleportPlane(cmd.pid, cmd.planeIdx, cmd.pos);
+        break;
+      case 'GM_SET_TIME_OF_DAY':
+        this.setGmTimeOfDay(cmd.timeOfDay);
+        break;
+      case 'GM_TOGGLE_AUTO_PLAY':
+        this.toggleGmAutoPlay();
+        break;
+      case 'GM_TRIGGER_FIREWORKS':
+        this.gmTriggerFireworksGame();
+        break;
+      case 'GM_TRIGGER_RANDOM_EVENT':
+        this.gmTriggerRandomEvent(cmd.eventId);
+        break;
+      case 'GM_RESPAWN_LANTERNS':
+        this.gmRespawnLanterns();
+        break;
+      case 'GM_SPAWN_LANTERN_AHEAD':
+        this.gmSpawnLanternAhead(cmd.kind, cmd.steps);
+        break;
+      case 'GM_CLEAR_RANDOM_EVENT':
+        this.gmClearRandomEvent();
+        break;
+      default:
+        assertNever(cmd, 'GameCommand');
+    }
+    this.replayRecorder.record(cmd, this.timeMs, this.getStateHash());
+  }
+
+  /** P3: 导出当前对局回放日志（[seed, GameCommand[], finalStateHash]） */
+  public exportReplayLog(): ReplayLog {
+    return this.replayRecorder.exportLog(this.getStateHash());
+  }
+
+  /** P3: 按录制指令流自动重放并比对终局 stateHash */
+  public async replayLog(
+    log: ReplayLog,
+    stepDelayMs = 120,
+  ): Promise<{ finalStateHash: string; matched: boolean | null }> {
+    for (let i = 0; i < log.entries.length; i++) {
+      if (this.disposed) break;
+      this.dispatch(log.entries[i].command);
+      if (stepDelayMs > 0) {
+        await this.sleepRaw(stepDelayMs);
+      }
+    }
+    const finalStateHash = this.getStateHash();
+    const matched = log.finalStateHash ? finalStateHash === log.finalStateHash : null;
+    return { finalStateHash, matched };
+  }
+
   public dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
@@ -5530,6 +5686,12 @@ export class FlightChessEngine {
   private createEngineCtx(): EngineCtx {
     const self = this;
     return {
+      get rng() { return self.rng; },
+      get audio() { return self.audio; },
+      get storage() { return self.storage; },
+      get time() { return self.time; },
+      get eventQueue() { return self.eventQueue; },
+      get planeVisuals() { return self.planeVisuals; },
       get container() { return self.container; },
       get mapConfig() { return self.mapConfig; },
       get renderer() { return self.renderer; },

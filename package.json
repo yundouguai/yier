@@ -8,9 +8,15 @@
     "build": "vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
-    "lint": "tsc --noEmit && node scripts/check-fonts.mjs",
+    "lint": "tsc --noEmit && tsc -p tsconfig.core.json --noEmit && node scripts/verify-cocos-core.mjs && node scripts/check-fonts.mjs",
     "lint:fonts": "node scripts/check-fonts.mjs",
-    "sim": "node scripts/sim100.mjs"
+    "sim": "node scripts/sim100.mjs",
+    "lint:core": "tsc -p tsconfig.core.json --noEmit",
+    "verify:cocos-core": "node scripts/verify-cocos-core.mjs",
+    "sync:cocos": "node scripts/sync-to-cocos.mjs",
+    "tables:build": "node scripts/compile-tables.mjs",
+    "tables:sync": "node scripts/sync-tables-all.mjs",
+    "tables:watch": "node scripts/watch-tables.mjs"
   },
   "dependencies": {
     "@chinese-fonts/dyh": "^3.0.0",

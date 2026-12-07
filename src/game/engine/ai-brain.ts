@@ -311,7 +311,7 @@ export async function aiTryUseItems(ctx: EngineCtx): Promise<boolean> {
       isLateStage &&
       (totalHeldItems >= 2 || maxAllDone >= 3)
     ) {
-      if (Math.random() < 0.88) {
+      if (ctx.rng.next() < 0.88) {
         ctx.chillSpreeActive[me] = true;
       }
     }
@@ -398,7 +398,7 @@ export async function aiTryUseItems(ctx: EngineCtx): Promise<boolean> {
       canFireThisTurn &&
       (best.finalCrisis
         ? personality === 'chill'
-          ? best.t.plane.pos >= 38 || Math.random() < 0.9
+          ? best.t.plane.pos >= 38 || ctx.rng.next() < 0.9
           : true
         : personality === 'vengeful'
           ? (best.threatCoeff >= 1.8 && best.t.plane.pos >= 10) ||
@@ -620,14 +620,14 @@ export async function aiTryUseItems(ctx: EngineCtx): Promise<boolean> {
           s6.flyOrThreatStomp ||
           onBoardCount === 0 ||
           sixHeld >= 1 ||
-          (activeBoard.some((p) => p.pos <= 48) && Math.random() < 0.85))
+          (activeBoard.some((p) => p.pos <= 48) && ctx.rng.next() < 0.85))
       ) {
         await useSixDie();
         return usedAnyItem;
       }
       if (
         inv.refuel > 0 &&
-        (escapeNeed || (activeBoard.length > 0 && (refuelHeld >= 1 || Math.random() < 0.82)))
+        (escapeNeed || (activeBoard.length > 0 && (refuelHeld >= 1 || ctx.rng.next() < 0.82)))
       ) {
         await useRefuel();
         return usedAnyItem;
@@ -637,7 +637,7 @@ export async function aiTryUseItems(ctx: EngineCtx): Promise<boolean> {
         !stwin.highOvershootRisk &&
         (stwin.shouldTakeoff ||
           escapeNeed ||
-          (activeBoard.some((p) => p.pos <= 45) && (twinHeld >= 1 || Math.random() < 0.8)))
+          (activeBoard.some((p) => p.pos <= 45) && (twinHeld >= 1 || ctx.rng.next() < 0.8)))
       ) {
         await useTwinDice();
         return usedAnyItem;
@@ -674,7 +674,7 @@ export async function aiTryUseItems(ctx: EngineCtx): Promise<boolean> {
         if (
           inv.refuel > 0 &&
           ((refuelHeld >= 1 && escapeNeed) ||
-            (refuelHeld >= 2 && activeBoard.some((p) => p.pos >= 18) && Math.random() < 0.5))
+            (refuelHeld >= 2 && activeBoard.some((p) => p.pos >= 18) && ctx.rng.next() < 0.5))
         ) {
           await useRefuel();
           return usedAnyItem;
@@ -685,7 +685,7 @@ export async function aiTryUseItems(ctx: EngineCtx): Promise<boolean> {
           ((twinHeld >= 1 && escapeNeed) ||
             (twinHeld >= 2 &&
               activeBoard.some((p) => p.pos >= 16 && p.pos <= 38) &&
-              Math.random() < 0.45))
+              ctx.rng.next() < 0.45))
         ) {
           await useTwinDice();
           return usedAnyItem;
@@ -919,7 +919,7 @@ export function aiPick(ctx: EngineCtx, cands: { plane: PlaneData }[]): { plane: 
       }
     }
 
-    s += Math.random() * 1.5;
+    s += ctx.rng.next() * 1.5;
     if (s > bs) {
       bs = s;
       best = c;

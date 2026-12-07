@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { sndLanternEvent } from '../audio';
+
 import { HOME_END, RANDOM_EVENT_DEFS, RING_TILES } from '../constants';
 import { PlaneData } from '../pieces';
 import { canvasFont } from '../fonts';
@@ -315,10 +315,10 @@ export function pickAiHoneyPotTile(
   validRings: number[],
 ): number {
   if (validRings.length === 0) return -1;
-  let bestRing = validRings[Math.floor(Math.random() * validRings.length)];
+  let bestRing = validRings[Math.floor(ctx.rng.next() * validRings.length)];
   let bestScore = -Infinity;
   for (const rIdx of validRings) {
-    let score = Math.random() * 0.4;
+    let score = ctx.rng.next() * 0.4;
     for (const p of ctx.planes) {
       if (p.pos < 0 || p.pos >= HOME_END) continue;
       const pPlayer = ctx.players[p.pid];
@@ -435,7 +435,7 @@ export function resolveHoneyPotPlacement(
   if (!ctx.disposed && ringIdx >= 0 && placerPid !== null && ctx.honeyPots.length < 2) {
     placeHoneyPotAt(ctx, ringIdx, placerPid, skipFirstTurnTick);
     const P = ctx.players[placerPid];
-    sndLanternEvent('mischief', 'honeyNap');
+    ctx.audio.play('lantern_random', { lanternTheme: 'mischief', lanternEventId: 'honeyNap' });
     ctx.setMsg(
       timedOut
         ? `⏱️ 超时未操作，${P?.name ?? ''} 的「一二宝的蜂蜜罐」已随机放置（持续 10 轮）！`
@@ -470,7 +470,7 @@ export async function checkHoneyPotLanding(
   const P = ctx.players[actorPlane.pid];
   const tile = RING_TILES[rIdx];
   if (tile) ctx.spawnHoneySplashFx(tile.cx, tile.cz);
-  sndLanternEvent('mischief', 'honeyNap');
+  ctx.audio.play('lantern_random', { lanternTheme: 'mischief', lanternEventId: 'honeyNap' });
   ctx.setMsg(
     `🍯 ${P.name} 踩中了「一二宝的蜂蜜罐」！陷入「蜂蜜醉昏昏」，下回合跳过投骰子！`,
     RANDOM_EVENT_DEFS.honeyNap.accentColor,

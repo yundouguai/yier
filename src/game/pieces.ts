@@ -1,3 +1,4 @@
+import type { PlaneState } from './core/types';
 import * as THREE from 'three';
 import { PlayerConfig, SLOTS, lineOf } from './constants';
 import {
@@ -34,18 +35,28 @@ export interface PlaneParts {
   rightRibbonTip?: THREE.Group;
 }
 
-export interface PlaneData {
-  pid: number;
-  idx: number;
-  pos: number;
-  animating: boolean;
-  phase: number;
-  shielded: boolean;
-  stompCount: number;
-  honeySleep?: boolean;
-  enteredSeq?: number;
+export interface PlaneVisual {
+  mesh: THREE.Group;
+  shieldMesh?: THREE.Group;
+}
+
+export interface PlaneData extends PlaneState {
   shieldMesh?: THREE.Group;
   mesh: THREE.Group;
+}
+
+export function toPlaneState(plane: PlaneData): PlaneState {
+  return {
+    pid: plane.pid,
+    idx: plane.idx,
+    pos: plane.pos,
+    animating: plane.animating,
+    phase: plane.phase,
+    shielded: plane.shielded,
+    stompCount: plane.stompCount,
+    honeySleep: plane.honeySleep,
+    enteredSeq: plane.enteredSeq,
+  };
 }
 
 function getPropDiscTex(anisotropy = 4): THREE.CanvasTexture {
@@ -1116,7 +1127,7 @@ export function buildTurnArrow(scene: THREE.Scene): THREE.Mesh {
   return turnArrow;
 }
 
-export function buildToyMissileMesh(accentColor: number): THREE.Group {
+export function buildToyMissileMesh(accentColor = 0xffd97d): THREE.Group {
   // 奶油派炸弹 3D 模型（银色锡纸托盘 + 蓬松奶油堆 + 红樱桃 + 奶油拖尾）
   const g = new THREE.Group();
 

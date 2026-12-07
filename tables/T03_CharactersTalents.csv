@@ -1,0 +1,7 @@
+charId,name,species,talentId,talentName,shortDesc,initialCharges,triggerHook,effectOp,paramsJson
+yier,奶白一二,panda,talent_yier,甜梦先发,开局自动派 1 只小熊直接站上 START 起点台，第 1 回合即可出圈前进。,1,onMatchStart,EXTRA_OPENING_ROLL,"{""charges"": 1}"
+caomei,草莓一二,panda,talent_caomei,元气蹦跳,本局前 2 次外圈移动若未落到己色格，自动补步至前方最近己色格并触发同色大跳（+4）。,2,onHop,BONUS_HOP_STEP,"{""extraSteps"": 1, ""charges"": 2}"
+xiangyu,香芋一二,panda,talent_xiangyu,星愿百宝袋,开局自动获得 2 张完全随机的道具卡（含蛋糕 / 奶茶 / 饼干 / 泡泡罩 / 奶油派炸弹）。,1,onMatchStart,GRANT_STARTER_ITEM,"{""charges"": 1}"
+bubu,焦糖布布,bear,talent_bubu,三盾守门,本局前 3 只从基地起飞的小熊，登上起点台时自动套上 1 层软绵绵泡泡罩。,2,onDefend,DOUBLE_SHIELD_GUARD,"{""charges"": 2}"
+mocha,抹茶布布,bear,talent_mocha,茶香反震,① 首熊起飞自带泡泡罩（限 1 次）；② 己方任意护盾被踩碎时，将踩踏方震退 3 格（全局常驻）。,2,onDefend,CAPTURE_RECOIL,"{""recoilSteps"": 3, ""charges"": 2}"
+haiyan,海盐布布,bear,talent_haiyan,顺风破蛋,己方第 1 只小熊到达终点入口及走廊（最后 6 格）时，直接顺风滑入终点完成归位（叠叠乐时仅 1 只进终点）。,2,onRoll,TAILWIND_TAKEOFF,"{""minDie"": 4, ""charges"": 2}"

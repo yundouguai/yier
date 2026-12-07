@@ -1,0 +1,15 @@
+key,zhCN,sfxId,cocosAssetPath
+sfx.beep,UI/提示通用短音效,beep,audio/sfx/beep.ogg
+sfx.roll,掷骰子摇晃与落地音,roll,audio/sfx/roll.ogg
+sfx.hop,棋子单步跳跃音（按步数升调）,hop,audio/sfx/hop.ogg
+sfx.capture,踩踏吃子撞击音,capture,audio/sfx/capture.ogg
+sfx.win,对局胜利号角,win,audio/sfx/win.ogg
+sfx.your_turn,轮到玩家行动提示音,your_turn,audio/sfx/your_turn.ogg
+sfx.weather_wind,天气事件：微风环境脉冲,weather_wind,audio/sfx/weather_wind.ogg
+sfx.weather_rain,天气事件：细雨环境脉冲,weather_rain,audio/sfx/weather_rain.ogg
+sfx.weather_snow,天气事件：飘雪环境脉冲,weather_snow,audio/sfx/weather_snow.ogg
+sfx.lantern_good,吉祥灯笼触发音效,lantern_good,audio/sfx/lantern_good.ogg
+sfx.lantern_random,奇遇灯笼触发音效,lantern_random,audio/sfx/lantern_random.ogg
+sfx.boat_poem_chime,护城河游船诗句风铃音,boat_poem_chime,audio/sfx/boat_poem_chime.ogg
+sfx.shield_break,护盾破碎音效,shield_break,audio/sfx/shield_break.ogg
+sfx.kill_streak,连杀播报音效/语音,kill_streak,audio/sfx/kill_streak.ogg

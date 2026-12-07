@@ -1,25 +1,23 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __cfgDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src/game/config');
+const __itemsCfg = JSON.parse(fs.readFileSync(path.join(__cfgDir, 'items.json'), 'utf-8'));
+const __boardCfg = JSON.parse(fs.readFileSync(path.join(__cfgDir, 'board.json'), 'utf-8'));
+
 // 无头百局模拟器：按当前《熊熊村 · 飞行棋大作战》完整规则统计各阶段回合数、拆散次数与胜率
 // 用法: node scripts/sim100.mjs [局数，默认500]
 
 const GAMES = Math.max(1, parseInt(process.argv[2] || '500', 10) || 500);
-const HOME_END = 56;
-const FLIGHT_FROM = 18;
-const FLIGHT_STEP = 12;
-const ITEM_ORDER = ['sixDie', 'twinDice', 'refuel', 'shield', 'missile'];
+const HOME_END = __boardCfg.HOME_END;
+const FLIGHT_FROM = __boardCfg.FLIGHT_FROM;
+const FLIGHT_STEP = __boardCfg.FLIGHT_STEP;
+const ITEM_ORDER = __itemsCfg.ITEM_ORDER;
 
-const GIFT_WEIGHTS = {
-  0: { sixDie: 30, twinDice: 30, refuel: 30, shield: 10, missile: 0 },
-  1: { sixDie: 85 / 3, twinDice: 85 / 3, refuel: 85 / 3, shield: 10, missile: 5 },
-  2: { sixDie: 22.5, twinDice: 22.5, refuel: 22.5, shield: 22.5, missile: 10 },
-  3: { sixDie: 18.75, twinDice: 18.75, refuel: 18.75, shield: 18.75, missile: 25 },
-};
+const GIFT_WEIGHTS = __itemsCfg.GIFT_QUEST_ITEM_WEIGHTS;
 
-const SHOP_WEIGHTS = {
-  0: { sixDie: 25, twinDice: 25, refuel: 25, shield: 25, missile: 0 },
-  1: { sixDie: 20, twinDice: 20, refuel: 20, shield: 20, missile: 20 },
-  2: { sixDie: 20, twinDice: 20, refuel: 20, shield: 20, missile: 20 },
-  3: { sixDie: 20, twinDice: 20, refuel: 20, shield: 20, missile: 20 },
-};
+const SHOP_WEIGHTS = __itemsCfg.SHOP_ITEM_WEIGHTS;
 
 function pickWeighted(weights, exclude = null) {
   const cands = ITEM_ORDER.filter((it) => (!exclude || !exclude.has(it)) && weights[it] > 0);

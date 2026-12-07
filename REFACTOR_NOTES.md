@@ -74,3 +74,14 @@
 - **G3 (Static import & cycle scan)**: PASS (0 boundary violations, 0 circular dependencies)
 - **G4 (`npm run build` / `vite build`)**: PASS
 - **G5 (Dev server HTTP 200 check on port 3000)**: PASS
+
+---
+
+# Portability Refactor Notes (v4 · Cocos Creator 3.8.8, P0–P4)
+
+## Completed Phases
+- **P0 (Data & RNG & Pure State)**: Extracted `board.json`, `characters.json`, `items.json`, `lanterns.json` under `src/game/config/` with injectable `GameConfig`; unified `scripts/sim100.mjs` & `scripts/sim_talents500.mjs` to load shared JSON (fixing stage-0 shop weight drift); introduced `SeededRNG` (`src/game/core/rng.ts`) and decoupled pure `PlaneState` from Three.js `PlaneVisual`.
+- **P1 (Pure Core & PresentationEvent Stream)**: Created `src/game/core/` + `tsconfig.core.json` strictly matching Cocos Creator 3.8.8 (`ES2015`, `isolatedModules: true`, zero `DOM`/`three`/`node:` deps, explicit `export type`); added 28-variant `PresentationEvent` + `assertNever` + `PresentationEventQueue` and pure rule modules (`board-rules`, `quest-rules`, `honey-pot-rules`, `fireworks-rules`, `lantern-rules`).
+- **P2 (Platform Ports & Asset Manifest)**: Added `IAudioPort` (`SfxId`), `IStoragePort`, `ITimePort` and Web adapters (`src/game/adapters/`); generated `src/game/config/asset-manifest.json` & `ASSET_MIGRATION_MANIFEST.md`.
+- **P3 (Unified Command Protocol & Replay)**: Added 27-variant `GameCommand` + `ReplayRecorder` (`src/game/core/commands.ts`); wired `FlightChessEngine.dispatch(cmd)` + `exportReplayLog()` + `getStateHash()`; migrated all 33 UI interactions in `src/App.tsx` to `dispatch(GameCommand)`.
+- **P4 (Cocos Creator 3.8.8 Sync CLI & Client Skeleton)**: Added `scripts/verify-cocos-core.mjs`, `scripts/sync-to-cocos.mjs`, and drop-in `cocos-skeleton/` (`CocosAudioPort`, `CocosStoragePort`, `CocosTimePort`, `CocosBoardView`, `CocosEventPlayer`, `CocosMatchBootstrap`, `import-map.json`, `README_COCOS_388.md`).

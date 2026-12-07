@@ -1,0 +1,277 @@
+{
+  "targetEngine": "Cocos Creator 3.8.8",
+  "animatedGifsToReplace": [
+    {
+      "sourcePath": "public/assets/bubu_gift_box.gif",
+      "staticFallback": "public/assets/bubu_gift_box.webp",
+      "cocosTargetFormat": "SpriteFrame 序列帧图集（AutoAtlas）或 Spine 4.2",
+      "reason": "Cocos Creator 3.8.8 不原生支持 GIF 动图解码播放"
+    },
+    {
+      "sourcePath": "public/assets/item_missile.gif",
+      "staticFallback": "public/assets/item_missile.webp",
+      "cocosTargetFormat": "SpriteFrame 序列帧图集（AutoAtlas）或 Spine 4.2",
+      "reason": "Cocos Creator 3.8.8 不原生支持 GIF 动图解码播放"
+    },
+    {
+      "sourcePath": "public/assets/item_refuel.gif",
+      "staticFallback": "public/assets/item_refuel.webp",
+      "cocosTargetFormat": "SpriteFrame 序列帧图集（AutoAtlas）或 Spine 4.2",
+      "reason": "Cocos Creator 3.8.8 不原生支持 GIF 动图解码播放"
+    },
+    {
+      "sourcePath": "public/assets/item_shield.gif",
+      "staticFallback": "public/assets/item_shield.webp",
+      "cocosTargetFormat": "SpriteFrame 序列帧图集（AutoAtlas）或 Spine 4.2",
+      "reason": "Cocos Creator 3.8.8 不原生支持 GIF 动图解码播放"
+    },
+    {
+      "sourcePath": "public/assets/item_sixDie.gif",
+      "staticFallback": "public/assets/item_sixDie.webp",
+      "cocosTargetFormat": "SpriteFrame 序列帧图集（AutoAtlas）或 Spine 4.2",
+      "reason": "Cocos Creator 3.8.8 不原生支持 GIF 动图解码播放"
+    },
+    {
+      "sourcePath": "public/assets/item_twinDice.gif",
+      "staticFallback": "public/assets/item_twinDice.webp",
+      "cocosTargetFormat": "SpriteFrame 序列帧图集（AutoAtlas）或 Spine 4.2",
+      "reason": "Cocos Creator 3.8.8 不原生支持 GIF 动图解码播放"
+    },
+    {
+      "sourcePath": "public/assets/yier_gift_box.gif",
+      "staticFallback": "public/assets/yier_gift_box.webp",
+      "cocosTargetFormat": "SpriteFrame 序列帧图集（AutoAtlas）或 Spine 4.2",
+      "reason": "Cocos Creator 3.8.8 不原生支持 GIF 动图解码播放"
+    }
+  ],
+  "proceduralTexturesToBake": [
+    {
+      "factory": "createGrassTexture",
+      "sourceFile": "src/game/textures.ts",
+      "suggestedAssetKey": "textures/grass.png",
+      "cocosTargetFormat": "静态 PNG + AutoAtlas / 材质贴图"
+    },
+    {
+      "factory": "createMoatTexture",
+      "sourceFile": "src/game/textures.ts",
+      "suggestedAssetKey": "textures/moat.png",
+      "cocosTargetFormat": "静态 PNG + AutoAtlas / 材质贴图"
+    },
+    {
+      "factory": "createRiverbedTexture",
+      "sourceFile": "src/game/textures.ts",
+      "suggestedAssetKey": "textures/riverbed.png",
+      "cocosTargetFormat": "静态 PNG + AutoAtlas / 材质贴图"
+    },
+    {
+      "factory": "createShoreEarthTexture",
+      "sourceFile": "src/game/textures.ts",
+      "suggestedAssetKey": "textures/shoreearth.png",
+      "cocosTargetFormat": "静态 PNG + AutoAtlas / 材质贴图"
+    },
+    {
+      "factory": "createBrickBankTexture",
+      "sourceFile": "src/game/textures.ts",
+      "suggestedAssetKey": "textures/brickbank.png",
+      "cocosTargetFormat": "静态 PNG + AutoAtlas / 材质贴图"
+    },
+    {
+      "factory": "createStoneDeckTexture",
+      "sourceFile": "src/game/textures.ts",
+      "suggestedAssetKey": "textures/stonedeck.png",
+      "cocosTargetFormat": "静态 PNG + AutoAtlas / 材质贴图"
+    },
+    {
+      "factory": "createWallBrickTexture",
+      "sourceFile": "src/game/textures.ts",
+      "suggestedAssetKey": "textures/wallbrick.png",
+      "cocosTargetFormat": "静态 PNG + AutoAtlas / 材质贴图"
+    },
+    {
+      "factory": "createCourtyardGrassTexture",
+      "sourceFile": "src/game/textures.ts",
+      "suggestedAssetKey": "textures/courtyardgrass.png",
+      "cocosTargetFormat": "静态 PNG + AutoAtlas / 材质贴图"
+    },
+    {
+      "factory": "createHardwoodFrameTexture",
+      "sourceFile": "src/game/textures.ts",
+      "suggestedAssetKey": "textures/hardwoodframe.png",
+      "cocosTargetFormat": "静态 PNG + AutoAtlas / 材质贴图"
+    },
+    {
+      "factory": "createAncientTileTexture",
+      "sourceFile": "src/game/textures.ts",
+      "suggestedAssetKey": "textures/ancienttile.png",
+      "cocosTargetFormat": "静态 PNG + AutoAtlas / 材质贴图"
+    },
+    {
+      "factory": "createCellMedallionTexture",
+      "sourceFile": "src/game/textures.ts",
+      "suggestedAssetKey": "textures/cellmedallion.png",
+      "cocosTargetFormat": "静态 PNG + AutoAtlas / 材质贴图"
+    },
+    {
+      "factory": "createGoalTriangleTexture",
+      "sourceFile": "src/game/textures.ts",
+      "suggestedAssetKey": "textures/goaltriangle.png",
+      "cocosTargetFormat": "静态 PNG + AutoAtlas / 材质贴图"
+    },
+    {
+      "factory": "createDiceAltarTexture",
+      "sourceFile": "src/game/textures.ts",
+      "suggestedAssetKey": "textures/dicealtar.png",
+      "cocosTargetFormat": "静态 PNG + AutoAtlas / 材质贴图"
+    },
+    {
+      "factory": "createStartPadTexture",
+      "sourceFile": "src/game/textures.ts",
+      "suggestedAssetKey": "textures/startpad.png",
+      "cocosTargetFormat": "静态 PNG + AutoAtlas / 材质贴图"
+    },
+    {
+      "factory": "createHeadFaceTexture",
+      "sourceFile": "src/game/textures.ts",
+      "suggestedAssetKey": "textures/headface.png",
+      "cocosTargetFormat": "静态 PNG + AutoAtlas / 材质贴图"
+    },
+    {
+      "factory": "createDiceFaceTexture",
+      "sourceFile": "src/game/textures.ts",
+      "suggestedAssetKey": "textures/diceface.png",
+      "cocosTargetFormat": "静态 PNG + AutoAtlas / 材质贴图"
+    },
+    {
+      "factory": "createNumberBadgeTexture",
+      "sourceFile": "src/game/textures.ts",
+      "suggestedAssetKey": "textures/numberbadge.png",
+      "cocosTargetFormat": "静态 PNG + AutoAtlas / 材质贴图"
+    },
+    {
+      "factory": "createGatePlaqueTexture",
+      "sourceFile": "src/game/textures.ts",
+      "suggestedAssetKey": "textures/gateplaque.png",
+      "cocosTargetFormat": "静态 PNG + AutoAtlas / 材质贴图"
+    },
+    {
+      "factory": "createWakeTexture",
+      "sourceFile": "src/game/textures.ts",
+      "suggestedAssetKey": "textures/wake.png",
+      "cocosTargetFormat": "静态 PNG + AutoAtlas / 材质贴图"
+    },
+    {
+      "factory": "createWaterNormalTexture",
+      "sourceFile": "src/game/textures.ts",
+      "suggestedAssetKey": "textures/waternormal.png",
+      "cocosTargetFormat": "静态 PNG + AutoAtlas / 材质贴图"
+    },
+    {
+      "factory": "createHullFoamTexture",
+      "sourceFile": "src/game/textures.ts",
+      "suggestedAssetKey": "textures/hullfoam.png",
+      "cocosTargetFormat": "静态 PNG + AutoAtlas / 材质贴图"
+    },
+    {
+      "factory": "createPropellerDiscTexture",
+      "sourceFile": "src/game/textures.ts",
+      "suggestedAssetKey": "textures/propellerdisc.png",
+      "cocosTargetFormat": "静态 PNG + AutoAtlas / 材质贴图"
+    },
+    {
+      "factory": "createLandingPadTexture",
+      "sourceFile": "src/game/textures.ts",
+      "suggestedAssetKey": "textures/landingpad.png",
+      "cocosTargetFormat": "静态 PNG + AutoAtlas / 材质贴图"
+    },
+    {
+      "factory": "createCrossDangerTexture",
+      "sourceFile": "src/game/textures.ts",
+      "suggestedAssetKey": "textures/crossdanger.png",
+      "cocosTargetFormat": "静态 PNG + AutoAtlas / 材质贴图"
+    },
+    {
+      "factory": "createShopMedallionTexture",
+      "sourceFile": "src/game/textures.ts",
+      "suggestedAssetKey": "textures/shopmedallion.png",
+      "cocosTargetFormat": "静态 PNG + AutoAtlas / 材质贴图"
+    },
+    {
+      "factory": "createFlightTakeoffTexture",
+      "sourceFile": "src/game/textures.ts",
+      "suggestedAssetKey": "textures/flighttakeoff.png",
+      "cocosTargetFormat": "静态 PNG + AutoAtlas / 材质贴图"
+    }
+  ],
+  "semanticAudioClips": [
+    {
+      "sfxId": "beep",
+      "description": "UI/提示通用短音效",
+      "suggestedCocosAsset": "audio/sfx/beep.ogg"
+    },
+    {
+      "sfxId": "roll",
+      "description": "掷骰子摇晃与落地音",
+      "suggestedCocosAsset": "audio/sfx/roll.ogg"
+    },
+    {
+      "sfxId": "hop",
+      "description": "棋子单步跳跃音（按步数升调）",
+      "suggestedCocosAsset": "audio/sfx/hop.ogg"
+    },
+    {
+      "sfxId": "capture",
+      "description": "踩踏吃子撞击音",
+      "suggestedCocosAsset": "audio/sfx/capture.ogg"
+    },
+    {
+      "sfxId": "win",
+      "description": "对局胜利号角",
+      "suggestedCocosAsset": "audio/sfx/win.ogg"
+    },
+    {
+      "sfxId": "your_turn",
+      "description": "轮到玩家行动提示音",
+      "suggestedCocosAsset": "audio/sfx/your_turn.ogg"
+    },
+    {
+      "sfxId": "weather_wind",
+      "description": "天气事件：微风环境脉冲",
+      "suggestedCocosAsset": "audio/sfx/weather_wind.ogg"
+    },
+    {
+      "sfxId": "weather_rain",
+      "description": "天气事件：细雨环境脉冲",
+      "suggestedCocosAsset": "audio/sfx/weather_rain.ogg"
+    },
+    {
+      "sfxId": "weather_snow",
+      "description": "天气事件：飘雪环境脉冲",
+      "suggestedCocosAsset": "audio/sfx/weather_snow.ogg"
+    },
+    {
+      "sfxId": "lantern_good",
+      "description": "吉祥灯笼触发音效",
+      "suggestedCocosAsset": "audio/sfx/lantern_good.ogg"
+    },
+    {
+      "sfxId": "lantern_random",
+      "description": "奇遇灯笼触发音效",
+      "suggestedCocosAsset": "audio/sfx/lantern_random.ogg"
+    },
+    {
+      "sfxId": "boat_poem_chime",
+      "description": "护城河游船诗句风铃音",
+      "suggestedCocosAsset": "audio/sfx/boat_poem_chime.ogg"
+    },
+    {
+      "sfxId": "shield_break",
+      "description": "护盾破碎音效",
+      "suggestedCocosAsset": "audio/sfx/shield_break.ogg"
+    },
+    {
+      "sfxId": "kill_streak",
+      "description": "连杀播报音效/语音",
+      "suggestedCocosAsset": "audio/sfx/kill_streak.ogg"
+    }
+  ]
+}

@@ -1,3 +1,7 @@
+import type { PresentationEventQueue } from '../core/events';
+import type { IAudioPort, IStoragePort, ITimePort } from '../core/ports';
+import type { IRng } from '../core/rng';
+import type { PlaneVisual } from '../pieces';
 import type * as THREE from 'three';
 import type { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type {
@@ -231,6 +235,14 @@ export interface EngineCtx {
   impactRingGeo: THREE.RingGeometry | null;
   impactOuterRingGeo: THREE.RingGeometry | null;
   impactSparkGeo: THREE.SphereGeometry | null;
+
+  // Portable core services & visual binding map (P0–P2)
+  readonly rng: IRng;
+  readonly audio: IAudioPort;
+  readonly storage: IStoragePort;
+  readonly time: ITimePort;
+  readonly eventQueue: PresentationEventQueue;
+  readonly planeVisuals: Map<string, PlaneVisual>;
 
   // Mutable core state
   readonly players: PlayerConfig[];

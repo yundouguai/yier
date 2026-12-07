@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { beep, sndLanternEvent, sndRoll } from '../audio';
+
 import {
   CharKey,
   ORIENT,
@@ -174,14 +174,14 @@ export function startFireworksCoopGame(ctx: EngineCtx, onDone: () => void): void
     RANDOM_EVENT_DEFS.cityFireworks.accentColor,
     5000,
   );
-  beep(659.25, 0.12, 'triangle', 0.12, undefined, 0);
-  beep(880, 0.14, 'triangle', 0.12, undefined, 0.09);
+  ctx.audio.play('beep', { freq: 659.25, dur: 0.12, wave: 'triangle', gain: 0.12, delaySec: 0 });
+  ctx.audio.play('beep', { freq: 880, dur: 0.14, wave: 'triangle', gain: 0.12, delaySec: 0.09 });
   ctx.emitSnapshot();
 
   // AI 玩家依次延迟几秒自动投骰
   ctx.players.forEach((pl, idx) => {
     if (pl.type !== 'ai') return;
-    const delayMs = 1100 + idx * 950 + Math.floor(Math.random() * 650);
+    const delayMs = 1100 + idx * 950 + Math.floor(ctx.rng.next() * 650);
     ctx.after(delayMs, () => {
       if (
         ctx.disposed ||
@@ -199,7 +199,7 @@ export function startFireworksCoopGame(ctx: EngineCtx, onDone: () => void): void
       const cakes = ctx.playerItems[idx]?.sixDie ?? 0;
       const useCake =
         cakes > 0 && needed > unrolledCount && needed <= unrolledCount * 6 &&
-        (cakes >= 2 || needed / Math.max(1, unrolledCount) >= 4.2 || Math.random() < 0.42);
+        (cakes >= 2 || needed / Math.max(1, unrolledCount) >= 4.2 || ctx.rng.next() < 0.42);
       rollFireworksSeat(ctx, idx, useCake);
     });
   });
@@ -228,10 +228,10 @@ export function rollFireworksSeat(
     seat.usedCake = true;
   }
 
-  const val = useCake ? 6 : 1 + Math.floor(Math.random() * 6);
+  const val = useCake ? 6 : 1 + Math.floor(ctx.rng.next() * 6);
   seat.rolling = true;
   ctx.emitSnapshot();
-  sndRoll();
+  ctx.audio.play('roll');
 
   const fd = ctx.fireworksDiceRig?.dice[pid];
   const animPromise = fd
@@ -240,10 +240,10 @@ export function rollFireworksSeat(
         const sy = fd.mesh.rotation.y;
         const sz = fd.mesh.rotation.z;
         const [tx, ty, tz] = ORIENT[val];
-        const d = () => (Math.random() < 0.5 ? 1 : -1);
-        const rx = (4 + Math.floor(Math.random() * 2)) * Math.PI * 2 * d();
-        const ry = (3 + Math.floor(Math.random() * 2)) * Math.PI * 2 * d();
-        const rz = (3 + Math.floor(Math.random() * 2)) * Math.PI * 2 * d();
+        const d = () => (ctx.rng.next() < 0.5 ? 1 : -1);
+        const rx = (4 + Math.floor(ctx.rng.next() * 2)) * Math.PI * 2 * d();
+        const ry = (3 + Math.floor(ctx.rng.next() * 2)) * Math.PI * 2 * d();
+        const rz = (3 + Math.floor(ctx.rng.next() * 2)) * Math.PI * 2 * d();
         return ctx.tween(1200, (t) => {
           const ease = 1 - Math.pow(1 - t, 3);
           fd.mesh.rotation.set(
@@ -264,7 +264,7 @@ export function rollFireworksSeat(
     }
     seat.rolling = false;
     seat.value = val;
-    beep(460 + val * 55, 0.09, 'triangle', 0.11);
+    ctx.audio.play('beep', { freq: 460 + val * 55, dur: 0.09, wave: 'triangle', gain: 0.11 });
     ctx.emitSnapshot();
 
     if (state.seats.every((s) => s.value !== null && !s.rolling)) {
@@ -303,7 +303,7 @@ export async function finishFireworksCoopGame(
       curP.key,
       `全员合力掷出 ${totalSum} 点（≥${state.targetSum}），成功点燃满城烟火！${RANDOM_EVENT_DEFS.cityFireworks.shortDesc}`,
     );
-    sndLanternEvent('festival', 'cityFireworks');
+    ctx.audio.play('lantern_good', { lanternTheme: 'festival', lanternEventId: 'cityFireworks' });
     ctx.emitSnapshot();
     await ctx.sleepEvent(1650);
   } else {
@@ -313,8 +313,8 @@ export async function finishFireworksCoopGame(
       '#f97316',
       4500,
     );
-    beep(340, 0.14, 'triangle', 0.12, undefined, 0);
-    beep(277, 0.18, 'triangle', 0.11, undefined, 0.12);
+    ctx.audio.play('beep', { freq: 340, dur: 0.14, wave: 'triangle', gain: 0.12, delaySec: 0 });
+    ctx.audio.play('beep', { freq: 277, dur: 0.18, wave: 'triangle', gain: 0.11, delaySec: 0.12 });
     ctx.emitSnapshot();
     await ctx.sleepEvent(1750);
   }
@@ -364,9 +364,9 @@ export function endCityFireworks(
     RANDOM_EVENT_DEFS.cityFireworks.accentColor,
     4200,
   );
-  beep(784, 0.12, 'triangle', 0.1, undefined, 0);
-  beep(659.25, 0.14, 'triangle', 0.1, undefined, 0.1);
-  beep(523.25, 0.2, 'sine', 0.095, undefined, 0.21);
+  ctx.audio.play('beep', { freq: 784, dur: 0.12, wave: 'triangle', gain: 0.1, delaySec: 0 });
+  ctx.audio.play('beep', { freq: 659.25, dur: 0.14, wave: 'triangle', gain: 0.1, delaySec: 0.1 });
+  ctx.audio.play('beep', { freq: 523.25, dur: 0.2, wave: 'sine', gain: 0.095, delaySec: 0.21 });
   ctx.showRandomEventBanner(
     'cityFireworks',
     'good',

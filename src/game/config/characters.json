@@ -1,0 +1,228 @@
+{
+  "CHARS": {
+    "yier": {
+      "key": "yier",
+      "name": "奶白一二",
+      "species": "panda",
+      "body": 16250095,
+      "ear": 2829104,
+      "foot": 2829104,
+      "blush": 16231062,
+      "color": 16052972,
+      "colorLight": 16250352,
+      "baseTint": 15855078,
+      "uiColor": "#4a4a55"
+    },
+    "caomei": {
+      "key": "caomei",
+      "name": "草莓一二",
+      "species": "panda",
+      "body": 14982563,
+      "ear": 5910066,
+      "foot": 5910066,
+      "blush": 14581108,
+      "color": 13388888,
+      "colorLight": 14519702,
+      "baseTint": 15716041,
+      "uiColor": "#cc4c58"
+    },
+    "xiangyu": {
+      "key": "xiangyu",
+      "name": "香芋一二",
+      "species": "panda",
+      "body": 12100570,
+      "ear": 4272986,
+      "foot": 4272986,
+      "blush": 14061482,
+      "color": 8478911,
+      "colorLight": 11442388,
+      "baseTint": 14669040,
+      "uiColor": "#7652ba"
+    },
+    "bubu": {
+      "key": "bubu",
+      "name": "焦糖布布",
+      "species": "bear",
+      "body": 10381369,
+      "ear": 10381369,
+      "foot": 7029538,
+      "blush": 15382578,
+      "color": 12944959,
+      "colorLight": 15124375,
+      "baseTint": 16116697,
+      "uiColor": "#c5863f"
+    },
+    "mocha": {
+      "key": "mocha",
+      "name": "抹茶布布",
+      "species": "bear",
+      "body": 13228204,
+      "ear": 13228204,
+      "foot": 9083483,
+      "blush": 15921365,
+      "color": 8366149,
+      "colorLight": 13229474,
+      "baseTint": 15593948,
+      "uiColor": "#6c9835"
+    },
+    "haiyan": {
+      "key": "haiyan",
+      "name": "海盐布布",
+      "species": "bear",
+      "body": 12834530,
+      "ear": 12834530,
+      "foot": 8166320,
+      "blush": 15984352,
+      "color": 5151945,
+      "colorLight": 11128292,
+      "baseTint": 15003124,
+      "uiColor": "#3f8dbb"
+    }
+  },
+  "CHAR_TALENTS": {
+    "yier": {
+      "name": "甜梦先发",
+      "shortTag": "开局站起点",
+      "desc": "开局自动派 1 只小熊直接站上 START 起点台，第 1 回合即可出圈前进。",
+      "maxCharges": 0,
+      "accentBg": "#f1f5f9",
+      "accentText": "#334155",
+      "accentBorder": "#cbd5e1"
+    },
+    "caomei": {
+      "name": "元气蹦跳",
+      "shortTag": "前2次补跳",
+      "desc": "本局前 2 次外圈移动若未落到己色格，自动补步至前方最近己色格并触发同色大跳（+4）。",
+      "maxCharges": 2,
+      "accentBg": "#fff1f2",
+      "accentText": "#be123c",
+      "accentBorder": "#fecdd3"
+    },
+    "xiangyu": {
+      "name": "星愿百宝袋",
+      "shortTag": "开局2张卡",
+      "desc": "开局自动获得 2 张完全随机的道具卡（含蛋糕 / 奶茶 / 饼干 / 泡泡罩 / 奶油派炸弹）。",
+      "maxCharges": 0,
+      "accentBg": "#f5f3ff",
+      "accentText": "#6d28d9",
+      "accentBorder": "#ddd6fe"
+    },
+    "bubu": {
+      "name": "三盾守门",
+      "shortTag": "前3只带盾",
+      "desc": "本局前 3 只从基地起飞的小熊，登上起点台时自动套上 1 层软绵绵泡泡罩。",
+      "maxCharges": 3,
+      "accentBg": "#fffbeb",
+      "accentText": "#b45309",
+      "accentBorder": "#fde68a"
+    },
+    "mocha": {
+      "name": "茶香反震",
+      "shortTag": "破盾震退3格",
+      "desc": "① 首熊起飞自带泡泡罩（限 1 次）；② 己方任意护盾被踩碎时，将踩踏方震退 3 格（全局常驻）。",
+      "maxCharges": 1,
+      "accentBg": "#ecfdf5",
+      "accentText": "#047857",
+      "accentBorder": "#a7f3d0"
+    },
+    "haiyan": {
+      "name": "顺风破蛋",
+      "shortTag": "首熊直达终点",
+      "desc": "己方第 1 只小熊到达终点入口及走廊（最后 6 格）时，直接顺风滑入终点完成归位（叠叠乐时仅 1 只进终点）。",
+      "maxCharges": 1,
+      "accentBg": "#f0f9ff",
+      "accentText": "#0369a1",
+      "accentBorder": "#bae6fd"
+    }
+  },
+  "AI_PERSONALITY_ORDER": [
+    "vengeful",
+    "chill",
+    "rusher",
+    "tactician"
+  ],
+  "AI_PERSONALITIES": {
+    "vengeful": {
+      "id": "vengeful",
+      "name": "记仇型",
+      "badge": "记仇",
+      "icon": "😠",
+      "color": "#e11d48",
+      "desc": "记小本本！被踩或被炸必记仇，优先导弹与追击报复",
+      "shopPriority": [
+        "missile",
+        "shield",
+        "sixDie",
+        "refuel",
+        "twinDice"
+      ]
+    },
+    "chill": {
+      "id": "chill",
+      "name": "佛系型",
+      "badge": "佛系",
+      "icon": "🍵",
+      "color": "#0d9488",
+      "desc": "随缘出行，偏爱护盾保平安，极少主动踩人与乱放导弹",
+      "shopPriority": [
+        "shield",
+        "refuel",
+        "twinDice",
+        "sixDie",
+        "missile"
+      ]
+    },
+    "rusher": {
+      "id": "rusher",
+      "name": "激进速通",
+      "badge": "激进",
+      "icon": "⚡",
+      "color": "#ea580c",
+      "desc": "只想最快通关！狂抢加速道具，挡路敌机一律踩回起点",
+      "shopPriority": [
+        "sixDie",
+        "refuel",
+        "twinDice",
+        "missile",
+        "shield"
+      ]
+    },
+    "tactician": {
+      "id": "tactician",
+      "name": "精算稳健",
+      "badge": "精算",
+      "icon": "🧠",
+      "color": "#6366f1",
+      "desc": "讲究收益与节奏，擅长叠机推进与精准打击领跑者",
+      "shopPriority": [
+        "sixDie",
+        "missile",
+        "shield",
+        "twinDice",
+        "refuel"
+      ]
+    }
+  },
+  "DEFAULT_SEATS": [
+    {
+      "on": true,
+      "char": "yier",
+      "type": "human"
+    },
+    {
+      "on": false,
+      "char": "caomei",
+      "type": "ai"
+    },
+    {
+      "on": true,
+      "char": "bubu",
+      "type": "ai"
+    },
+    {
+      "on": false,
+      "char": "haiyan",
+      "type": "ai"
+    }
+  ]
+}
