@@ -1127,7 +1127,7 @@ export function buildTurnArrow(scene: THREE.Scene): THREE.Mesh {
   return turnArrow;
 }
 
-export function buildToyMissileMesh(accentColor: number): THREE.Group {
+export function buildToyMissileMesh(accentColor = 0xffd97d): THREE.Group {
   // 奶油派炸弹 3D 模型（银色锡纸托盘 + 蓬松奶油堆 + 红樱桃 + 奶油拖尾）
   const g = new THREE.Group();
 

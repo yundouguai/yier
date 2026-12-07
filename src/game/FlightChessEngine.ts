@@ -1984,7 +1984,7 @@ export class FlightChessEngine {
     this.clearHL();
     this.emitSnapshot();
 
-    const rocket = buildToyMissileMesh(lineOf(P));
+    const rocket = buildToyMissileMesh();
     const startVec = new THREE.Vector3(P.court[0] * 0.55, 1.4, P.court[1] * 0.55);
     const tc = this.posToCell(T, target.pos);
     const endVec = new THREE.Vector3(tc[0], 0.45, tc[1]);
