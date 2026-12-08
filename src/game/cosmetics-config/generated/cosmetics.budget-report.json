@@ -1,0 +1,37 @@
+{
+  "configHash": "c315be056575ea7d8374b82a0afd381b1b66ec0f7735571458be9c3271834fce",
+  "status": "unverified",
+  "reason": "No real Cocos build/dependency/pass report or visual evidence supplied; configuration compilation is not asset acceptance.",
+  "limits": {
+    "materialsMin": 1,
+    "materialsMax": 2,
+    "atlasCount": 1,
+    "atlasWidth": 512,
+    "atlasHeight": 512,
+    "trianglesMax": 2500,
+    "coldDependencyBytesMax": 200000
+  },
+  "measurementScope": "complete current body outfit / every legal mix; deduplicated cold-cache dependency closure including source atlas downloads, geometry, material parameters and per-item manifest",
+  "requiredEvidence": [
+    "buildHash",
+    "bodyType",
+    "variant",
+    "outfitItemIds",
+    "dependencyEdges",
+    "files:path/sha256/bytes",
+    "coldClosureBytes",
+    "cachedIncrementBytes",
+    "actualTriangles",
+    "actualMaterialsAndPasses",
+    "atlasDimensions",
+    "decodedBytesAndMipmaps",
+    "slotUpperBoundsAndWorstSamples",
+    "scannerVersion"
+  ],
+  "visual": {
+    "V1": "pending-no-reference-images",
+    "V2": "pending",
+    "V3": "pending",
+    "V4": "pending"
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "configHash": "c315be056575ea7d8374b82a0afd381b1b66ec0f7735571458be9c3271834fce",
+  "setMembers": {
+    "test_yier_mint_set": [
+      "test_yier_mint_hat",
+      "test_yier_mint_clothes",
+      "test_yier_mint_pants"
+    ],
+    "test_bubu_mint_set": [
+      "test_bubu_mint_hat",
+      "test_bubu_mint_clothes",
+      "test_bubu_mint_pants"
+    ],
+    "test_universal_mint_set": [
+      "test_universal_mint_hat",
+      "test_universal_mint_clothes",
+      "test_universal_mint_pants"
+    ],
+    "test_universal_coral_set": [
+      "test_universal_coral_hat",
+      "test_universal_coral_clothes",
+      "test_universal_coral_pants"
+    ]
+  },
+  "memberSets": {
+    "test_yier_mint_hat": [
+      "test_yier_mint_set"
+    ],
+    "test_yier_mint_clothes": [
+      "test_yier_mint_set"
+    ],
+    "test_yier_mint_pants": [
+      "test_yier_mint_set"
+    ],
+    "test_bubu_mint_hat": [
+      "test_bubu_mint_set"
+    ],
+    "test_bubu_mint_clothes": [
+      "test_bubu_mint_set"
+    ],
+    "test_bubu_mint_pants": [
+      "test_bubu_mint_set"
+    ],
+    "test_universal_mint_hat": [
+      "test_universal_mint_set"
+    ],
+    "test_universal_mint_clothes": [
+      "test_universal_mint_set"
+    ],
+    "test_universal_mint_pants": [
+      "test_universal_mint_set"
+    ],
+    "test_universal_coral_hat": [
+      "test_universal_coral_set"
+    ],
+    "test_universal_coral_clothes": [
+      "test_universal_coral_set"
+    ],
+    "test_universal_coral_pants": [
+      "test_universal_coral_set"
+    ]
+  }
+}

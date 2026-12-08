@@ -1,0 +1,612 @@
+{
+  "configHash": "c315be056575ea7d8374b82a0afd381b1b66ec0f7735571458be9c3271834fce",
+  "resourceManifestVersion": "cos2-p0-unbuilt-v1",
+  "assetManifests": [
+    {
+      "assetManifestId": "manifest_test_yier_mint_hat",
+      "geometryId": "test_geometry_yier_hat",
+      "chromaId": "mint",
+      "budgetStatus": "unverified",
+      "visualStatus": "pending",
+      "testFixture": true,
+      "referenceHashes": [],
+      "sourceFiles": [],
+      "exportVersion": null,
+      "adaptations": [
+        {
+          "bodyType": "yier",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "yier",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        }
+      ],
+      "assets": [],
+      "completionNotes": "Explicit configuration fixture only; no exported clothing, reference image, build-budget scan or V1-V4 acceptance."
+    },
+    {
+      "assetManifestId": "manifest_test_yier_mint_clothes",
+      "geometryId": "test_geometry_yier_clothes",
+      "chromaId": "mint",
+      "budgetStatus": "unverified",
+      "visualStatus": "pending",
+      "testFixture": true,
+      "referenceHashes": [],
+      "sourceFiles": [],
+      "exportVersion": null,
+      "adaptations": [
+        {
+          "bodyType": "yier",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "yier",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        }
+      ],
+      "assets": [],
+      "completionNotes": "Explicit configuration fixture only; no exported clothing, reference image, build-budget scan or V1-V4 acceptance."
+    },
+    {
+      "assetManifestId": "manifest_test_yier_mint_pants",
+      "geometryId": "test_geometry_yier_pants",
+      "chromaId": "mint",
+      "budgetStatus": "unverified",
+      "visualStatus": "pending",
+      "testFixture": true,
+      "referenceHashes": [],
+      "sourceFiles": [],
+      "exportVersion": null,
+      "adaptations": [
+        {
+          "bodyType": "yier",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "yier",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        }
+      ],
+      "assets": [],
+      "completionNotes": "Explicit configuration fixture only; no exported clothing, reference image, build-budget scan or V1-V4 acceptance."
+    },
+    {
+      "assetManifestId": "manifest_test_yier_mint_set",
+      "geometryId": "test_geometry_yier_set",
+      "chromaId": "mint",
+      "budgetStatus": "unverified",
+      "visualStatus": "pending",
+      "testFixture": true,
+      "referenceHashes": [],
+      "sourceFiles": [],
+      "exportVersion": null,
+      "adaptations": [
+        {
+          "bodyType": "yier",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "yier",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        }
+      ],
+      "assets": [],
+      "completionNotes": "Explicit configuration fixture only; no exported clothing, reference image, build-budget scan or V1-V4 acceptance."
+    },
+    {
+      "assetManifestId": "manifest_test_bubu_mint_hat",
+      "geometryId": "test_geometry_bubu_hat",
+      "chromaId": "mint",
+      "budgetStatus": "unverified",
+      "visualStatus": "pending",
+      "testFixture": true,
+      "referenceHashes": [],
+      "sourceFiles": [],
+      "exportVersion": null,
+      "adaptations": [
+        {
+          "bodyType": "bubu",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "bubu",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        }
+      ],
+      "assets": [],
+      "completionNotes": "Explicit configuration fixture only; no exported clothing, reference image, build-budget scan or V1-V4 acceptance."
+    },
+    {
+      "assetManifestId": "manifest_test_bubu_mint_clothes",
+      "geometryId": "test_geometry_bubu_clothes",
+      "chromaId": "mint",
+      "budgetStatus": "unverified",
+      "visualStatus": "pending",
+      "testFixture": true,
+      "referenceHashes": [],
+      "sourceFiles": [],
+      "exportVersion": null,
+      "adaptations": [
+        {
+          "bodyType": "bubu",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "bubu",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        }
+      ],
+      "assets": [],
+      "completionNotes": "Explicit configuration fixture only; no exported clothing, reference image, build-budget scan or V1-V4 acceptance."
+    },
+    {
+      "assetManifestId": "manifest_test_bubu_mint_pants",
+      "geometryId": "test_geometry_bubu_pants",
+      "chromaId": "mint",
+      "budgetStatus": "unverified",
+      "visualStatus": "pending",
+      "testFixture": true,
+      "referenceHashes": [],
+      "sourceFiles": [],
+      "exportVersion": null,
+      "adaptations": [
+        {
+          "bodyType": "bubu",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "bubu",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        }
+      ],
+      "assets": [],
+      "completionNotes": "Explicit configuration fixture only; no exported clothing, reference image, build-budget scan or V1-V4 acceptance."
+    },
+    {
+      "assetManifestId": "manifest_test_bubu_mint_set",
+      "geometryId": "test_geometry_bubu_set",
+      "chromaId": "mint",
+      "budgetStatus": "unverified",
+      "visualStatus": "pending",
+      "testFixture": true,
+      "referenceHashes": [],
+      "sourceFiles": [],
+      "exportVersion": null,
+      "adaptations": [
+        {
+          "bodyType": "bubu",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "bubu",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        }
+      ],
+      "assets": [],
+      "completionNotes": "Explicit configuration fixture only; no exported clothing, reference image, build-budget scan or V1-V4 acceptance."
+    },
+    {
+      "assetManifestId": "manifest_test_universal_mint_hat",
+      "geometryId": "test_geometry_universal_hat",
+      "chromaId": "mint",
+      "budgetStatus": "unverified",
+      "visualStatus": "pending",
+      "testFixture": true,
+      "referenceHashes": [],
+      "sourceFiles": [],
+      "exportVersion": null,
+      "adaptations": [
+        {
+          "bodyType": "yier",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "yier",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "bubu",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "bubu",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        }
+      ],
+      "assets": [],
+      "completionNotes": "Explicit configuration fixture only; no exported clothing, reference image, build-budget scan or V1-V4 acceptance."
+    },
+    {
+      "assetManifestId": "manifest_test_universal_mint_clothes",
+      "geometryId": "test_geometry_universal_clothes",
+      "chromaId": "mint",
+      "budgetStatus": "unverified",
+      "visualStatus": "pending",
+      "testFixture": true,
+      "referenceHashes": [],
+      "sourceFiles": [],
+      "exportVersion": null,
+      "adaptations": [
+        {
+          "bodyType": "yier",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "yier",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "bubu",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "bubu",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        }
+      ],
+      "assets": [],
+      "completionNotes": "Explicit configuration fixture only; no exported clothing, reference image, build-budget scan or V1-V4 acceptance."
+    },
+    {
+      "assetManifestId": "manifest_test_universal_mint_pants",
+      "geometryId": "test_geometry_universal_pants",
+      "chromaId": "mint",
+      "budgetStatus": "unverified",
+      "visualStatus": "pending",
+      "testFixture": true,
+      "referenceHashes": [],
+      "sourceFiles": [],
+      "exportVersion": null,
+      "adaptations": [
+        {
+          "bodyType": "yier",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "yier",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "bubu",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "bubu",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        }
+      ],
+      "assets": [],
+      "completionNotes": "Explicit configuration fixture only; no exported clothing, reference image, build-budget scan or V1-V4 acceptance."
+    },
+    {
+      "assetManifestId": "manifest_test_universal_mint_set",
+      "geometryId": "test_geometry_universal_set",
+      "chromaId": "mint",
+      "budgetStatus": "unverified",
+      "visualStatus": "pending",
+      "testFixture": true,
+      "referenceHashes": [],
+      "sourceFiles": [],
+      "exportVersion": null,
+      "adaptations": [
+        {
+          "bodyType": "yier",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "yier",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "bubu",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "bubu",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        }
+      ],
+      "assets": [],
+      "completionNotes": "Explicit configuration fixture only; no exported clothing, reference image, build-budget scan or V1-V4 acceptance."
+    },
+    {
+      "assetManifestId": "manifest_test_universal_coral_hat",
+      "geometryId": "test_geometry_universal_hat",
+      "chromaId": "coral",
+      "budgetStatus": "unverified",
+      "visualStatus": "pending",
+      "testFixture": true,
+      "referenceHashes": [],
+      "sourceFiles": [],
+      "exportVersion": null,
+      "adaptations": [
+        {
+          "bodyType": "yier",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "yier",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "bubu",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "bubu",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        }
+      ],
+      "assets": [],
+      "completionNotes": "Explicit configuration fixture only; no exported clothing, reference image, build-budget scan or V1-V4 acceptance."
+    },
+    {
+      "assetManifestId": "manifest_test_universal_coral_clothes",
+      "geometryId": "test_geometry_universal_clothes",
+      "chromaId": "coral",
+      "budgetStatus": "unverified",
+      "visualStatus": "pending",
+      "testFixture": true,
+      "referenceHashes": [],
+      "sourceFiles": [],
+      "exportVersion": null,
+      "adaptations": [
+        {
+          "bodyType": "yier",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "yier",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "bubu",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "bubu",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        }
+      ],
+      "assets": [],
+      "completionNotes": "Explicit configuration fixture only; no exported clothing, reference image, build-budget scan or V1-V4 acceptance."
+    },
+    {
+      "assetManifestId": "manifest_test_universal_coral_pants",
+      "geometryId": "test_geometry_universal_pants",
+      "chromaId": "coral",
+      "budgetStatus": "unverified",
+      "visualStatus": "pending",
+      "testFixture": true,
+      "referenceHashes": [],
+      "sourceFiles": [],
+      "exportVersion": null,
+      "adaptations": [
+        {
+          "bodyType": "yier",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "yier",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "bubu",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "bubu",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        }
+      ],
+      "assets": [],
+      "completionNotes": "Explicit configuration fixture only; no exported clothing, reference image, build-budget scan or V1-V4 acceptance."
+    },
+    {
+      "assetManifestId": "manifest_test_universal_coral_set",
+      "geometryId": "test_geometry_universal_set",
+      "chromaId": "coral",
+      "budgetStatus": "unverified",
+      "visualStatus": "pending",
+      "testFixture": true,
+      "referenceHashes": [],
+      "sourceFiles": [],
+      "exportVersion": null,
+      "adaptations": [
+        {
+          "bodyType": "yier",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "yier",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "bubu",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "bubu",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        }
+      ],
+      "assets": [],
+      "completionNotes": "Explicit configuration fixture only; no exported clothing, reference image, build-budget scan or V1-V4 acceptance."
+    },
+    {
+      "assetManifestId": "manifest_test_universal_mint_onepiece",
+      "geometryId": "test_geometry_universal_onepiece",
+      "chromaId": "mint",
+      "budgetStatus": "unverified",
+      "visualStatus": "pending",
+      "testFixture": true,
+      "referenceHashes": [],
+      "sourceFiles": [],
+      "exportVersion": null,
+      "adaptations": [
+        {
+          "bodyType": "yier",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "yier",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "bubu",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "bubu",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        }
+      ],
+      "assets": [],
+      "completionNotes": "Explicit configuration fixture only; no exported clothing, reference image, build-budget scan or V1-V4 acceptance."
+    },
+    {
+      "assetManifestId": "manifest_test_universal_mint_glasses",
+      "geometryId": "test_geometry_universal_glasses",
+      "chromaId": "mint",
+      "budgetStatus": "unverified",
+      "visualStatus": "pending",
+      "testFixture": true,
+      "referenceHashes": [],
+      "sourceFiles": [],
+      "exportVersion": null,
+      "adaptations": [
+        {
+          "bodyType": "yier",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "yier",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "bubu",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "bubu",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        }
+      ],
+      "assets": [],
+      "completionNotes": "Explicit configuration fixture only; no exported clothing, reference image, build-budget scan or V1-V4 acceptance."
+    }
+  ]
+}

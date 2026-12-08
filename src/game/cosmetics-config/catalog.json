@@ -1,0 +1,1345 @@
+{
+  "directory": {
+    "contractVersion": 1,
+    "schemaVersion": 1,
+    "catalogVersion": "cos2-p0-fixtures-v1",
+    "resourceManifestVersion": "cos2-p0-unbuilt-v1",
+    "environment": "development",
+    "features": {
+      "cosmetics": false,
+      "bossPickup": false,
+      "rewardedHelp": false,
+      "lowEndFallback": true
+    },
+    "items": [
+      {
+        "itemId": "test_yier_mint_hat",
+        "name": "测试资源 yier mint hat",
+        "kind": "part",
+        "scope": "yier",
+        "rarity": "common",
+        "status": "draft",
+        "characters": [
+          "yier",
+          "caomei",
+          "xiangyu"
+        ],
+        "variants": [
+          "original",
+          "plush"
+        ],
+        "occupiedSlots": [
+          "hat"
+        ],
+        "requiredFragments": 5,
+        "wishEligible": true,
+        "channels": [
+          "MATCH_RANK",
+          "AD",
+          "REDEEM_CODE",
+          "HELP"
+        ],
+        "geometryId": "test_geometry_yier_hat",
+        "chromaId": "mint",
+        "assetManifestId": "manifest_test_yier_mint_hat",
+        "testFixture": true,
+        "slot": "hat",
+        "materialSeries": "standard",
+        "availabilityStartsAt": null,
+        "availabilityEndsAt": null,
+        "minResourceCapabilityVersion": 1
+      },
+      {
+        "itemId": "test_yier_mint_clothes",
+        "name": "测试资源 yier mint clothes",
+        "kind": "part",
+        "scope": "yier",
+        "rarity": "common",
+        "status": "draft",
+        "characters": [
+          "yier",
+          "caomei",
+          "xiangyu"
+        ],
+        "variants": [
+          "original",
+          "plush"
+        ],
+        "occupiedSlots": [
+          "clothes"
+        ],
+        "requiredFragments": 5,
+        "wishEligible": true,
+        "channels": [
+          "MATCH_RANK",
+          "AD",
+          "REDEEM_CODE",
+          "HELP"
+        ],
+        "geometryId": "test_geometry_yier_clothes",
+        "chromaId": "mint",
+        "assetManifestId": "manifest_test_yier_mint_clothes",
+        "testFixture": true,
+        "slot": "clothes",
+        "materialSeries": "standard",
+        "availabilityStartsAt": null,
+        "availabilityEndsAt": null,
+        "minResourceCapabilityVersion": 1
+      },
+      {
+        "itemId": "test_yier_mint_pants",
+        "name": "测试资源 yier mint pants",
+        "kind": "part",
+        "scope": "yier",
+        "rarity": "common",
+        "status": "draft",
+        "characters": [
+          "yier",
+          "caomei",
+          "xiangyu"
+        ],
+        "variants": [
+          "original",
+          "plush"
+        ],
+        "occupiedSlots": [
+          "pants"
+        ],
+        "requiredFragments": 5,
+        "wishEligible": true,
+        "channels": [
+          "MATCH_RANK",
+          "AD",
+          "REDEEM_CODE",
+          "HELP"
+        ],
+        "geometryId": "test_geometry_yier_pants",
+        "chromaId": "mint",
+        "assetManifestId": "manifest_test_yier_mint_pants",
+        "testFixture": true,
+        "slot": "pants",
+        "materialSeries": "standard",
+        "availabilityStartsAt": null,
+        "availabilityEndsAt": null,
+        "minResourceCapabilityVersion": 1
+      },
+      {
+        "itemId": "test_yier_mint_set",
+        "name": "测试资源 yier mint set",
+        "kind": "set",
+        "scope": "yier",
+        "rarity": "common",
+        "status": "draft",
+        "characters": [
+          "yier",
+          "caomei",
+          "xiangyu"
+        ],
+        "variants": [
+          "original",
+          "plush"
+        ],
+        "occupiedSlots": [
+          "hat",
+          "clothes",
+          "pants"
+        ],
+        "requiredFragments": 6,
+        "wishEligible": true,
+        "channels": [
+          "MATCH_RANK",
+          "AD",
+          "REDEEM_CODE",
+          "HELP"
+        ],
+        "geometryId": "test_geometry_yier_set",
+        "chromaId": "mint",
+        "assetManifestId": "manifest_test_yier_mint_set",
+        "testFixture": true,
+        "members": [
+          "test_yier_mint_hat",
+          "test_yier_mint_clothes",
+          "test_yier_mint_pants"
+        ],
+        "materialSeries": "standard",
+        "availabilityStartsAt": null,
+        "availabilityEndsAt": null,
+        "minResourceCapabilityVersion": 1
+      },
+      {
+        "itemId": "test_bubu_mint_hat",
+        "name": "测试资源 bubu mint hat",
+        "kind": "part",
+        "scope": "bubu",
+        "rarity": "common",
+        "status": "draft",
+        "characters": [
+          "bubu",
+          "mocha",
+          "haiyan"
+        ],
+        "variants": [
+          "original",
+          "plush"
+        ],
+        "occupiedSlots": [
+          "hat"
+        ],
+        "requiredFragments": 5,
+        "wishEligible": true,
+        "channels": [
+          "MATCH_RANK",
+          "AD",
+          "REDEEM_CODE",
+          "HELP"
+        ],
+        "geometryId": "test_geometry_bubu_hat",
+        "chromaId": "mint",
+        "assetManifestId": "manifest_test_bubu_mint_hat",
+        "testFixture": true,
+        "slot": "hat",
+        "materialSeries": "standard",
+        "availabilityStartsAt": null,
+        "availabilityEndsAt": null,
+        "minResourceCapabilityVersion": 1
+      },
+      {
+        "itemId": "test_bubu_mint_clothes",
+        "name": "测试资源 bubu mint clothes",
+        "kind": "part",
+        "scope": "bubu",
+        "rarity": "common",
+        "status": "draft",
+        "characters": [
+          "bubu",
+          "mocha",
+          "haiyan"
+        ],
+        "variants": [
+          "original",
+          "plush"
+        ],
+        "occupiedSlots": [
+          "clothes"
+        ],
+        "requiredFragments": 5,
+        "wishEligible": true,
+        "channels": [
+          "MATCH_RANK",
+          "AD",
+          "REDEEM_CODE",
+          "HELP"
+        ],
+        "geometryId": "test_geometry_bubu_clothes",
+        "chromaId": "mint",
+        "assetManifestId": "manifest_test_bubu_mint_clothes",
+        "testFixture": true,
+        "slot": "clothes",
+        "materialSeries": "standard",
+        "availabilityStartsAt": null,
+        "availabilityEndsAt": null,
+        "minResourceCapabilityVersion": 1
+      },
+      {
+        "itemId": "test_bubu_mint_pants",
+        "name": "测试资源 bubu mint pants",
+        "kind": "part",
+        "scope": "bubu",
+        "rarity": "common",
+        "status": "draft",
+        "characters": [
+          "bubu",
+          "mocha",
+          "haiyan"
+        ],
+        "variants": [
+          "original",
+          "plush"
+        ],
+        "occupiedSlots": [
+          "pants"
+        ],
+        "requiredFragments": 5,
+        "wishEligible": true,
+        "channels": [
+          "MATCH_RANK",
+          "AD",
+          "REDEEM_CODE",
+          "HELP"
+        ],
+        "geometryId": "test_geometry_bubu_pants",
+        "chromaId": "mint",
+        "assetManifestId": "manifest_test_bubu_mint_pants",
+        "testFixture": true,
+        "slot": "pants",
+        "materialSeries": "standard",
+        "availabilityStartsAt": null,
+        "availabilityEndsAt": null,
+        "minResourceCapabilityVersion": 1
+      },
+      {
+        "itemId": "test_bubu_mint_set",
+        "name": "测试资源 bubu mint set",
+        "kind": "set",
+        "scope": "bubu",
+        "rarity": "common",
+        "status": "draft",
+        "characters": [
+          "bubu",
+          "mocha",
+          "haiyan"
+        ],
+        "variants": [
+          "original",
+          "plush"
+        ],
+        "occupiedSlots": [
+          "hat",
+          "clothes",
+          "pants"
+        ],
+        "requiredFragments": 6,
+        "wishEligible": true,
+        "channels": [
+          "MATCH_RANK",
+          "AD",
+          "REDEEM_CODE",
+          "HELP"
+        ],
+        "geometryId": "test_geometry_bubu_set",
+        "chromaId": "mint",
+        "assetManifestId": "manifest_test_bubu_mint_set",
+        "testFixture": true,
+        "members": [
+          "test_bubu_mint_hat",
+          "test_bubu_mint_clothes",
+          "test_bubu_mint_pants"
+        ],
+        "materialSeries": "standard",
+        "availabilityStartsAt": null,
+        "availabilityEndsAt": null,
+        "minResourceCapabilityVersion": 1
+      },
+      {
+        "itemId": "test_universal_mint_hat",
+        "name": "测试资源 universal mint hat",
+        "kind": "part",
+        "scope": "universal",
+        "rarity": "common",
+        "status": "draft",
+        "characters": [
+          "yier",
+          "caomei",
+          "xiangyu",
+          "bubu",
+          "mocha",
+          "haiyan"
+        ],
+        "variants": [
+          "original",
+          "plush"
+        ],
+        "occupiedSlots": [
+          "hat"
+        ],
+        "requiredFragments": 5,
+        "wishEligible": true,
+        "channels": [
+          "MATCH_RANK",
+          "AD",
+          "REDEEM_CODE",
+          "HELP"
+        ],
+        "geometryId": "test_geometry_universal_hat",
+        "chromaId": "mint",
+        "assetManifestId": "manifest_test_universal_mint_hat",
+        "testFixture": true,
+        "slot": "hat",
+        "materialSeries": "standard",
+        "availabilityStartsAt": null,
+        "availabilityEndsAt": null,
+        "minResourceCapabilityVersion": 1
+      },
+      {
+        "itemId": "test_universal_mint_clothes",
+        "name": "测试资源 universal mint clothes",
+        "kind": "part",
+        "scope": "universal",
+        "rarity": "common",
+        "status": "draft",
+        "characters": [
+          "yier",
+          "caomei",
+          "xiangyu",
+          "bubu",
+          "mocha",
+          "haiyan"
+        ],
+        "variants": [
+          "original",
+          "plush"
+        ],
+        "occupiedSlots": [
+          "clothes"
+        ],
+        "requiredFragments": 5,
+        "wishEligible": true,
+        "channels": [
+          "MATCH_RANK",
+          "AD",
+          "REDEEM_CODE",
+          "HELP"
+        ],
+        "geometryId": "test_geometry_universal_clothes",
+        "chromaId": "mint",
+        "assetManifestId": "manifest_test_universal_mint_clothes",
+        "testFixture": true,
+        "slot": "clothes",
+        "materialSeries": "standard",
+        "availabilityStartsAt": null,
+        "availabilityEndsAt": null,
+        "minResourceCapabilityVersion": 1
+      },
+      {
+        "itemId": "test_universal_mint_pants",
+        "name": "测试资源 universal mint pants",
+        "kind": "part",
+        "scope": "universal",
+        "rarity": "common",
+        "status": "draft",
+        "characters": [
+          "yier",
+          "caomei",
+          "xiangyu",
+          "bubu",
+          "mocha",
+          "haiyan"
+        ],
+        "variants": [
+          "original",
+          "plush"
+        ],
+        "occupiedSlots": [
+          "pants"
+        ],
+        "requiredFragments": 5,
+        "wishEligible": true,
+        "channels": [
+          "MATCH_RANK",
+          "AD",
+          "REDEEM_CODE",
+          "HELP"
+        ],
+        "geometryId": "test_geometry_universal_pants",
+        "chromaId": "mint",
+        "assetManifestId": "manifest_test_universal_mint_pants",
+        "testFixture": true,
+        "slot": "pants",
+        "materialSeries": "standard",
+        "availabilityStartsAt": null,
+        "availabilityEndsAt": null,
+        "minResourceCapabilityVersion": 1
+      },
+      {
+        "itemId": "test_universal_mint_set",
+        "name": "测试资源 universal mint set",
+        "kind": "set",
+        "scope": "universal",
+        "rarity": "common",
+        "status": "draft",
+        "characters": [
+          "yier",
+          "caomei",
+          "xiangyu",
+          "bubu",
+          "mocha",
+          "haiyan"
+        ],
+        "variants": [
+          "original",
+          "plush"
+        ],
+        "occupiedSlots": [
+          "hat",
+          "clothes",
+          "pants"
+        ],
+        "requiredFragments": 6,
+        "wishEligible": true,
+        "channels": [
+          "MATCH_RANK",
+          "AD",
+          "REDEEM_CODE",
+          "HELP"
+        ],
+        "geometryId": "test_geometry_universal_set",
+        "chromaId": "mint",
+        "assetManifestId": "manifest_test_universal_mint_set",
+        "testFixture": true,
+        "members": [
+          "test_universal_mint_hat",
+          "test_universal_mint_clothes",
+          "test_universal_mint_pants"
+        ],
+        "materialSeries": "standard",
+        "availabilityStartsAt": null,
+        "availabilityEndsAt": null,
+        "minResourceCapabilityVersion": 1
+      },
+      {
+        "itemId": "test_universal_coral_hat",
+        "name": "测试资源 universal coral hat",
+        "kind": "part",
+        "scope": "universal",
+        "rarity": "common",
+        "status": "draft",
+        "characters": [
+          "yier",
+          "caomei",
+          "xiangyu",
+          "bubu",
+          "mocha",
+          "haiyan"
+        ],
+        "variants": [
+          "original",
+          "plush"
+        ],
+        "occupiedSlots": [
+          "hat"
+        ],
+        "requiredFragments": 5,
+        "wishEligible": true,
+        "channels": [
+          "MATCH_RANK",
+          "AD",
+          "REDEEM_CODE",
+          "HELP"
+        ],
+        "geometryId": "test_geometry_universal_hat",
+        "chromaId": "coral",
+        "assetManifestId": "manifest_test_universal_coral_hat",
+        "testFixture": true,
+        "slot": "hat",
+        "materialSeries": "standard",
+        "availabilityStartsAt": null,
+        "availabilityEndsAt": null,
+        "minResourceCapabilityVersion": 1
+      },
+      {
+        "itemId": "test_universal_coral_clothes",
+        "name": "测试资源 universal coral clothes",
+        "kind": "part",
+        "scope": "universal",
+        "rarity": "common",
+        "status": "draft",
+        "characters": [
+          "yier",
+          "caomei",
+          "xiangyu",
+          "bubu",
+          "mocha",
+          "haiyan"
+        ],
+        "variants": [
+          "original",
+          "plush"
+        ],
+        "occupiedSlots": [
+          "clothes"
+        ],
+        "requiredFragments": 5,
+        "wishEligible": true,
+        "channels": [
+          "MATCH_RANK",
+          "AD",
+          "REDEEM_CODE",
+          "HELP"
+        ],
+        "geometryId": "test_geometry_universal_clothes",
+        "chromaId": "coral",
+        "assetManifestId": "manifest_test_universal_coral_clothes",
+        "testFixture": true,
+        "slot": "clothes",
+        "materialSeries": "standard",
+        "availabilityStartsAt": null,
+        "availabilityEndsAt": null,
+        "minResourceCapabilityVersion": 1
+      },
+      {
+        "itemId": "test_universal_coral_pants",
+        "name": "测试资源 universal coral pants",
+        "kind": "part",
+        "scope": "universal",
+        "rarity": "common",
+        "status": "draft",
+        "characters": [
+          "yier",
+          "caomei",
+          "xiangyu",
+          "bubu",
+          "mocha",
+          "haiyan"
+        ],
+        "variants": [
+          "original",
+          "plush"
+        ],
+        "occupiedSlots": [
+          "pants"
+        ],
+        "requiredFragments": 5,
+        "wishEligible": true,
+        "channels": [
+          "MATCH_RANK",
+          "AD",
+          "REDEEM_CODE",
+          "HELP"
+        ],
+        "geometryId": "test_geometry_universal_pants",
+        "chromaId": "coral",
+        "assetManifestId": "manifest_test_universal_coral_pants",
+        "testFixture": true,
+        "slot": "pants",
+        "materialSeries": "standard",
+        "availabilityStartsAt": null,
+        "availabilityEndsAt": null,
+        "minResourceCapabilityVersion": 1
+      },
+      {
+        "itemId": "test_universal_coral_set",
+        "name": "测试资源 universal coral set",
+        "kind": "set",
+        "scope": "universal",
+        "rarity": "common",
+        "status": "draft",
+        "characters": [
+          "yier",
+          "caomei",
+          "xiangyu",
+          "bubu",
+          "mocha",
+          "haiyan"
+        ],
+        "variants": [
+          "original",
+          "plush"
+        ],
+        "occupiedSlots": [
+          "hat",
+          "clothes",
+          "pants"
+        ],
+        "requiredFragments": 6,
+        "wishEligible": true,
+        "channels": [
+          "MATCH_RANK",
+          "AD",
+          "REDEEM_CODE",
+          "HELP"
+        ],
+        "geometryId": "test_geometry_universal_set",
+        "chromaId": "coral",
+        "assetManifestId": "manifest_test_universal_coral_set",
+        "testFixture": true,
+        "members": [
+          "test_universal_coral_hat",
+          "test_universal_coral_clothes",
+          "test_universal_coral_pants"
+        ],
+        "materialSeries": "standard",
+        "availabilityStartsAt": null,
+        "availabilityEndsAt": null,
+        "minResourceCapabilityVersion": 1
+      },
+      {
+        "itemId": "test_universal_mint_onepiece",
+        "name": "测试资源 universal mint onepiece",
+        "kind": "onepiece",
+        "scope": "universal",
+        "rarity": "common",
+        "status": "draft",
+        "characters": [
+          "yier",
+          "caomei",
+          "xiangyu",
+          "bubu",
+          "mocha",
+          "haiyan"
+        ],
+        "variants": [
+          "original",
+          "plush"
+        ],
+        "occupiedSlots": [
+          "clothes",
+          "pants"
+        ],
+        "requiredFragments": 6,
+        "wishEligible": true,
+        "channels": [
+          "MATCH_RANK",
+          "AD",
+          "REDEEM_CODE",
+          "HELP"
+        ],
+        "geometryId": "test_geometry_universal_onepiece",
+        "chromaId": "mint",
+        "assetManifestId": "manifest_test_universal_mint_onepiece",
+        "testFixture": true,
+        "materialSeries": "standard",
+        "availabilityStartsAt": null,
+        "availabilityEndsAt": null,
+        "minResourceCapabilityVersion": 1
+      },
+      {
+        "itemId": "test_universal_mint_glasses",
+        "name": "测试资源 universal mint glasses",
+        "kind": "part",
+        "scope": "universal",
+        "rarity": "common",
+        "status": "draft",
+        "characters": [
+          "yier",
+          "caomei",
+          "xiangyu",
+          "bubu",
+          "mocha",
+          "haiyan"
+        ],
+        "variants": [
+          "original",
+          "plush"
+        ],
+        "occupiedSlots": [
+          "glasses"
+        ],
+        "requiredFragments": 4,
+        "wishEligible": true,
+        "channels": [
+          "MATCH_RANK",
+          "AD",
+          "REDEEM_CODE",
+          "HELP"
+        ],
+        "geometryId": "test_geometry_universal_glasses",
+        "chromaId": "mint",
+        "assetManifestId": "manifest_test_universal_mint_glasses",
+        "testFixture": true,
+        "slot": "glasses",
+        "materialSeries": "standard",
+        "availabilityStartsAt": null,
+        "availabilityEndsAt": null,
+        "minResourceCapabilityVersion": 1
+      }
+    ]
+  },
+  "assetManifests": [
+    {
+      "assetManifestId": "manifest_test_yier_mint_hat",
+      "geometryId": "test_geometry_yier_hat",
+      "chromaId": "mint",
+      "budgetStatus": "unverified",
+      "visualStatus": "pending",
+      "testFixture": true,
+      "referenceHashes": [],
+      "sourceFiles": [],
+      "exportVersion": null,
+      "adaptations": [
+        {
+          "bodyType": "yier",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "yier",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        }
+      ],
+      "assets": [],
+      "completionNotes": "Explicit configuration fixture only; no exported clothing, reference image, build-budget scan or V1-V4 acceptance."
+    },
+    {
+      "assetManifestId": "manifest_test_yier_mint_clothes",
+      "geometryId": "test_geometry_yier_clothes",
+      "chromaId": "mint",
+      "budgetStatus": "unverified",
+      "visualStatus": "pending",
+      "testFixture": true,
+      "referenceHashes": [],
+      "sourceFiles": [],
+      "exportVersion": null,
+      "adaptations": [
+        {
+          "bodyType": "yier",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "yier",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        }
+      ],
+      "assets": [],
+      "completionNotes": "Explicit configuration fixture only; no exported clothing, reference image, build-budget scan or V1-V4 acceptance."
+    },
+    {
+      "assetManifestId": "manifest_test_yier_mint_pants",
+      "geometryId": "test_geometry_yier_pants",
+      "chromaId": "mint",
+      "budgetStatus": "unverified",
+      "visualStatus": "pending",
+      "testFixture": true,
+      "referenceHashes": [],
+      "sourceFiles": [],
+      "exportVersion": null,
+      "adaptations": [
+        {
+          "bodyType": "yier",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "yier",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        }
+      ],
+      "assets": [],
+      "completionNotes": "Explicit configuration fixture only; no exported clothing, reference image, build-budget scan or V1-V4 acceptance."
+    },
+    {
+      "assetManifestId": "manifest_test_yier_mint_set",
+      "geometryId": "test_geometry_yier_set",
+      "chromaId": "mint",
+      "budgetStatus": "unverified",
+      "visualStatus": "pending",
+      "testFixture": true,
+      "referenceHashes": [],
+      "sourceFiles": [],
+      "exportVersion": null,
+      "adaptations": [
+        {
+          "bodyType": "yier",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "yier",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        }
+      ],
+      "assets": [],
+      "completionNotes": "Explicit configuration fixture only; no exported clothing, reference image, build-budget scan or V1-V4 acceptance."
+    },
+    {
+      "assetManifestId": "manifest_test_bubu_mint_hat",
+      "geometryId": "test_geometry_bubu_hat",
+      "chromaId": "mint",
+      "budgetStatus": "unverified",
+      "visualStatus": "pending",
+      "testFixture": true,
+      "referenceHashes": [],
+      "sourceFiles": [],
+      "exportVersion": null,
+      "adaptations": [
+        {
+          "bodyType": "bubu",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "bubu",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        }
+      ],
+      "assets": [],
+      "completionNotes": "Explicit configuration fixture only; no exported clothing, reference image, build-budget scan or V1-V4 acceptance."
+    },
+    {
+      "assetManifestId": "manifest_test_bubu_mint_clothes",
+      "geometryId": "test_geometry_bubu_clothes",
+      "chromaId": "mint",
+      "budgetStatus": "unverified",
+      "visualStatus": "pending",
+      "testFixture": true,
+      "referenceHashes": [],
+      "sourceFiles": [],
+      "exportVersion": null,
+      "adaptations": [
+        {
+          "bodyType": "bubu",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "bubu",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        }
+      ],
+      "assets": [],
+      "completionNotes": "Explicit configuration fixture only; no exported clothing, reference image, build-budget scan or V1-V4 acceptance."
+    },
+    {
+      "assetManifestId": "manifest_test_bubu_mint_pants",
+      "geometryId": "test_geometry_bubu_pants",
+      "chromaId": "mint",
+      "budgetStatus": "unverified",
+      "visualStatus": "pending",
+      "testFixture": true,
+      "referenceHashes": [],
+      "sourceFiles": [],
+      "exportVersion": null,
+      "adaptations": [
+        {
+          "bodyType": "bubu",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "bubu",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        }
+      ],
+      "assets": [],
+      "completionNotes": "Explicit configuration fixture only; no exported clothing, reference image, build-budget scan or V1-V4 acceptance."
+    },
+    {
+      "assetManifestId": "manifest_test_bubu_mint_set",
+      "geometryId": "test_geometry_bubu_set",
+      "chromaId": "mint",
+      "budgetStatus": "unverified",
+      "visualStatus": "pending",
+      "testFixture": true,
+      "referenceHashes": [],
+      "sourceFiles": [],
+      "exportVersion": null,
+      "adaptations": [
+        {
+          "bodyType": "bubu",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "bubu",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        }
+      ],
+      "assets": [],
+      "completionNotes": "Explicit configuration fixture only; no exported clothing, reference image, build-budget scan or V1-V4 acceptance."
+    },
+    {
+      "assetManifestId": "manifest_test_universal_mint_hat",
+      "geometryId": "test_geometry_universal_hat",
+      "chromaId": "mint",
+      "budgetStatus": "unverified",
+      "visualStatus": "pending",
+      "testFixture": true,
+      "referenceHashes": [],
+      "sourceFiles": [],
+      "exportVersion": null,
+      "adaptations": [
+        {
+          "bodyType": "yier",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "yier",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "bubu",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "bubu",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        }
+      ],
+      "assets": [],
+      "completionNotes": "Explicit configuration fixture only; no exported clothing, reference image, build-budget scan or V1-V4 acceptance."
+    },
+    {
+      "assetManifestId": "manifest_test_universal_mint_clothes",
+      "geometryId": "test_geometry_universal_clothes",
+      "chromaId": "mint",
+      "budgetStatus": "unverified",
+      "visualStatus": "pending",
+      "testFixture": true,
+      "referenceHashes": [],
+      "sourceFiles": [],
+      "exportVersion": null,
+      "adaptations": [
+        {
+          "bodyType": "yier",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "yier",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "bubu",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "bubu",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        }
+      ],
+      "assets": [],
+      "completionNotes": "Explicit configuration fixture only; no exported clothing, reference image, build-budget scan or V1-V4 acceptance."
+    },
+    {
+      "assetManifestId": "manifest_test_universal_mint_pants",
+      "geometryId": "test_geometry_universal_pants",
+      "chromaId": "mint",
+      "budgetStatus": "unverified",
+      "visualStatus": "pending",
+      "testFixture": true,
+      "referenceHashes": [],
+      "sourceFiles": [],
+      "exportVersion": null,
+      "adaptations": [
+        {
+          "bodyType": "yier",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "yier",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "bubu",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "bubu",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        }
+      ],
+      "assets": [],
+      "completionNotes": "Explicit configuration fixture only; no exported clothing, reference image, build-budget scan or V1-V4 acceptance."
+    },
+    {
+      "assetManifestId": "manifest_test_universal_mint_set",
+      "geometryId": "test_geometry_universal_set",
+      "chromaId": "mint",
+      "budgetStatus": "unverified",
+      "visualStatus": "pending",
+      "testFixture": true,
+      "referenceHashes": [],
+      "sourceFiles": [],
+      "exportVersion": null,
+      "adaptations": [
+        {
+          "bodyType": "yier",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "yier",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "bubu",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "bubu",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        }
+      ],
+      "assets": [],
+      "completionNotes": "Explicit configuration fixture only; no exported clothing, reference image, build-budget scan or V1-V4 acceptance."
+    },
+    {
+      "assetManifestId": "manifest_test_universal_coral_hat",
+      "geometryId": "test_geometry_universal_hat",
+      "chromaId": "coral",
+      "budgetStatus": "unverified",
+      "visualStatus": "pending",
+      "testFixture": true,
+      "referenceHashes": [],
+      "sourceFiles": [],
+      "exportVersion": null,
+      "adaptations": [
+        {
+          "bodyType": "yier",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "yier",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "bubu",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "bubu",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        }
+      ],
+      "assets": [],
+      "completionNotes": "Explicit configuration fixture only; no exported clothing, reference image, build-budget scan or V1-V4 acceptance."
+    },
+    {
+      "assetManifestId": "manifest_test_universal_coral_clothes",
+      "geometryId": "test_geometry_universal_clothes",
+      "chromaId": "coral",
+      "budgetStatus": "unverified",
+      "visualStatus": "pending",
+      "testFixture": true,
+      "referenceHashes": [],
+      "sourceFiles": [],
+      "exportVersion": null,
+      "adaptations": [
+        {
+          "bodyType": "yier",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "yier",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "bubu",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "bubu",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        }
+      ],
+      "assets": [],
+      "completionNotes": "Explicit configuration fixture only; no exported clothing, reference image, build-budget scan or V1-V4 acceptance."
+    },
+    {
+      "assetManifestId": "manifest_test_universal_coral_pants",
+      "geometryId": "test_geometry_universal_pants",
+      "chromaId": "coral",
+      "budgetStatus": "unverified",
+      "visualStatus": "pending",
+      "testFixture": true,
+      "referenceHashes": [],
+      "sourceFiles": [],
+      "exportVersion": null,
+      "adaptations": [
+        {
+          "bodyType": "yier",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "yier",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "bubu",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "bubu",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        }
+      ],
+      "assets": [],
+      "completionNotes": "Explicit configuration fixture only; no exported clothing, reference image, build-budget scan or V1-V4 acceptance."
+    },
+    {
+      "assetManifestId": "manifest_test_universal_coral_set",
+      "geometryId": "test_geometry_universal_set",
+      "chromaId": "coral",
+      "budgetStatus": "unverified",
+      "visualStatus": "pending",
+      "testFixture": true,
+      "referenceHashes": [],
+      "sourceFiles": [],
+      "exportVersion": null,
+      "adaptations": [
+        {
+          "bodyType": "yier",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "yier",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "bubu",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "bubu",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        }
+      ],
+      "assets": [],
+      "completionNotes": "Explicit configuration fixture only; no exported clothing, reference image, build-budget scan or V1-V4 acceptance."
+    },
+    {
+      "assetManifestId": "manifest_test_universal_mint_onepiece",
+      "geometryId": "test_geometry_universal_onepiece",
+      "chromaId": "mint",
+      "budgetStatus": "unverified",
+      "visualStatus": "pending",
+      "testFixture": true,
+      "referenceHashes": [],
+      "sourceFiles": [],
+      "exportVersion": null,
+      "adaptations": [
+        {
+          "bodyType": "yier",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "yier",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "bubu",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "bubu",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        }
+      ],
+      "assets": [],
+      "completionNotes": "Explicit configuration fixture only; no exported clothing, reference image, build-budget scan or V1-V4 acceptance."
+    },
+    {
+      "assetManifestId": "manifest_test_universal_mint_glasses",
+      "geometryId": "test_geometry_universal_glasses",
+      "chromaId": "mint",
+      "budgetStatus": "unverified",
+      "visualStatus": "pending",
+      "testFixture": true,
+      "referenceHashes": [],
+      "sourceFiles": [],
+      "exportVersion": null,
+      "adaptations": [
+        {
+          "bodyType": "yier",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "yier",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "bubu",
+          "variant": "original",
+          "status": "pending",
+          "rootAssetId": null
+        },
+        {
+          "bodyType": "bubu",
+          "variant": "plush",
+          "status": "pending",
+          "rootAssetId": null
+        }
+      ],
+      "assets": [],
+      "completionNotes": "Explicit configuration fixture only; no exported clothing, reference image, build-budget scan or V1-V4 acceptance."
+    }
+  ]
+}
