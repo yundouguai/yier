@@ -1,0 +1,1191 @@
+{
+  "total_images": 148,
+  "fan_images": 127,
+  "official_images": 21,
+  "items": [
+    {
+      "category": "01_包包系列_Bags",
+      "filename": "bag_01_dudu_backpack_travel_sticker.jpg",
+      "relative_path": "images/01_包包系列_Bags/bag_01_dudu_backpack_travel_sticker.jpg",
+      "label": "布布旅行双肩背包贴纸",
+      "tag": "二创贴纸",
+      "size_bytes": 9855
+    },
+    {
+      "category": "01_包包系列_Bags",
+      "filename": "bag_02_kawaii_backpack_redbubble.jpg",
+      "relative_path": "images/01_包包系列_Bags/bag_02_kawaii_backpack_redbubble.jpg",
+      "label": "萌系双肩书包/开学背包贴纸",
+      "tag": "二创贴纸",
+      "size_bytes": 37142
+    },
+    {
+      "category": "01_包包系列_Bags",
+      "filename": "bag_03_luggage_travel_etsy.jpg",
+      "relative_path": "images/01_包包系列_Bags/bag_03_luggage_travel_etsy.jpg",
+      "label": "旅行行李箱与托特包贴纸",
+      "tag": "二创贴纸",
+      "size_bytes": 14742
+    },
+    {
+      "category": "01_包包系列_Bags",
+      "filename": "bag_04_tiny_handbag_bubu.jpg",
+      "relative_path": "images/01_包包系列_Bags/bag_04_tiny_handbag_bubu.jpg",
+      "label": "一二迷你小手提包",
+      "tag": "二创短视频",
+      "size_bytes": 34222
+    },
+    {
+      "category": "01_包包系列_Bags",
+      "filename": "bag_05_purse_collection_closet.jpg",
+      "relative_path": "images/01_包包系列_Bags/bag_05_purse_collection_closet.jpg",
+      "label": "彩色手提包合集（包包控）",
+      "tag": "二创短视频",
+      "size_bytes": 70008
+    },
+    {
+      "category": "01_包包系列_Bags",
+      "filename": "bag_06_stolen_shoulder_bag.jpg",
+      "relative_path": "images/01_包包系列_Bags/bag_06_stolen_shoulder_bag.jpg",
+      "label": "抢布布斜挎包/手提包",
+      "tag": "二创短视频",
+      "size_bytes": 69151
+    },
+    {
+      "category": "01_包包系列_Bags",
+      "filename": "bag_07_mall_shopping_bags.jpg",
+      "relative_path": "images/01_包包系列_Bags/bag_07_mall_shopping_bags.jpg",
+      "label": "逛商场大包小包购物袋",
+      "tag": "二创短视频",
+      "size_bytes": 272370
+    },
+    {
+      "category": "01_包包系列_Bags",
+      "filename": "bag_08_shopping_bags_spill.jpg",
+      "relative_path": "images/01_包包系列_Bags/bag_08_shopping_bags_spill.jpg",
+      "label": "购物袋满载爆开造型",
+      "tag": "二创短视频",
+      "size_bytes": 82980
+    },
+    {
+      "category": "01_包包系列_Bags",
+      "filename": "bag_09_shopping_bag_gift.jpg",
+      "relative_path": "images/01_包包系列_Bags/bag_09_shopping_bag_gift.jpg",
+      "label": "逛街礼袋与手提袋",
+      "tag": "二创短视频",
+      "size_bytes": 123080
+    },
+    {
+      "category": "01_包包系列_Bags",
+      "filename": "bag_10_designer_bags_spree.jpg",
+      "relative_path": "images/01_包包系列_Bags/bag_10_designer_bags_spree.jpg",
+      "label": "疯狂扫货手提包堆",
+      "tag": "二创短视频",
+      "size_bytes": 62157
+    },
+    {
+      "category": "01_包包系列_Bags",
+      "filename": "bag_11_cloth_market_bag.jpg",
+      "relative_path": "images/01_包包系列_Bags/bag_11_cloth_market_bag.jpg",
+      "label": "买菜帆布环保袋",
+      "tag": "二创短视频",
+      "size_bytes": 141769
+    },
+    {
+      "category": "01_包包系列_Bags",
+      "filename": "bag_12_bubu_in_dudu_backpack.jpg",
+      "relative_path": "images/01_包包系列_Bags/bag_12_bubu_in_dudu_backpack.jpg",
+      "label": "一二钻进布布大背包",
+      "tag": "二创短视频",
+      "size_bytes": 49032
+    },
+    {
+      "category": "01_包包系列_Bags",
+      "filename": "bag_13_silicone_crossbody_bag.jpg",
+      "relative_path": "images/01_包包系列_Bags/bag_13_silicone_crossbody_bag.jpg",
+      "label": "一二布布硅胶斜挎包",
+      "tag": "周边实拍",
+      "size_bytes": 95606
+    },
+    {
+      "category": "01_包包系列_Bags",
+      "filename": "bag_14_bear_silicone_bag.jpg",
+      "relative_path": "images/01_包包系列_Bags/bag_14_bear_silicone_bag.jpg",
+      "label": "棕熊造型硅胶单肩包",
+      "tag": "周边实拍",
+      "size_bytes": 69149
+    },
+    {
+      "category": "01_包包系列_Bags",
+      "filename": "bag_15_plush_backpack_set.jpg",
+      "relative_path": "images/01_包包系列_Bags/bag_15_plush_backpack_set.jpg",
+      "label": "毛绒情侣双肩包",
+      "tag": "周边实拍",
+      "size_bytes": 85442
+    },
+    {
+      "category": "01_包包系列_Bags",
+      "filename": "bag_16_shoulder_bag_couple.jpg",
+      "relative_path": "images/01_包包系列_Bags/bag_16_shoulder_bag_couple.jpg",
+      "label": "情侣单肩斜挎包",
+      "tag": "周边实拍",
+      "size_bytes": 64023
+    },
+    {
+      "category": "02_帽子系列_Hats",
+      "filename": "hat_01_witch_hat_gif.gif",
+      "relative_path": "images/02_帽子系列_Hats/hat_01_witch_hat_gif.gif",
+      "label": "万圣节女巫尖顶帽动图",
+      "tag": "二创动图",
+      "size_bytes": 42541
+    },
+    {
+      "category": "02_帽子系列_Hats",
+      "filename": "hat_02_royal_crown_gif.gif",
+      "relative_path": "images/02_帽子系列_Hats/hat_02_royal_crown_gif.gif",
+      "label": "小皇冠王子公主帽动图",
+      "tag": "二创动图",
+      "size_bytes": 19307
+    },
+    {
+      "category": "02_帽子系列_Hats",
+      "filename": "hat_03_bunny_ears_hood.png",
+      "relative_path": "images/02_帽子系列_Hats/hat_03_bunny_ears_hood.png",
+      "label": "白色兔耳朵头套",
+      "tag": "二创表情",
+      "size_bytes": 19126
+    },
+    {
+      "category": "02_帽子系列_Hats",
+      "filename": "hat_04_yellow_bucket_hat.jpg",
+      "relative_path": "images/02_帽子系列_Hats/hat_04_yellow_bucket_hat.jpg",
+      "label": "幼稚园小黄帽情侣款",
+      "tag": "二创短视频",
+      "size_bytes": 19198
+    },
+    {
+      "category": "02_帽子系列_Hats",
+      "filename": "hat_05_hat_blown_away.jpg",
+      "relative_path": "images/02_帽子系列_Hats/hat_05_hat_blown_away.jpg",
+      "label": "出游圆顶帽/草帽被吹跑",
+      "tag": "二创短视频",
+      "size_bytes": 62374
+    },
+    {
+      "category": "02_帽子系列_Hats",
+      "filename": "hat_06_santa_hat_dudu.jpg",
+      "relative_path": "images/02_帽子系列_Hats/hat_06_santa_hat_dudu.jpg",
+      "label": "红白毛球圣诞老人帽",
+      "tag": "二创短视频",
+      "size_bytes": 93916
+    },
+    {
+      "category": "02_帽子系列_Hats",
+      "filename": "hat_07_santa_hat_couple.jpg",
+      "relative_path": "images/02_帽子系列_Hats/hat_07_santa_hat_couple.jpg",
+      "label": "情侣圣诞帽庆典装",
+      "tag": "二创短视频",
+      "size_bytes": 28043
+    },
+    {
+      "category": "02_帽子系列_Hats",
+      "filename": "hat_09_birthday_party_hat.jpg",
+      "relative_path": "images/02_帽子系列_Hats/hat_09_birthday_party_hat.jpg",
+      "label": "尖顶生日派对帽",
+      "tag": "二创短视频",
+      "size_bytes": 27831
+    },
+    {
+      "category": "02_帽子系列_Hats",
+      "filename": "hat_10_birthday_crown_hat.jpg",
+      "relative_path": "images/02_帽子系列_Hats/hat_10_birthday_crown_hat.jpg",
+      "label": "生日庆生礼帽",
+      "tag": "二创短视频",
+      "size_bytes": 47851
+    },
+    {
+      "category": "02_帽子系列_Hats",
+      "filename": "hat_11_chef_toque_hat.jpg",
+      "relative_path": "images/02_帽子系列_Hats/hat_11_chef_toque_hat.jpg",
+      "label": "高筒白色大厨帽",
+      "tag": "二创短视频",
+      "size_bytes": 13626
+    },
+    {
+      "category": "02_帽子系列_Hats",
+      "filename": "hat_12_police_cap.jpg",
+      "relative_path": "images/02_帽子系列_Hats/hat_12_police_cap.jpg",
+      "label": "警察大檐帽",
+      "tag": "二创短视频",
+      "size_bytes": 13130
+    },
+    {
+      "category": "02_帽子系列_Hats",
+      "filename": "hat_13_god_of_wealth_hat.jpg",
+      "relative_path": "images/02_帽子系列_Hats/hat_13_god_of_wealth_hat.jpg",
+      "label": "财神爷乌纱官帽",
+      "tag": "二创短视频",
+      "size_bytes": 51821
+    },
+    {
+      "category": "02_帽子系列_Hats",
+      "filename": "hat_14_christmas_plush_hat.webp",
+      "relative_path": "images/02_帽子系列_Hats/hat_14_christmas_plush_hat.webp",
+      "label": "毛绒圣诞帽公仔款",
+      "tag": "周边娃衣",
+      "size_bytes": 70848
+    },
+    {
+      "category": "03_套装系列_FullSets",
+      "filename": "set_02_wedding_couple_gif.gif",
+      "relative_path": "images/03_套装系列_FullSets/set_02_wedding_couple_gif.gif",
+      "label": "婚礼礼服情侣动图",
+      "tag": "二创动图",
+      "size_bytes": 23213
+    },
+    {
+      "category": "03_套装系列_FullSets",
+      "filename": "set_03_wedding_redbubble.jpg",
+      "relative_path": "images/03_套装系列_FullSets/set_03_wedding_redbubble.jpg",
+      "label": "中式/西式结婚囍贴礼服套",
+      "tag": "二创贴纸",
+      "size_bytes": 40429
+    },
+    {
+      "category": "03_套装系列_FullSets",
+      "filename": "set_04_wedding_etsy.jpg",
+      "relative_path": "images/03_套装系列_FullSets/set_04_wedding_etsy.jpg",
+      "label": "婚礼请柬礼服套装",
+      "tag": "二创贴纸",
+      "size_bytes": 10156
+    },
+    {
+      "category": "03_套装系列_FullSets",
+      "filename": "set_05_wedding_ceremony.jpg",
+      "relative_path": "images/03_套装系列_FullSets/set_05_wedding_ceremony.jpg",
+      "label": "盛大婚礼仪式套装",
+      "tag": "二创短视频",
+      "size_bytes": 31423
+    },
+    {
+      "category": "03_套装系列_FullSets",
+      "filename": "set_06_wedding_cn.jpg",
+      "relative_path": "images/03_套装系列_FullSets/set_06_wedding_cn.jpg",
+      "label": "布布一二结婚啦套装",
+      "tag": "二创短视频",
+      "size_bytes": 60512
+    },
+    {
+      "category": "03_套装系列_FullSets",
+      "filename": "set_07_ancient_queen_guard.jpg",
+      "relative_path": "images/03_套装系列_FullSets/set_07_ancient_queen_guard.jpg",
+      "label": "古风宫廷皇后与侍卫套装",
+      "tag": "二创短视频",
+      "size_bytes": 53296
+    },
+    {
+      "category": "03_套装系列_FullSets",
+      "filename": "set_08_snow_white_costume.jpg",
+      "relative_path": "images/03_套装系列_FullSets/set_08_snow_white_costume.jpg",
+      "label": "白雪公主童话裙套装",
+      "tag": "二创短视频",
+      "size_bytes": 14940
+    },
+    {
+      "category": "03_套装系列_FullSets",
+      "filename": "set_09_snow_white_cn.jpg",
+      "relative_path": "images/03_套装系列_FullSets/set_09_snow_white_cn.jpg",
+      "label": "白雪公主布布一二套装",
+      "tag": "二创短视频",
+      "size_bytes": 20770
+    },
+    {
+      "category": "03_套装系列_FullSets",
+      "filename": "set_10_christmas_pajamas_set.jpg",
+      "relative_path": "images/03_套装系列_FullSets/set_10_christmas_pajamas_set.jpg",
+      "label": "圣诞红绿情侣睡衣套装",
+      "tag": "二创短视频",
+      "size_bytes": 10788
+    },
+    {
+      "category": "03_套装系列_FullSets",
+      "filename": "set_11_halloween_bamboo_set.jpg",
+      "relative_path": "images/03_套装系列_FullSets/set_11_halloween_bamboo_set.jpg",
+      "label": "万圣节情侣竹子连体套装",
+      "tag": "二创短视频",
+      "size_bytes": 12923
+    },
+    {
+      "category": "03_套装系列_FullSets",
+      "filename": "set_12_halloween_diy_set.jpg",
+      "relative_path": "images/03_套装系列_FullSets/set_12_halloween_diy_set.jpg",
+      "label": "万圣节DIY搞怪套装",
+      "tag": "二创短视频",
+      "size_bytes": 12285
+    },
+    {
+      "category": "03_套装系列_FullSets",
+      "filename": "set_13_superhero_cape_set.jpg",
+      "relative_path": "images/03_套装系列_FullSets/set_13_superhero_cape_set.jpg",
+      "label": "超级英雄战衣披风套装",
+      "tag": "二创短视频",
+      "size_bytes": 13810
+    },
+    {
+      "category": "03_套装系列_FullSets",
+      "filename": "set_14_doctor_coat_set.jpg",
+      "relative_path": "images/03_套装系列_FullSets/set_14_doctor_coat_set.jpg",
+      "label": "医生白大褂全套",
+      "tag": "二创短视频",
+      "size_bytes": 79138
+    },
+    {
+      "category": "03_套装系列_FullSets",
+      "filename": "set_15_chef_kitchen_set.jpg",
+      "relative_path": "images/03_套装系列_FullSets/set_15_chef_kitchen_set.jpg",
+      "label": "大厨与助理全套厨师服",
+      "tag": "二创短视频",
+      "size_bytes": 12249
+    },
+    {
+      "category": "03_套装系列_FullSets",
+      "filename": "set_16_angel_wings_set.png",
+      "relative_path": "images/03_套装系列_FullSets/set_16_angel_wings_set.png",
+      "label": "小天使翅膀梦幻套装",
+      "tag": "二创表情",
+      "size_bytes": 49568
+    },
+    {
+      "category": "03_套装系列_FullSets",
+      "filename": "set_17_christmas_tree_doll_sets.jpg",
+      "relative_path": "images/03_套装系列_FullSets/set_17_christmas_tree_doll_sets.jpg",
+      "label": "白/红/绿三色圣诞树娃衣套装",
+      "tag": "周边娃衣",
+      "size_bytes": 91571
+    },
+    {
+      "category": "03_套装系列_FullSets",
+      "filename": "set_18_food_cosplay_8sets.jpg",
+      "relative_path": "images/03_套装系列_FullSets/set_18_food_cosplay_8sets.jpg",
+      "label": "官方美食变装8款连体套（炸虾/奶茶/大葱等）",
+      "tag": "官方盲盒",
+      "size_bytes": 34757
+    },
+    {
+      "category": "03_套装系列_FullSets",
+      "filename": "set_19_what_to_do_today_sets.jpg",
+      "relative_path": "images/03_套装系列_FullSets/set_19_what_to_do_today_sets.jpg",
+      "label": "官方今天干什么套装（棒球/家务/出游/大厨）",
+      "tag": "官方盲盒",
+      "size_bytes": 60267
+    },
+    {
+      "category": "03_套装系列_FullSets",
+      "filename": "set_20_popup_animal_sets.jpg",
+      "relative_path": "images/03_套装系列_FullSets/set_20_popup_animal_sets.jpg",
+      "label": "官方快闪动物变装套（兔子/小狼/幽灵）",
+      "tag": "官方周边",
+      "size_bytes": 87686
+    },
+    {
+      "category": "03_套装系列_FullSets",
+      "filename": "set_21_fridge_magnet_dressup.jpg",
+      "relative_path": "images/03_套装系列_FullSets/set_21_fridge_magnet_dressup.jpg",
+      "label": "磁吸换装冰箱贴多套衣服",
+      "tag": "二创短视频",
+      "size_bytes": 10273
+    },
+    {
+      "category": "04_衣服裤子系列_TopsAndBottoms",
+      "filename": "cloth_01_green_puffer_jacket.jpg",
+      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_01_green_puffer_jacket.jpg",
+      "label": "布布绿色羽绒服外套分享",
+      "tag": "二创短视频",
+      "size_bytes": 20610
+    },
+    {
+      "category": "04_衣服裤子系列_TopsAndBottoms",
+      "filename": "cloth_02_winter_sweaters_trip.jpg",
+      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_02_winter_sweaters_trip.jpg",
+      "label": "雪山旅行毛衣与冬日外套",
+      "tag": "二创短视频",
+      "size_bytes": 46403
+    },
+    {
+      "category": "04_衣服裤子系列_TopsAndBottoms",
+      "filename": "cloth_03_winter_hoodie_hug.jpg",
+      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_03_winter_hoodie_hug.jpg",
+      "label": "冬日情侣连帽卫衣",
+      "tag": "二创短视频",
+      "size_bytes": 62763
+    },
+    {
+      "category": "04_衣服裤子系列_TopsAndBottoms",
+      "filename": "cloth_04_winter_coat_2026.jpg",
+      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_04_winter_coat_2026.jpg",
+      "label": "冬日棉衣外套穿搭",
+      "tag": "二创短视频",
+      "size_bytes": 69464
+    },
+    {
+      "category": "04_衣服裤子系列_TopsAndBottoms",
+      "filename": "cloth_05_winter_jacket_cold.jpg",
+      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_05_winter_jacket_cold.jpg",
+      "label": "保暖厚外套穿搭",
+      "tag": "二创短视频",
+      "size_bytes": 68037
+    },
+    {
+      "category": "04_衣服裤子系列_TopsAndBottoms",
+      "filename": "cloth_06_bubu_new_dress.jpg",
+      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_06_bubu_new_dress.jpg",
+      "label": "一二试穿新连衣裙",
+      "tag": "二创短视频",
+      "size_bytes": 12545
+    },
+    {
+      "category": "04_衣服裤子系列_TopsAndBottoms",
+      "filename": "cloth_07_picking_dresses.jpg",
+      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_07_picking_dresses.jpg",
+      "label": "挑连衣裙穿搭对比",
+      "tag": "二创短视频",
+      "size_bytes": 14645
+    },
+    {
+      "category": "04_衣服裤子系列_TopsAndBottoms",
+      "filename": "cloth_08_going_out_outfits.jpg",
+      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_08_going_out_outfits.jpg",
+      "label": "出门前男女衣裤穿搭对比",
+      "tag": "二创短视频",
+      "size_bytes": 11824
+    },
+    {
+      "category": "04_衣服裤子系列_TopsAndBottoms",
+      "filename": "cloth_09_raincoat_rain_day.jpg",
+      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_09_raincoat_rain_day.jpg",
+      "label": "雨天雨衣穿搭",
+      "tag": "二创短视频",
+      "size_bytes": 12496
+    },
+    {
+      "category": "04_衣服裤子系列_TopsAndBottoms",
+      "filename": "cloth_10_summer_beach_wear.jpg",
+      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_10_summer_beach_wear.jpg",
+      "label": "夏日海滩短袖短裤/泳装",
+      "tag": "二创短视频",
+      "size_bytes": 14470
+    },
+    {
+      "category": "04_衣服裤子系列_TopsAndBottoms",
+      "filename": "cloth_11_bedtime_pajamas.jpg",
+      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_11_bedtime_pajamas.jpg",
+      "label": "居家睡衣套装",
+      "tag": "二创短视频",
+      "size_bytes": 26827
+    },
+    {
+      "category": "04_衣服裤子系列_TopsAndBottoms",
+      "filename": "cloth_12_couple_outfits_etsy.jpg",
+      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_12_couple_outfits_etsy.jpg",
+      "label": "日常情侣上衣下装贴纸合集",
+      "tag": "二创贴纸",
+      "size_bytes": 60195
+    },
+    {
+      "category": "04_衣服裤子系列_TopsAndBottoms",
+      "filename": "cloth_13_christmas_outfits_bundle.jpg",
+      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_13_christmas_outfits_bundle.jpg",
+      "label": "冬日毛衣与节日穿搭合集",
+      "tag": "二创合集",
+      "size_bytes": 193392
+    },
+    {
+      "category": "04_衣服裤子系列_TopsAndBottoms",
+      "filename": "cloth_14_redbubble_cute_wear.jpg",
+      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_14_redbubble_cute_wear.jpg",
+      "label": "休闲萌系穿搭贴纸",
+      "tag": "二创贴纸",
+      "size_bytes": 27473
+    },
+    {
+      "category": "05_手持系列_Handheld",
+      "filename": "hand_01_ice_cream_share.jpg",
+      "relative_path": "images/05_手持系列_Handheld/hand_01_ice_cream_share.jpg",
+      "label": "手持冰淇淋甜筒分享",
+      "tag": "二创短视频",
+      "size_bytes": 75815
+    },
+    {
+      "category": "05_手持系列_Handheld",
+      "filename": "hand_02_ice_cream_stall.jpg",
+      "relative_path": "images/05_手持系列_Handheld/hand_02_ice_cream_stall.jpg",
+      "label": "手持双球冰淇淋/雪糕",
+      "tag": "二创短视频",
+      "size_bytes": 85834
+    },
+    {
+      "category": "05_手持系列_Handheld",
+      "filename": "hand_03_ice_cream_spoon.jpg",
+      "relative_path": "images/05_手持系列_Handheld/hand_03_ice_cream_spoon.jpg",
+      "label": "手持小勺与冰淇淋盒",
+      "tag": "二创短视频",
+      "size_bytes": 82066
+    },
+    {
+      "category": "05_手持系列_Handheld",
+      "filename": "hand_04_ice_cream_bubu.jpg",
+      "relative_path": "images/05_手持系列_Handheld/hand_04_ice_cream_bubu.jpg",
+      "label": "手持大甜筒一二",
+      "tag": "二创短视频",
+      "size_bytes": 32743
+    },
+    {
+      "category": "05_手持系列_Handheld",
+      "filename": "hand_05_bubble_tea.jpg",
+      "relative_path": "images/05_手持系列_Handheld/hand_05_bubble_tea.jpg",
+      "label": "手持珍珠奶茶杯",
+      "tag": "二创短视频",
+      "size_bytes": 28815
+    },
+    {
+      "category": "05_手持系列_Handheld",
+      "filename": "hand_06_hamburger_bag.jpg",
+      "relative_path": "images/05_手持系列_Handheld/hand_06_hamburger_bag.jpg",
+      "label": "手持汉堡快餐",
+      "tag": "二创短视频",
+      "size_bytes": 78178
+    },
+    {
+      "category": "05_手持系列_Handheld",
+      "filename": "hand_07_mcdonalds_snack.jpg",
+      "relative_path": "images/05_手持系列_Handheld/hand_07_mcdonalds_snack.jpg",
+      "label": "手持麦当劳/香蕉派美食",
+      "tag": "二创短视频",
+      "size_bytes": 55181
+    },
+    {
+      "category": "05_手持系列_Handheld",
+      "filename": "hand_08_microphone_singer.jpg",
+      "relative_path": "images/05_手持系列_Handheld/hand_08_microphone_singer.jpg",
+      "label": "手持麦克风歌王布布",
+      "tag": "二创短视频",
+      "size_bytes": 11818
+    },
+    {
+      "category": "05_手持系列_Handheld",
+      "filename": "hand_09_microphone_duet.jpg",
+      "relative_path": "images/05_手持系列_Handheld/hand_09_microphone_duet.jpg",
+      "label": "双人手持麦克风合唱",
+      "tag": "二创短视频",
+      "size_bytes": 57545
+    },
+    {
+      "category": "05_手持系列_Handheld",
+      "filename": "hand_10_stethoscope_doctor.jpg",
+      "relative_path": "images/05_手持系列_Handheld/hand_10_stethoscope_doctor.jpg",
+      "label": "手持听诊器问诊",
+      "tag": "二创短视频",
+      "size_bytes": 12232
+    },
+    {
+      "category": "05_手持系列_Handheld",
+      "filename": "hand_11_phone_call.jpg",
+      "relative_path": "images/05_手持系列_Handheld/hand_11_phone_call.jpg",
+      "label": "手持智能手机通话",
+      "tag": "二创短视频",
+      "size_bytes": 67649
+    },
+    {
+      "category": "05_手持系列_Handheld",
+      "filename": "hand_12_phone_grab.jpg",
+      "relative_path": "images/05_手持系列_Handheld/hand_12_phone_grab.jpg",
+      "label": "抢手机搞笑手持道具",
+      "tag": "二创短视频",
+      "size_bytes": 76644
+    },
+    {
+      "category": "05_手持系列_Handheld",
+      "filename": "hand_13_gift_box_flowers.jpg",
+      "relative_path": "images/05_手持系列_Handheld/hand_13_gift_box_flowers.jpg",
+      "label": "手持鲜花与生日礼盒",
+      "tag": "二创短视频",
+      "size_bytes": 97184
+    },
+    {
+      "category": "05_手持系列_Handheld",
+      "filename": "hand_14_snow_globe_prop.jpg",
+      "relative_path": "images/05_手持系列_Handheld/hand_14_snow_globe_prop.jpg",
+      "label": "手持雪花水晶球",
+      "tag": "二创短视频",
+      "size_bytes": 66208
+    },
+    {
+      "category": "05_手持系列_Handheld",
+      "filename": "hand_15_piano_instrument.jpg",
+      "relative_path": "images/05_手持系列_Handheld/hand_15_piano_instrument.jpg",
+      "label": "钢琴/乐器演奏道具",
+      "tag": "二创短视频",
+      "size_bytes": 109649
+    },
+    {
+      "category": "05_手持系列_Handheld",
+      "filename": "hand_16_coffee_mug_prop.jpg",
+      "relative_path": "images/05_手持系列_Handheld/hand_16_coffee_mug_prop.jpg",
+      "label": "手持咖啡马克杯",
+      "tag": "周边实拍",
+      "size_bytes": 92216
+    },
+    {
+      "category": "06_眼睛系列_Eyewear",
+      "filename": "eye_02_round_glasses_flower.png",
+      "relative_path": "images/06_眼睛系列_Eyewear/eye_02_round_glasses_flower.png",
+      "label": "圆框眼镜+头顶小花表情包",
+      "tag": "二创表情",
+      "size_bytes": 6853
+    },
+    {
+      "category": "06_眼睛系列_Eyewear",
+      "filename": "eye_03_dudu_sunglasses_tea.jpg",
+      "relative_path": "images/06_眼睛系列_Eyewear/eye_03_dudu_sunglasses_tea.jpg",
+      "label": "戴墨镜喝茶布布贴纸",
+      "tag": "二创贴纸",
+      "size_bytes": 71590
+    },
+    {
+      "category": "06_眼睛系列_Eyewear",
+      "filename": "eye_04_book_date_glasses.jpg",
+      "relative_path": "images/06_眼睛系列_Eyewear/eye_04_book_date_glasses.jpg",
+      "label": "看书约会方框眼镜布布",
+      "tag": "二创短视频",
+      "size_bytes": 19180
+    },
+    {
+      "category": "06_眼睛系列_Eyewear",
+      "filename": "eye_05_who_cuter_in_glasses.jpg",
+      "relative_path": "images/06_眼睛系列_Eyewear/eye_05_who_cuter_in_glasses.jpg",
+      "label": "双人试戴黑框眼镜对比",
+      "tag": "二创短视频",
+      "size_bytes": 11859
+    },
+    {
+      "category": "06_眼睛系列_Eyewear",
+      "filename": "eye_06_cool_bubu_sunglasses.jpg",
+      "relative_path": "images/06_眼睛系列_Eyewear/eye_06_cool_bubu_sunglasses.jpg",
+      "label": "耍酷墨镜一二手绘",
+      "tag": "二创短视频",
+      "size_bytes": 10351
+    },
+    {
+      "category": "06_眼睛系列_Eyewear",
+      "filename": "eye_07_hotpot_fogged_glasses.jpg",
+      "relative_path": "images/06_眼睛系列_Eyewear/eye_07_hotpot_fogged_glasses.jpg",
+      "label": "吃火锅起雾圆眼镜",
+      "tag": "二创短视频",
+      "size_bytes": 74999
+    },
+    {
+      "category": "06_眼睛系列_Eyewear",
+      "filename": "eye_08_glasses_wearing_bubu.jpg",
+      "relative_path": "images/06_眼睛系列_Eyewear/eye_08_glasses_wearing_bubu.jpg",
+      "label": "戴眼镜的一二日常",
+      "tag": "二创短视频",
+      "size_bytes": 73121
+    },
+    {
+      "category": "06_眼睛系列_Eyewear",
+      "filename": "eye_09_cool_dudu_sunglasses.jpg",
+      "relative_path": "images/06_眼睛系列_Eyewear/eye_09_cool_dudu_sunglasses.jpg",
+      "label": "酷帅墨镜布布",
+      "tag": "二创短视频",
+      "size_bytes": 67652
+    },
+    {
+      "category": "06_眼睛系列_Eyewear",
+      "filename": "eye_10_bubu_wears_dudu_glasses.jpg",
+      "relative_path": "images/06_眼睛系列_Eyewear/eye_10_bubu_wears_dudu_glasses.jpg",
+      "label": "一二偷戴布布的大眼镜",
+      "tag": "二创短视频",
+      "size_bytes": 44295
+    },
+    {
+      "category": "06_眼睛系列_Eyewear",
+      "filename": "eye_11_bubu_new_glasses.jpg",
+      "relative_path": "images/06_眼睛系列_Eyewear/eye_11_bubu_new_glasses.jpg",
+      "label": "一二换新眼镜造型",
+      "tag": "二创短视频",
+      "size_bytes": 74803
+    },
+    {
+      "category": "06_眼睛系列_Eyewear",
+      "filename": "eye_12_doctor_glasses_bubu.jpg",
+      "relative_path": "images/06_眼睛系列_Eyewear/eye_12_doctor_glasses_bubu.jpg",
+      "label": "医生白大褂配圆框眼镜",
+      "tag": "二创短视频",
+      "size_bytes": 9166
+    },
+    {
+      "category": "06_眼睛系列_Eyewear",
+      "filename": "eye_13_beach_sunglasses.jpg",
+      "relative_path": "images/06_眼睛系列_Eyewear/eye_13_beach_sunglasses.jpg",
+      "label": "海滩墨镜度假造型",
+      "tag": "二创短视频",
+      "size_bytes": 15899
+    },
+    {
+      "category": "06_眼睛系列_Eyewear",
+      "filename": "eye_14_facial_mask_eyes.jpg",
+      "relative_path": "images/06_眼睛系列_Eyewear/eye_14_facial_mask_eyes.jpg",
+      "label": "居家敷面膜眼部护理造型",
+      "tag": "二创短视频",
+      "size_bytes": 23186
+    },
+    {
+      "category": "07_围巾系列_Scarves",
+      "filename": "scarf_03_christmas_scarf_redbubble.jpg",
+      "relative_path": "images/07_围巾系列_Scarves/scarf_03_christmas_scarf_redbubble.jpg",
+      "label": "圣诞节情侣围巾贴纸",
+      "tag": "二创贴纸",
+      "size_bytes": 34088
+    },
+    {
+      "category": "07_围巾系列_Scarves",
+      "filename": "scarf_04_hand_knitted_scarf.jpg",
+      "relative_path": "images/07_围巾系列_Scarves/scarf_04_hand_knitted_scarf.jpg",
+      "label": "一二亲手织毛线围巾送布布",
+      "tag": "二创短视频",
+      "size_bytes": 72907
+    },
+    {
+      "category": "07_围巾系列_Scarves",
+      "filename": "scarf_05_knitting_scarf_helper.jpg",
+      "relative_path": "images/07_围巾系列_Scarves/scarf_05_knitting_scarf_helper.jpg",
+      "label": "织围巾毛线团造型",
+      "tag": "二创短视频",
+      "size_bytes": 73015
+    },
+    {
+      "category": "07_围巾系列_Scarves",
+      "filename": "scarf_06_snow_freezing_scarf.jpg",
+      "relative_path": "images/07_围巾系列_Scarves/scarf_06_snow_freezing_scarf.jpg",
+      "label": "大雪天厚围巾御寒造型",
+      "tag": "二创短视频",
+      "size_bytes": 59458
+    },
+    {
+      "category": "07_围巾系列_Scarves",
+      "filename": "scarf_07_fell_in_snow_scarf.jpg",
+      "relative_path": "images/07_围巾系列_Scarves/scarf_07_fell_in_snow_scarf.jpg",
+      "label": "雪地摔倒围巾冬装",
+      "tag": "二创短视频",
+      "size_bytes": 19880
+    },
+    {
+      "category": "07_围巾系列_Scarves",
+      "filename": "scarf_08_snowfall_couple_scarf.jpg",
+      "relative_path": "images/07_围巾系列_Scarves/scarf_08_snowfall_couple_scarf.jpg",
+      "label": "赏雪情侣围巾造型",
+      "tag": "二创短视频",
+      "size_bytes": 96113
+    },
+    {
+      "category": "07_围巾系列_Scarves",
+      "filename": "scarf_09_buried_in_snow_scarf.jpg",
+      "relative_path": "images/07_围巾系列_Scarves/scarf_09_buried_in_snow_scarf.jpg",
+      "label": "雪地探险围巾装",
+      "tag": "二创短视频",
+      "size_bytes": 82433
+    },
+    {
+      "category": "07_围巾系列_Scarves",
+      "filename": "scarf_10_feeling_cold_scarf.jpg",
+      "relative_path": "images/07_围巾系列_Scarves/scarf_10_feeling_cold_scarf.jpg",
+      "label": "怕冷裹紧围巾造型",
+      "tag": "二创短视频",
+      "size_bytes": 86444
+    },
+    {
+      "category": "08_官方基础参考_OfficialBase",
+      "filename": "base_01_wechat_pack2.jpg",
+      "relative_path": "images/08_官方基础参考_OfficialBase/base_01_wechat_pack2.jpg",
+      "label": "微信官方表情：一二第2弹",
+      "tag": "官方表情",
+      "size_bytes": 11759
+    },
+    {
+      "category": "08_官方基础参考_OfficialBase",
+      "filename": "base_02_wechat_pack3.jpg",
+      "relative_path": "images/08_官方基础参考_OfficialBase/base_02_wechat_pack3.jpg",
+      "label": "微信官方表情：一二第3弹",
+      "tag": "官方表情",
+      "size_bytes": 14352
+    },
+    {
+      "category": "08_官方基础参考_OfficialBase",
+      "filename": "base_03_wechat_pack7.jpg",
+      "relative_path": "images/08_官方基础参考_OfficialBase/base_03_wechat_pack7.jpg",
+      "label": "微信官方表情：一二第7弹",
+      "tag": "官方表情",
+      "size_bytes": 14823
+    },
+    {
+      "category": "08_官方基础参考_OfficialBase",
+      "filename": "base_04_busy_cute_blindbox.jpg",
+      "relative_path": "images/08_官方基础参考_OfficialBase/base_04_busy_cute_blindbox.jpg",
+      "label": "官方盲盒：忙着可爱系列",
+      "tag": "官方盲盒",
+      "size_bytes": 41410
+    },
+    {
+      "category": "08_官方基础参考_OfficialBase",
+      "filename": "base_05_nanjing_popup.jpg",
+      "relative_path": "images/08_官方基础参考_OfficialBase/base_05_nanjing_popup.jpg",
+      "label": "官方快闪：南京限定快闪店",
+      "tag": "官方周边",
+      "size_bytes": 46364
+    },
+    {
+      "category": "08_官方基础参考_OfficialBase",
+      "filename": "base_06_classic_plush.jpeg",
+      "relative_path": "images/08_官方基础参考_OfficialBase/base_06_classic_plush.jpeg",
+      "label": "经典毛绒基础素体",
+      "tag": "官方周边",
+      "size_bytes": 164282
+    },
+    {
+      "category": "08_官方基础参考_OfficialBase",
+      "filename": "base_07_miniso_plush_blindbox.webp",
+      "relative_path": "images/08_官方基础参考_OfficialBase/base_07_miniso_plush_blindbox.webp",
+      "label": "名创优品毛绒挂件盲盒",
+      "tag": "官方盲盒",
+      "size_bytes": 37582
+    },
+    {
+      "category": "01_包包系列_Bags",
+      "filename": "bag_17_yier_classic_yellow_bag.jpg",
+      "relative_path": "images/01_包包系列_Bags/bag_17_yier_classic_yellow_bag.jpg",
+      "label": "一二经典小黄包（一二的小黄包不见了）",
+      "tag": "二创短视频",
+      "size_bytes": 86808
+    },
+    {
+      "category": "03_套装系列_FullSets",
+      "filename": "set_22_dinosaur_pajama_costume.webp",
+      "relative_path": "images/03_套装系列_FullSets/set_22_dinosaur_pajama_costume.webp",
+      "label": "恐龙连体睡衣套装（二创贴纸）",
+      "tag": "二创贴纸",
+      "size_bytes": 41856
+    },
+    {
+      "category": "03_套装系列_FullSets",
+      "filename": "set_23_pink_dinosaur_costume.jpg",
+      "relative_path": "images/03_套装系列_FullSets/set_23_pink_dinosaur_costume.jpg",
+      "label": "粉色恐龙变装套装（二创周边）",
+      "tag": "二创周边",
+      "size_bytes": 515411
+    },
+    {
+      "category": "03_套装系列_FullSets",
+      "filename": "set_24_shark_costume_redbubble.webp",
+      "relative_path": "images/03_套装系列_FullSets/set_24_shark_costume_redbubble.webp",
+      "label": "鲨鱼连体服情侣套装（二创贴纸）",
+      "tag": "二创贴纸",
+      "size_bytes": 48724
+    },
+    {
+      "category": "03_套装系列_FullSets",
+      "filename": "set_25_shark_prank_costume.jpg",
+      "relative_path": "images/03_套装系列_FullSets/set_25_shark_prank_costume.jpg",
+      "label": "布布穿鲨鱼连体服整蛊（二创短视频）",
+      "tag": "二创短视频",
+      "size_bytes": 50360
+    },
+    {
+      "category": "03_套装系列_FullSets",
+      "filename": "set_26_lion_costume_keychain.jpg",
+      "relative_path": "images/03_套装系列_FullSets/set_26_lion_costume_keychain.jpg",
+      "label": "小狮子变装挂件套装（二创周边）",
+      "tag": "周边实拍",
+      "size_bytes": 62039
+    },
+    {
+      "category": "03_套装系列_FullSets",
+      "filename": "set_27_cowboys_western_set.webp",
+      "relative_path": "images/03_套装系列_FullSets/set_27_cowboys_western_set.webp",
+      "label": "西部牛仔帽与马甲套装（二创贴纸）",
+      "tag": "二创贴纸",
+      "size_bytes": 69698
+    },
+    {
+      "category": "03_套装系列_FullSets",
+      "filename": "set_28_astronaut_space_suit.jpg",
+      "relative_path": "images/03_套装系列_FullSets/set_28_astronaut_space_suit.jpg",
+      "label": "宇航员太空服情侣套装（二创周边）",
+      "tag": "二创周边",
+      "size_bytes": 122938
+    },
+    {
+      "category": "03_套装系列_FullSets",
+      "filename": "set_29_vampire_cape_costume.jpg",
+      "relative_path": "images/03_套装系列_FullSets/set_29_vampire_cape_costume.jpg",
+      "label": "万圣节小吸血鬼披风套装（二创短视频）",
+      "tag": "二创短视频",
+      "size_bytes": 106866
+    },
+    {
+      "category": "03_套装系列_FullSets",
+      "filename": "set_30_xanadu_hanfu_costume.jpg",
+      "relative_path": "images/03_套装系列_FullSets/set_30_xanadu_hanfu_costume.jpg",
+      "label": "世外桃源国风汉服变装（二创短视频）",
+      "tag": "二创短视频",
+      "size_bytes": 86691
+    },
+    {
+      "category": "03_套装系列_FullSets",
+      "filename": "set_31_bee_costume_dudu.jpg",
+      "relative_path": "images/03_套装系列_FullSets/set_31_bee_costume_dudu.jpg",
+      "label": "小蜜蜂变装套装（二创贴纸）",
+      "tag": "二创贴纸",
+      "size_bytes": 20191
+    },
+    {
+      "category": "03_套装系列_FullSets",
+      "filename": "set_32_multi_50_sticker_pack.jpg",
+      "relative_path": "images/03_套装系列_FullSets/set_32_multi_50_sticker_pack.jpg",
+      "label": "50款多造型贴纸合集（二创贴纸）",
+      "tag": "二创合集",
+      "size_bytes": 81073
+    },
+    {
+      "category": "02_帽子系列_Hats",
+      "filename": "hat_15_frog_hat_plush_set.jpg",
+      "relative_path": "images/02_帽子系列_Hats/hat_15_frog_hat_plush_set.jpg",
+      "label": "绿色小青蛙头套/青蛙帽情侣款",
+      "tag": "周边娃衣",
+      "size_bytes": 38871
+    },
+    {
+      "category": "04_衣服裤子系列_TopsAndBottoms",
+      "filename": "cloth_15_new_pajamas_yier.jpg",
+      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_15_new_pajamas_yier.jpg",
+      "label": "一二新睡衣家居服展示",
+      "tag": "二创短视频",
+      "size_bytes": 50265
+    },
+    {
+      "category": "04_衣服裤子系列_TopsAndBottoms",
+      "filename": "cloth_16_cute_bear_pajamas.jpg",
+      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_16_cute_bear_pajamas.jpg",
+      "label": "可爱熊熊连体睡衣",
+      "tag": "二创短视频",
+      "size_bytes": 52159
+    },
+    {
+      "category": "04_衣服裤子系列_TopsAndBottoms",
+      "filename": "cloth_17_pajama_keychain_yier.jpg",
+      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_17_pajama_keychain_yier.jpg",
+      "label": "一二睡衣吊饰穿搭",
+      "tag": "周边实拍",
+      "size_bytes": 72238
+    },
+    {
+      "category": "08_官方基础参考_OfficialBase",
+      "filename": "base_08_daily_couple_vol3_blindbox.jpg",
+      "relative_path": "images/08_官方基础参考_OfficialBase/base_08_daily_couple_vol3_blindbox.jpg",
+      "label": "微次元情侣日常第三弹盲盒",
+      "tag": "官方盲盒",
+      "size_bytes": 170877
+    },
+    {
+      "category": "01_包包系列_Bags",
+      "filename": "bag_18_school_day_backpack.jpg",
+      "relative_path": "images/01_包包系列_Bags/bag_18_school_day_backpack.jpg",
+      "label": "校园上学双肩书包（二创短视频）",
+      "tag": "二创短视频",
+      "size_bytes": 27017
+    },
+    {
+      "category": "01_包包系列_Bags",
+      "filename": "bag_19_school_enroll_bag.jpg",
+      "relative_path": "images/01_包包系列_Bags/bag_19_school_enroll_bag.jpg",
+      "label": "开学背书包入校（二创短视频）",
+      "tag": "二创短视频",
+      "size_bytes": 108154
+    },
+    {
+      "category": "01_包包系列_Bags",
+      "filename": "bag_20_camping_backpack_gear.jpg",
+      "relative_path": "images/01_包包系列_Bags/bag_20_camping_backpack_gear.jpg",
+      "label": "户外露营背包装备（二创短视频）",
+      "tag": "二创短视频",
+      "size_bytes": 36573
+    },
+    {
+      "category": "02_帽子系列_Hats",
+      "filename": "hat_16_gym_headband_sport.jpg",
+      "relative_path": "images/02_帽子系列_Hats/hat_16_gym_headband_sport.jpg",
+      "label": "健身房运动发带造型（二创短视频）",
+      "tag": "二创短视频",
+      "size_bytes": 24154
+    },
+    {
+      "category": "03_套装系列_FullSets",
+      "filename": "set_33_dudu_cosplay_redbubble.jpg",
+      "relative_path": "images/03_套装系列_FullSets/set_33_dudu_cosplay_redbubble.jpg",
+      "label": "奇幻变装Cosplay贴纸（二创贴纸）",
+      "tag": "二创贴纸",
+      "size_bytes": 30446
+    },
+    {
+      "category": "03_套装系列_FullSets",
+      "filename": "set_34_office_suit_salary.jpg",
+      "relative_path": "images/03_套装系列_FullSets/set_34_office_suit_salary.jpg",
+      "label": "职场白领西装/办公套装（二创短视频）",
+      "tag": "二创短视频",
+      "size_bytes": 65521
+    },
+    {
+      "category": "03_套装系列_FullSets",
+      "filename": "set_35_office_first_day_suit.jpg",
+      "relative_path": "images/03_套装系列_FullSets/set_35_office_first_day_suit.jpg",
+      "label": "办公室入职通勤穿搭（二创短视频）",
+      "tag": "二创短视频",
+      "size_bytes": 62509
+    },
+    {
+      "category": "03_套装系列_FullSets",
+      "filename": "set_36_office_vs_home_outfit.jpg",
+      "relative_path": "images/03_套装系列_FullSets/set_36_office_vs_home_outfit.jpg",
+      "label": "职场西装vs居家休闲服对比（二创短视频）",
+      "tag": "二创短视频",
+      "size_bytes": 99976
+    },
+    {
+      "category": "03_套装系列_FullSets",
+      "filename": "set_37_football_jersey_match.jpg",
+      "relative_path": "images/03_套装系列_FullSets/set_37_football_jersey_match.jpg",
+      "label": "足球赛运动球衣套装（二创短视频）",
+      "tag": "二创短视频",
+      "size_bytes": 37365
+    },
+    {
+      "category": "03_套装系列_FullSets",
+      "filename": "set_38_rock_band_apt.jpg",
+      "relative_path": "images/03_套装系列_FullSets/set_38_rock_band_apt.jpg",
+      "label": "摇滚乐队舞台穿搭（二创短视频）",
+      "tag": "二创短视频",
+      "size_bytes": 39050
+    },
+    {
+      "category": "03_套装系列_FullSets",
+      "filename": "set_39_vinyl_stickers_pack1.jpg",
+      "relative_path": "images/03_套装系列_FullSets/set_39_vinyl_stickers_pack1.jpg",
+      "label": "多造型二创贴纸合集A（二创贴纸）",
+      "tag": "二创合集",
+      "size_bytes": 15052
+    },
+    {
+      "category": "03_套装系列_FullSets",
+      "filename": "set_40_vinyl_stickers_pack2.jpg",
+      "relative_path": "images/03_套装系列_FullSets/set_40_vinyl_stickers_pack2.jpg",
+      "label": "多造型二创贴纸合集B（二创贴纸）",
+      "tag": "二创合集",
+      "size_bytes": 292908
+    },
+    {
+      "category": "04_衣服裤子系列_TopsAndBottoms",
+      "filename": "cloth_18_gym_workout_wear.jpg",
+      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_18_gym_workout_wear.jpg",
+      "label": "健身房运动背心/运动服（二创短视频）",
+      "tag": "二创短视频",
+      "size_bytes": 42596
+    },
+    {
+      "category": "04_衣服裤子系列_TopsAndBottoms",
+      "filename": "cloth_19_exercise_sportswear.jpg",
+      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_19_exercise_sportswear.jpg",
+      "label": "居家健身运动穿搭（二创短视频）",
+      "tag": "二创短视频",
+      "size_bytes": 10077
+    },
+    {
+      "category": "04_衣服裤子系列_TopsAndBottoms",
+      "filename": "cloth_20_autumn_cozy_sweater.jpg",
+      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_20_autumn_cozy_sweater.jpg",
+      "label": "秋日毛衣温暖穿搭（二创短视频）",
+      "tag": "二创短视频",
+      "size_bytes": 85448
+    },
+    {
+      "category": "04_衣服裤子系列_TopsAndBottoms",
+      "filename": "cloth_21_gym_workout_sticker.jpg",
+      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_21_gym_workout_sticker.jpg",
+      "label": "健身运动服贴纸（二创贴纸）",
+      "tag": "二创贴纸",
+      "size_bytes": 26129
+    },
+    {
+      "category": "05_手持系列_Handheld",
+      "filename": "hand_17_gym_barbell_panda.jpg",
+      "relative_path": "images/05_手持系列_Handheld/hand_17_gym_barbell_panda.jpg",
+      "label": "手持杠铃举重健身贴纸（二创贴纸）",
+      "tag": "二创贴纸",
+      "size_bytes": 75046
+    },
+    {
+      "category": "05_手持系列_Handheld",
+      "filename": "hand_18_gym_barbell_dudu.jpg",
+      "relative_path": "images/05_手持系列_Handheld/hand_18_gym_barbell_dudu.jpg",
+      "label": "布布举杠铃贴纸（二创贴纸）",
+      "tag": "二创贴纸",
+      "size_bytes": 27832
+    },
+    {
+      "category": "05_手持系列_Handheld",
+      "filename": "hand_19_bbq_grill_tools.jpg",
+      "relative_path": "images/05_手持系列_Handheld/hand_19_bbq_grill_tools.jpg",
+      "label": "户外烧烤架与烤肉夹道具（二创短视频）",
+      "tag": "二创短视频",
+      "size_bytes": 51728
+    },
+    {
+      "category": "05_手持系列_Handheld",
+      "filename": "hand_20_scooter_ride_prop.jpg",
+      "relative_path": "images/05_手持系列_Handheld/hand_20_scooter_ride_prop.jpg",
+      "label": "小电驴/滑板车载具道具（二创短视频）",
+      "tag": "二创短视频",
+      "size_bytes": 54834
+    },
+    {
+      "category": "05_手持系列_Handheld",
+      "filename": "hand_21_pink_car_rescue.jpg",
+      "relative_path": "images/05_手持系列_Handheld/hand_21_pink_car_rescue.jpg",
+      "label": "粉色小车与滑板车载具（二创短视频）",
+      "tag": "二创短视频",
+      "size_bytes": 21033
+    },
+    {
+      "category": "05_手持系列_Handheld",
+      "filename": "hand_22_study_books_desk.jpg",
+      "relative_path": "images/05_手持系列_Handheld/hand_22_study_books_desk.jpg",
+      "label": "手持书本/学习文具（二创短视频）",
+      "tag": "二创短视频",
+      "size_bytes": 40658
+    },
+    {
+      "category": "05_手持系列_Handheld",
+      "filename": "hand_23_school_trophy_award.jpg",
+      "relative_path": "images/05_手持系列_Handheld/hand_23_school_trophy_award.jpg",
+      "label": "手持奖杯/荣誉证书（二创短视频）",
+      "tag": "二创短视频",
+      "size_bytes": 66044
+    },
+    {
+      "category": "05_手持系列_Handheld",
+      "filename": "hand_24_rock_guitar_music.jpg",
+      "relative_path": "images/05_手持系列_Handheld/hand_24_rock_guitar_music.jpg",
+      "label": "摇滚吉他/音乐演奏道具（二创短视频）",
+      "tag": "二创短视频",
+      "size_bytes": 89334
+    }
+  ]
+}
