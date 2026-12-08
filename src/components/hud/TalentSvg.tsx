@@ -8,6 +8,8 @@ export const QUICK_EMOTES = [
   { icon: '💦', text: '慌了慌了' },
   { icon: '👏', text: '666!' },
   { icon: '💤', text: '快点呀~' },
+  { icon: '👊', text: '啊哒哒~啊哒哒哒~' },
+  { icon: '🤭', text: '噗噗噗~' },
 ];
 
 // 头像框与道具列表固定排序（优先级从高到低：泡泡罩、炸弹、饼干、蛋糕、奶茶）
