@@ -1,6 +1,6 @@
 # 一二布布（Yier & Bubu）二创与官方服饰配饰图库（按装扮槽位分类）
 
-> 共收录 **84 张已校验本地图片/动图**（其中二创表情包/贴纸/短视频造型 **76 张**，官方/周边参考 **8 张**），按 7 大换装槽位 + 官方基础参考分目录归档，推送 GitHub 后可直接预览全套图片。
+> 共收录 **80 张已校验本地图片/动图**（其中二创表情包/贴纸/短视频造型 **72 张**，官方/周边参考 **8 张**），按 7 大换装槽位 + 官方基础参考分目录归档，推送 GitHub 后可直接预览全套图片。
 
 ## 目录总览
 
@@ -13,7 +13,7 @@
 | `images/03_套装系列_FullSets/` | 14 张 | 情侣粉绿恐龙连体衣、绿恐龙/长颈鹿/鹦鹉/小鸡/花生/小熊冬装连体衣、小红帽斗篷、西部牛仔情侣装、婚纱燕尾服情侣装、国风学生装成对款、古装长袍 |
 | `images/04_衣服裤子系列_TopsAndBottoms/` | 9 张 | 豆绿/蓝色连帽卫衣、黑色金属扣背带裤、情侣爱心背心T恤、职场白衬衫黑西裤、绿色运动卫衣长裤、绿色双排扣冬装大衣、粉色蓬蓬公主连衣裙、天蓝短袖T恤 |
 | `images/05_手持系列_Handheld/` | 12 张 | 珍珠奶茶杯、举重杠铃、粉色复古电话、铅笔书本、彩色小风车、粉色气球、星星魔法棒、红玫瑰与礼盒、水果竹篮、划船木桨、棒棒糖 |
-| `images/06_眼睛系列_Eyewear/` | 13 张 | 圆框黑眼镜、戴墨镜喝茶、方框书生镜、火锅起雾眼镜、海滩太阳镜、医生眼镜、敷面膜眼护 |
+| `images/06_眼镜系列_Eyewear/` | 9 张 | 粉色小花圆框眼镜、黑框方眼镜、棕色圆框阅读镜、黑边圆框平光镜、雾气圆框镜、侧面镜腿参考、粉色镜片太阳镜、一二/布布酷炫黑墨镜 |
 | `images/07_围巾系列_Scarves/` | 8 张 | 圣诞情侣围巾、手织毛线围巾、毛线团织围巾、雪地厚围巾 |
 | `images/08_官方基础参考_OfficialBase/` | 8 张 | 微信官方第2/3/7弹、基础素体、忙着可爱盲盒、情侣日常第三弹、名创优品挂件、南京快闪店 |
 
@@ -192,46 +192,34 @@
 ### 一二拿粉色棒棒糖 & 布布捧礼盒（二创贴纸）
 ![一二拿粉色棒棒糖 & 布布捧礼盒](images/05_手持系列_Handheld/hand_12_yier_lollipop_bubu_gift.jpg)
 
-## 06_眼睛系列_Eyewear
+## 06_眼镜系列_Eyewear
 
-### 圆框眼镜+头顶小花表情包（二创表情）
-![圆框眼镜+头顶小花表情包](images/06_眼睛系列_Eyewear/eye_02_round_glasses_flower.png)
+### 一二粉色细边圆框眼镜（镜腿小红花）（二创表情）
+![一二粉色细边圆框眼镜（镜腿小红花）](images/06_眼镜系列_Eyewear/eye_01_yier_pink_flower_round_glasses.jpg)
 
-### 戴墨镜喝茶布布贴纸（二创贴纸）
-![戴墨镜喝茶布布贴纸](images/06_眼睛系列_Eyewear/eye_03_dudu_sunglasses_tea.jpg)
+### 一二黑框方形眼镜（粉蝴蝶结）（二创造型）
+![一二黑框方形眼镜（粉蝴蝶结）](images/06_眼镜系列_Eyewear/eye_02_yier_black_square_glasses_bow.jpg)
 
-### 看书约会方框眼镜布布（二创短视频）
-![看书约会方框眼镜布布](images/06_眼睛系列_Eyewear/eye_04_book_date_glasses.jpg)
+### 布布棕色圆框阅读眼镜（看书）（二创造型）
+![布布棕色圆框阅读眼镜（看书）](images/06_眼镜系列_Eyewear/eye_03_bubu_brown_reading_glasses.jpg)
 
-### 双人试戴黑框眼镜对比（二创短视频）
-![双人试戴黑框眼镜对比](images/06_眼睛系列_Eyewear/eye_05_who_cuter_in_glasses.jpg)
+### 一二黑色细边圆框平光眼镜（二创造型）
+![一二黑色细边圆框平光眼镜](images/06_眼镜系列_Eyewear/eye_04_yier_black_round_glasses.jpg)
 
-### 耍酷墨镜一二手绘（二创短视频）
-![耍酷墨镜一二手绘](images/06_眼睛系列_Eyewear/eye_06_cool_bubu_sunglasses.jpg)
+### 布布吃火锅雾气圆框眼镜（二创造型）
+![布布吃火锅雾气圆框眼镜](images/06_眼镜系列_Eyewear/eye_05_bubu_fogged_round_glasses.jpg)
 
-### 吃火锅起雾圆眼镜（二创短视频）
-![吃火锅起雾圆眼镜](images/06_眼睛系列_Eyewear/eye_07_hotpot_fogged_glasses.jpg)
+### 一二试戴黑框眼镜（侧面镜腿参考）（二创贴纸）
+![一二试戴黑框眼镜（侧面镜腿参考）](images/06_眼镜系列_Eyewear/eye_06_yier_oversized_glasses_side.jpg)
 
-### 戴眼镜的一二日常（二创短视频）
-![戴眼镜的一二日常](images/06_眼睛系列_Eyewear/eye_08_glasses_wearing_bubu.jpg)
+### 一二粉色镜片大框太阳镜（二创贴纸）
+![一二粉色镜片大框太阳镜](images/06_眼镜系列_Eyewear/eye_07_yier_pink_sunglasses.jpg)
 
-### 酷帅墨镜布布（二创短视频）
-![酷帅墨镜布布](images/06_眼睛系列_Eyewear/eye_09_cool_dudu_sunglasses.jpg)
+### 一二酷炫黑色经典墨镜（情侣款）（二创贴纸）
+![一二酷炫黑色经典墨镜（情侣款）](images/06_眼镜系列_Eyewear/eye_08_yier_black_sunglasses.jpg)
 
-### 一二偷戴布布的大眼镜（二创短视频）
-![一二偷戴布布的大眼镜](images/06_眼睛系列_Eyewear/eye_10_bubu_wears_dudu_glasses.jpg)
-
-### 一二换新眼镜造型（二创短视频）
-![一二换新眼镜造型](images/06_眼睛系列_Eyewear/eye_11_bubu_new_glasses.jpg)
-
-### 医生白大褂配圆框眼镜（二创短视频）
-![医生白大褂配圆框眼镜](images/06_眼睛系列_Eyewear/eye_12_doctor_glasses_bubu.jpg)
-
-### 海滩墨镜度假造型（二创短视频）
-![海滩墨镜度假造型](images/06_眼睛系列_Eyewear/eye_13_beach_sunglasses.jpg)
-
-### 居家敷面膜眼部护理造型（二创短视频）
-![居家敷面膜眼部护理造型](images/06_眼睛系列_Eyewear/eye_14_facial_mask_eyes.jpg)
+### 布布酷炫黑色经典墨镜（情侣款）（二创贴纸）
+![布布酷炫黑色经典墨镜（情侣款）](images/06_眼镜系列_Eyewear/eye_09_bubu_black_sunglasses.jpg)
 
 ## 07_围巾系列_Scarves
 

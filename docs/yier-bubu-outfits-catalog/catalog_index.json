@@ -1,6 +1,6 @@
 {
-  "total_images": 84,
-  "fan_images": 76,
+  "total_images": 80,
+  "fan_images": 72,
   "official_images": 8,
   "items": [
     {
@@ -444,108 +444,76 @@
       "size_bytes": 22843
     },
     {
-      "category": "06_眼睛系列_Eyewear",
-      "filename": "eye_02_round_glasses_flower.png",
-      "relative_path": "images/06_眼睛系列_Eyewear/eye_02_round_glasses_flower.png",
-      "label": "圆框眼镜+头顶小花表情包",
+      "category": "06_眼镜系列_Eyewear",
+      "filename": "eye_01_yier_pink_flower_round_glasses.jpg",
+      "relative_path": "images/06_眼镜系列_Eyewear/eye_01_yier_pink_flower_round_glasses.jpg",
+      "label": "一二粉色细边圆框眼镜（镜腿小红花）",
       "tag": "二创表情",
-      "size_bytes": 6853
+      "size_bytes": 11361
     },
     {
-      "category": "06_眼睛系列_Eyewear",
-      "filename": "eye_03_dudu_sunglasses_tea.jpg",
-      "relative_path": "images/06_眼睛系列_Eyewear/eye_03_dudu_sunglasses_tea.jpg",
-      "label": "戴墨镜喝茶布布贴纸",
+      "category": "06_眼镜系列_Eyewear",
+      "filename": "eye_02_yier_black_square_glasses_bow.jpg",
+      "relative_path": "images/06_眼镜系列_Eyewear/eye_02_yier_black_square_glasses_bow.jpg",
+      "label": "一二黑框方形眼镜（粉蝴蝶结）",
+      "tag": "二创造型",
+      "size_bytes": 12484
+    },
+    {
+      "category": "06_眼镜系列_Eyewear",
+      "filename": "eye_03_bubu_brown_reading_glasses.jpg",
+      "relative_path": "images/06_眼镜系列_Eyewear/eye_03_bubu_brown_reading_glasses.jpg",
+      "label": "布布棕色圆框阅读眼镜（看书）",
+      "tag": "二创造型",
+      "size_bytes": 47748
+    },
+    {
+      "category": "06_眼镜系列_Eyewear",
+      "filename": "eye_04_yier_black_round_glasses.jpg",
+      "relative_path": "images/06_眼镜系列_Eyewear/eye_04_yier_black_round_glasses.jpg",
+      "label": "一二黑色细边圆框平光眼镜",
+      "tag": "二创造型",
+      "size_bytes": 45321
+    },
+    {
+      "category": "06_眼镜系列_Eyewear",
+      "filename": "eye_05_bubu_fogged_round_glasses.jpg",
+      "relative_path": "images/06_眼镜系列_Eyewear/eye_05_bubu_fogged_round_glasses.jpg",
+      "label": "布布吃火锅雾气圆框眼镜",
+      "tag": "二创造型",
+      "size_bytes": 43721
+    },
+    {
+      "category": "06_眼镜系列_Eyewear",
+      "filename": "eye_06_yier_oversized_glasses_side.jpg",
+      "relative_path": "images/06_眼镜系列_Eyewear/eye_06_yier_oversized_glasses_side.jpg",
+      "label": "一二试戴黑框眼镜（侧面镜腿参考）",
       "tag": "二创贴纸",
-      "size_bytes": 71590
+      "size_bytes": 36480
     },
     {
-      "category": "06_眼睛系列_Eyewear",
-      "filename": "eye_04_book_date_glasses.jpg",
-      "relative_path": "images/06_眼睛系列_Eyewear/eye_04_book_date_glasses.jpg",
-      "label": "看书约会方框眼镜布布",
-      "tag": "二创短视频",
-      "size_bytes": 19180
+      "category": "06_眼镜系列_Eyewear",
+      "filename": "eye_07_yier_pink_sunglasses.jpg",
+      "relative_path": "images/06_眼镜系列_Eyewear/eye_07_yier_pink_sunglasses.jpg",
+      "label": "一二粉色镜片大框太阳镜",
+      "tag": "二创贴纸",
+      "size_bytes": 40304
     },
     {
-      "category": "06_眼睛系列_Eyewear",
-      "filename": "eye_05_who_cuter_in_glasses.jpg",
-      "relative_path": "images/06_眼睛系列_Eyewear/eye_05_who_cuter_in_glasses.jpg",
-      "label": "双人试戴黑框眼镜对比",
-      "tag": "二创短视频",
-      "size_bytes": 11859
+      "category": "06_眼镜系列_Eyewear",
+      "filename": "eye_08_yier_black_sunglasses.jpg",
+      "relative_path": "images/06_眼镜系列_Eyewear/eye_08_yier_black_sunglasses.jpg",
+      "label": "一二酷炫黑色经典墨镜（情侣款）",
+      "tag": "二创贴纸",
+      "size_bytes": 42570
     },
     {
-      "category": "06_眼睛系列_Eyewear",
-      "filename": "eye_06_cool_bubu_sunglasses.jpg",
-      "relative_path": "images/06_眼睛系列_Eyewear/eye_06_cool_bubu_sunglasses.jpg",
-      "label": "耍酷墨镜一二手绘",
-      "tag": "二创短视频",
-      "size_bytes": 10351
-    },
-    {
-      "category": "06_眼睛系列_Eyewear",
-      "filename": "eye_07_hotpot_fogged_glasses.jpg",
-      "relative_path": "images/06_眼睛系列_Eyewear/eye_07_hotpot_fogged_glasses.jpg",
-      "label": "吃火锅起雾圆眼镜",
-      "tag": "二创短视频",
-      "size_bytes": 74999
-    },
-    {
-      "category": "06_眼睛系列_Eyewear",
-      "filename": "eye_08_glasses_wearing_bubu.jpg",
-      "relative_path": "images/06_眼睛系列_Eyewear/eye_08_glasses_wearing_bubu.jpg",
-      "label": "戴眼镜的一二日常",
-      "tag": "二创短视频",
-      "size_bytes": 73121
-    },
-    {
-      "category": "06_眼睛系列_Eyewear",
-      "filename": "eye_09_cool_dudu_sunglasses.jpg",
-      "relative_path": "images/06_眼睛系列_Eyewear/eye_09_cool_dudu_sunglasses.jpg",
-      "label": "酷帅墨镜布布",
-      "tag": "二创短视频",
-      "size_bytes": 67652
-    },
-    {
-      "category": "06_眼睛系列_Eyewear",
-      "filename": "eye_10_bubu_wears_dudu_glasses.jpg",
-      "relative_path": "images/06_眼睛系列_Eyewear/eye_10_bubu_wears_dudu_glasses.jpg",
-      "label": "一二偷戴布布的大眼镜",
-      "tag": "二创短视频",
-      "size_bytes": 44295
-    },
-    {
-      "category": "06_眼睛系列_Eyewear",
-      "filename": "eye_11_bubu_new_glasses.jpg",
-      "relative_path": "images/06_眼睛系列_Eyewear/eye_11_bubu_new_glasses.jpg",
-      "label": "一二换新眼镜造型",
-      "tag": "二创短视频",
-      "size_bytes": 74803
-    },
-    {
-      "category": "06_眼睛系列_Eyewear",
-      "filename": "eye_12_doctor_glasses_bubu.jpg",
-      "relative_path": "images/06_眼睛系列_Eyewear/eye_12_doctor_glasses_bubu.jpg",
-      "label": "医生白大褂配圆框眼镜",
-      "tag": "二创短视频",
-      "size_bytes": 9166
-    },
-    {
-      "category": "06_眼睛系列_Eyewear",
-      "filename": "eye_13_beach_sunglasses.jpg",
-      "relative_path": "images/06_眼睛系列_Eyewear/eye_13_beach_sunglasses.jpg",
-      "label": "海滩墨镜度假造型",
-      "tag": "二创短视频",
-      "size_bytes": 15899
-    },
-    {
-      "category": "06_眼睛系列_Eyewear",
-      "filename": "eye_14_facial_mask_eyes.jpg",
-      "relative_path": "images/06_眼睛系列_Eyewear/eye_14_facial_mask_eyes.jpg",
-      "label": "居家敷面膜眼部护理造型",
-      "tag": "二创短视频",
-      "size_bytes": 23186
+      "category": "06_眼镜系列_Eyewear",
+      "filename": "eye_09_bubu_black_sunglasses.jpg",
+      "relative_path": "images/06_眼镜系列_Eyewear/eye_09_bubu_black_sunglasses.jpg",
+      "label": "布布酷炫黑色经典墨镜（情侣款）",
+      "tag": "二创贴纸",
+      "size_bytes": 41306
     },
     {
       "category": "07_围巾系列_Scarves",
