@@ -1,6 +1,6 @@
 # 一二布布（Yier & Bubu）二创与官方服饰配饰图库（按装扮槽位分类）
 
-> 共收录 **106 张已校验本地图片/动图**（其中二创表情包/贴纸/短视频造型 **95 张**，官方/周边参考 **11 张**），按 7 大换装槽位 + 官方基础参考分目录归档，推送 GitHub 后可直接预览全套图片。
+> 共收录 **96 张已校验本地图片/动图**（其中二创表情包/贴纸/短视频造型 **86 张**，官方/周边参考 **10 张**），按 7 大换装槽位 + 官方基础参考分目录归档，推送 GitHub 后可直接预览全套图片。
 
 ## 目录总览
 
@@ -8,11 +8,11 @@
 
 | 分类目录 | 图片数量 | 收录亮点 |
 | --- | --- | --- |
-| `images/01_包包系列_Bags/` | 8 张 | 一二经典小黄斜挎包、粉色行李箱、情侣通勤斜挎包、红/蓝双肩书包与旅行包、小熊挂件书包、蓝白水壶斜挎包、粉色小熊包 |
+| `images/01_包包系列_Bags/` | 10 张 | 一二经典小黄斜挎包、粉色行李箱、情侣通勤斜挎包、红/蓝双肩书包与旅行包、小熊挂件书包、蓝白水壶斜挎包、粉色小熊包、手提购物袋 |
 | `images/02_帽子系列_Hats/` | 10 张 | 紫色/星月女巫尖顶帽、金色小皇冠、小黄鸭渔夫帽、生日派对帽、绿色四叶草高礼帽、绿色青蛙毛绒帽、小熊耳/薄荷绿/天蓝色渔夫帽 |
 | `images/03_套装系列_FullSets/` | 14 张 | 情侣粉绿恐龙连体衣、绿恐龙/长颈鹿/鹦鹉/小鸡/花生/小熊冬装连体衣、小红帽斗篷、西部牛仔情侣装、婚纱燕尾服情侣装、国风学生装成对款、古装长袍 |
 | `images/04_衣服裤子系列_TopsAndBottoms/` | 21 张 | 健身运动服、秋日毛衣、熊熊睡衣/家居服、绿羽绒服、冬日卫衣/棉服、连衣裙、出门穿搭对比、雨衣、夏日海滩装 |
-| `images/05_手持系列_Handheld/` | 24 张 | 举重杠铃、户外烧烤、小电驴/滑板车/粉色小车、书本、奖杯、摇滚吉他、冰淇淋甜筒、珍珠奶茶、汉堡、麦克风、听诊器、手机、鲜花礼盒、水晶球、钢琴、咖啡杯 |
+| `images/05_手持系列_Handheld/` | 12 张 | 珍珠奶茶杯、举重杠铃、粉色复古电话、铅笔书本、彩色小风车、粉色气球、星星魔法棒、红玫瑰与礼盒、水果竹篮、划船木桨、棒棒糖 |
 | `images/06_眼睛系列_Eyewear/` | 13 张 | 圆框黑眼镜、戴墨镜喝茶、方框书生镜、火锅起雾眼镜、海滩太阳镜、医生眼镜、敷面膜眼护 |
 | `images/07_围巾系列_Scarves/` | 8 张 | 圣诞情侣围巾、手织毛线围巾、毛线团织围巾、雪地厚围巾 |
 | `images/08_官方基础参考_OfficialBase/` | 8 张 | 微信官方第2/3/7弹、基础素体、忙着可爱盲盒、情侣日常第三弹、名创优品挂件、南京快闪店 |
@@ -42,6 +42,12 @@
 
 ### 一二粉色小熊斜挎包（公交通勤）（二创贴纸）
 ![一二粉色小熊斜挎包（公交通勤）](images/01_包包系列_Bags/bag_08_yier_pink_bear_crossbody_bus.jpg)
+
+### 布布手提彩色购物袋（逛商场）（二创造型）
+![布布手提彩色购物袋（逛商场）](images/01_包包系列_Bags/bag_09_bubu_shopping_tote_bags.jpg)
+
+### 一二黄斜挎包 & 布布绿斜挎包（心形情侣款）（二创贴纸）
+![一二黄斜挎包 & 布布绿斜挎包（心形情侣款）](images/01_包包系列_Bags/bag_10_couple_heart_crossbody_bags.jpg)
 
 ## 02_帽子系列_Hats
 
@@ -186,77 +192,41 @@
 
 ## 05_手持系列_Handheld
 
-### 手持冰淇淋甜筒分享（二创短视频）
-![手持冰淇淋甜筒分享](images/05_手持系列_Handheld/hand_01_ice_cream_share.jpg)
+### 一二 & 布布手捧珍珠奶茶杯（二创贴纸）
+![一二 & 布布手捧珍珠奶茶杯](images/05_手持系列_Handheld/hand_01_couple_bubble_tea.jpg)
 
-### 手持双球冰淇淋/雪糕（二创短视频）
-![手持双球冰淇淋/雪糕](images/05_手持系列_Handheld/hand_02_ice_cream_stall.jpg)
+### 一二捧粉蓝奶茶/饮料杯（二创造型）
+![一二捧粉蓝奶茶/饮料杯](images/05_手持系列_Handheld/hand_02_yier_bubble_tea_cup.jpg)
 
-### 手持小勺与冰淇淋盒（二创短视频）
-![手持小勺与冰淇淋盒](images/05_手持系列_Handheld/hand_03_ice_cream_spoon.jpg)
+### 布布双手举重杠铃（二创贴纸）
+![布布双手举重杠铃](images/05_手持系列_Handheld/hand_03_bubu_gym_barbell.jpg)
 
-### 手持大甜筒一二（二创短视频）
-![手持大甜筒一二](images/05_手持系列_Handheld/hand_04_ice_cream_bubu.jpg)
+### 一二手持粉色复古电话听筒（二创造型）
+![一二手持粉色复古电话听筒](images/05_手持系列_Handheld/hand_04_yier_pink_telephone.jpg)
 
-### 手持珍珠奶茶杯（二创短视频）
-![手持珍珠奶茶杯](images/05_手持系列_Handheld/hand_05_bubble_tea.jpg)
+### 一二握铅笔写作业/书本（二创造型）
+![一二握铅笔写作业/书本](images/05_手持系列_Handheld/hand_05_yier_pencil_study_book.jpg)
 
-### 手持汉堡快餐（二创短视频）
-![手持汉堡快餐](images/05_手持系列_Handheld/hand_06_hamburger_bag.jpg)
+### 一二手持彩色小风车（二创贴纸）
+![一二手持彩色小风车](images/05_手持系列_Handheld/hand_06_yier_colorful_pinwheel.jpg)
 
-### 手持麦当劳/香蕉派美食（二创短视频）
-![手持麦当劳/香蕉派美食](images/05_手持系列_Handheld/hand_07_mcdonalds_snack.jpg)
+### 布布手持粉色气球（二创贴纸）
+![布布手持粉色气球](images/05_手持系列_Handheld/hand_07_bubu_pink_balloon.jpg)
 
-### 手持麦克风歌王布布（二创短视频）
-![手持麦克风歌王布布](images/05_手持系列_Handheld/hand_08_microphone_singer.jpg)
+### 一二手持星星魔法棒（二创贴纸）
+![一二手持星星魔法棒](images/05_手持系列_Handheld/hand_08_yier_magic_star_wand.jpg)
 
-### 双人手持麦克风合唱（二创短视频）
-![双人手持麦克风合唱](images/05_手持系列_Handheld/hand_09_microphone_duet.jpg)
+### 一二拿红玫瑰 & 布布捧礼盒（动图）（二创动图）
+![一二拿红玫瑰 & 布布捧礼盒（动图）](images/05_手持系列_Handheld/hand_09_yier_rose_bubu_giftbox.gif)
 
-### 手持听诊器问诊（二创短视频）
-![手持听诊器问诊](images/05_手持系列_Handheld/hand_10_stethoscope_doctor.jpg)
+### 一二手提水果胡萝卜竹篮（二创贴纸）
+![一二手提水果胡萝卜竹篮](images/05_手持系列_Handheld/hand_10_yier_fruit_basket.jpg)
 
-### 手持智能手机通话（二创短视频）
-![手持智能手机通话](images/05_手持系列_Handheld/hand_11_phone_call.jpg)
+### 布布双手握木桨划船（二创贴纸）
+![布布双手握木桨划船](images/05_手持系列_Handheld/hand_11_bubu_wooden_oars_boat.jpg)
 
-### 抢手机搞笑手持道具（二创短视频）
-![抢手机搞笑手持道具](images/05_手持系列_Handheld/hand_12_phone_grab.jpg)
-
-### 手持鲜花与生日礼盒（二创短视频）
-![手持鲜花与生日礼盒](images/05_手持系列_Handheld/hand_13_gift_box_flowers.jpg)
-
-### 手持雪花水晶球（二创短视频）
-![手持雪花水晶球](images/05_手持系列_Handheld/hand_14_snow_globe_prop.jpg)
-
-### 钢琴/乐器演奏道具（二创短视频）
-![钢琴/乐器演奏道具](images/05_手持系列_Handheld/hand_15_piano_instrument.jpg)
-
-### 手持咖啡马克杯（周边实拍）
-![手持咖啡马克杯](images/05_手持系列_Handheld/hand_16_coffee_mug_prop.jpg)
-
-### 手持杠铃举重健身贴纸（二创贴纸）（二创贴纸）
-![手持杠铃举重健身贴纸（二创贴纸）](images/05_手持系列_Handheld/hand_17_gym_barbell_panda.jpg)
-
-### 布布举杠铃贴纸（二创贴纸）（二创贴纸）
-![布布举杠铃贴纸（二创贴纸）](images/05_手持系列_Handheld/hand_18_gym_barbell_dudu.jpg)
-
-### 户外烧烤架与烤肉夹道具（二创短视频）（二创短视频）
-![户外烧烤架与烤肉夹道具（二创短视频）](images/05_手持系列_Handheld/hand_19_bbq_grill_tools.jpg)
-
-### 小电驴/滑板车载具道具（二创短视频）（二创短视频）
-![小电驴/滑板车载具道具（二创短视频）](images/05_手持系列_Handheld/hand_20_scooter_ride_prop.jpg)
-
-### 粉色小车与滑板车载具（二创短视频）（二创短视频）
-![粉色小车与滑板车载具（二创短视频）](images/05_手持系列_Handheld/hand_21_pink_car_rescue.jpg)
-
-### 手持书本/学习文具（二创短视频）（二创短视频）
-![手持书本/学习文具（二创短视频）](images/05_手持系列_Handheld/hand_22_study_books_desk.jpg)
-
-### 手持奖杯/荣誉证书（二创短视频）（二创短视频）
-![手持奖杯/荣誉证书（二创短视频）](images/05_手持系列_Handheld/hand_23_school_trophy_award.jpg)
-
-### 摇滚吉他/音乐演奏道具（二创短视频）（二创短视频）
-![摇滚吉他/音乐演奏道具（二创短视频）](images/05_手持系列_Handheld/hand_24_rock_guitar_music.jpg)
+### 一二拿粉色棒棒糖 & 布布捧礼盒（二创贴纸）
+![一二拿粉色棒棒糖 & 布布捧礼盒](images/05_手持系列_Handheld/hand_12_yier_lollipop_bubu_gift.jpg)
 
 ## 06_眼睛系列_Eyewear
 

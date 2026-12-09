@@ -1,7 +1,7 @@
 {
-  "total_images": 106,
-  "fan_images": 95,
-  "official_images": 11,
+  "total_images": 96,
+  "fan_images": 86,
+  "official_images": 10,
   "items": [
     {
       "category": "01_包包系列_Bags",
@@ -66,6 +66,22 @@
       "label": "一二粉色小熊斜挎包（公交通勤）",
       "tag": "二创贴纸",
       "size_bytes": 44650
+    },
+    {
+      "category": "01_包包系列_Bags",
+      "filename": "bag_09_bubu_shopping_tote_bags.jpg",
+      "relative_path": "images/01_包包系列_Bags/bag_09_bubu_shopping_tote_bags.jpg",
+      "label": "布布手提彩色购物袋（逛商场）",
+      "tag": "二创造型",
+      "size_bytes": 19630
+    },
+    {
+      "category": "01_包包系列_Bags",
+      "filename": "bag_10_couple_heart_crossbody_bags.jpg",
+      "relative_path": "images/01_包包系列_Bags/bag_10_couple_heart_crossbody_bags.jpg",
+      "label": "一二黄斜挎包 & 布布绿斜挎包（心形情侣款）",
+      "tag": "二创贴纸",
+      "size_bytes": 51960
     },
     {
       "category": "02_帽子系列_Hats",
@@ -373,131 +389,99 @@
     },
     {
       "category": "05_手持系列_Handheld",
-      "filename": "hand_01_ice_cream_share.jpg",
-      "relative_path": "images/05_手持系列_Handheld/hand_01_ice_cream_share.jpg",
-      "label": "手持冰淇淋甜筒分享",
-      "tag": "二创短视频",
-      "size_bytes": 75815
+      "filename": "hand_01_couple_bubble_tea.jpg",
+      "relative_path": "images/05_手持系列_Handheld/hand_01_couple_bubble_tea.jpg",
+      "label": "一二 & 布布手捧珍珠奶茶杯",
+      "tag": "二创贴纸",
+      "size_bytes": 60777
     },
     {
       "category": "05_手持系列_Handheld",
-      "filename": "hand_02_ice_cream_stall.jpg",
-      "relative_path": "images/05_手持系列_Handheld/hand_02_ice_cream_stall.jpg",
-      "label": "手持双球冰淇淋/雪糕",
-      "tag": "二创短视频",
-      "size_bytes": 85834
+      "filename": "hand_02_yier_bubble_tea_cup.jpg",
+      "relative_path": "images/05_手持系列_Handheld/hand_02_yier_bubble_tea_cup.jpg",
+      "label": "一二捧粉蓝奶茶/饮料杯",
+      "tag": "二创造型",
+      "size_bytes": 19632
     },
     {
       "category": "05_手持系列_Handheld",
-      "filename": "hand_03_ice_cream_spoon.jpg",
-      "relative_path": "images/05_手持系列_Handheld/hand_03_ice_cream_spoon.jpg",
-      "label": "手持小勺与冰淇淋盒",
-      "tag": "二创短视频",
-      "size_bytes": 82066
+      "filename": "hand_03_bubu_gym_barbell.jpg",
+      "relative_path": "images/05_手持系列_Handheld/hand_03_bubu_gym_barbell.jpg",
+      "label": "布布双手举重杠铃",
+      "tag": "二创贴纸",
+      "size_bytes": 37072
     },
     {
       "category": "05_手持系列_Handheld",
-      "filename": "hand_04_ice_cream_bubu.jpg",
-      "relative_path": "images/05_手持系列_Handheld/hand_04_ice_cream_bubu.jpg",
-      "label": "手持大甜筒一二",
-      "tag": "二创短视频",
-      "size_bytes": 32743
-    },
-    {
-      "category": "05_手持系列_Handheld",
-      "filename": "hand_05_bubble_tea.jpg",
-      "relative_path": "images/05_手持系列_Handheld/hand_05_bubble_tea.jpg",
-      "label": "手持珍珠奶茶杯",
-      "tag": "二创短视频",
-      "size_bytes": 28815
-    },
-    {
-      "category": "05_手持系列_Handheld",
-      "filename": "hand_06_hamburger_bag.jpg",
-      "relative_path": "images/05_手持系列_Handheld/hand_06_hamburger_bag.jpg",
-      "label": "手持汉堡快餐",
-      "tag": "二创短视频",
+      "filename": "hand_04_yier_pink_telephone.jpg",
+      "relative_path": "images/05_手持系列_Handheld/hand_04_yier_pink_telephone.jpg",
+      "label": "一二手持粉色复古电话听筒",
+      "tag": "二创造型",
       "size_bytes": 78178
     },
     {
       "category": "05_手持系列_Handheld",
-      "filename": "hand_07_mcdonalds_snack.jpg",
-      "relative_path": "images/05_手持系列_Handheld/hand_07_mcdonalds_snack.jpg",
-      "label": "手持麦当劳/香蕉派美食",
-      "tag": "二创短视频",
-      "size_bytes": 55181
+      "filename": "hand_05_yier_pencil_study_book.jpg",
+      "relative_path": "images/05_手持系列_Handheld/hand_05_yier_pencil_study_book.jpg",
+      "label": "一二握铅笔写作业/书本",
+      "tag": "二创造型",
+      "size_bytes": 28307
     },
     {
       "category": "05_手持系列_Handheld",
-      "filename": "hand_08_microphone_singer.jpg",
-      "relative_path": "images/05_手持系列_Handheld/hand_08_microphone_singer.jpg",
-      "label": "手持麦克风歌王布布",
-      "tag": "二创短视频",
-      "size_bytes": 11818
+      "filename": "hand_06_yier_colorful_pinwheel.jpg",
+      "relative_path": "images/05_手持系列_Handheld/hand_06_yier_colorful_pinwheel.jpg",
+      "label": "一二手持彩色小风车",
+      "tag": "二创贴纸",
+      "size_bytes": 33151
     },
     {
       "category": "05_手持系列_Handheld",
-      "filename": "hand_09_microphone_duet.jpg",
-      "relative_path": "images/05_手持系列_Handheld/hand_09_microphone_duet.jpg",
-      "label": "双人手持麦克风合唱",
-      "tag": "二创短视频",
-      "size_bytes": 57545
+      "filename": "hand_07_bubu_pink_balloon.jpg",
+      "relative_path": "images/05_手持系列_Handheld/hand_07_bubu_pink_balloon.jpg",
+      "label": "布布手持粉色气球",
+      "tag": "二创贴纸",
+      "size_bytes": 67695
     },
     {
       "category": "05_手持系列_Handheld",
-      "filename": "hand_10_stethoscope_doctor.jpg",
-      "relative_path": "images/05_手持系列_Handheld/hand_10_stethoscope_doctor.jpg",
-      "label": "手持听诊器问诊",
-      "tag": "二创短视频",
-      "size_bytes": 12232
+      "filename": "hand_08_yier_magic_star_wand.jpg",
+      "relative_path": "images/05_手持系列_Handheld/hand_08_yier_magic_star_wand.jpg",
+      "label": "一二手持星星魔法棒",
+      "tag": "二创贴纸",
+      "size_bytes": 75683
     },
     {
       "category": "05_手持系列_Handheld",
-      "filename": "hand_11_phone_call.jpg",
-      "relative_path": "images/05_手持系列_Handheld/hand_11_phone_call.jpg",
-      "label": "手持智能手机通话",
-      "tag": "二创短视频",
-      "size_bytes": 67649
+      "filename": "hand_09_yier_rose_bubu_giftbox.gif",
+      "relative_path": "images/05_手持系列_Handheld/hand_09_yier_rose_bubu_giftbox.gif",
+      "label": "一二拿红玫瑰 & 布布捧礼盒（动图）",
+      "tag": "二创动图",
+      "size_bytes": 19307
     },
     {
       "category": "05_手持系列_Handheld",
-      "filename": "hand_12_phone_grab.jpg",
-      "relative_path": "images/05_手持系列_Handheld/hand_12_phone_grab.jpg",
-      "label": "抢手机搞笑手持道具",
-      "tag": "二创短视频",
-      "size_bytes": 76644
+      "filename": "hand_10_yier_fruit_basket.jpg",
+      "relative_path": "images/05_手持系列_Handheld/hand_10_yier_fruit_basket.jpg",
+      "label": "一二手提水果胡萝卜竹篮",
+      "tag": "二创贴纸",
+      "size_bytes": 73695
     },
     {
       "category": "05_手持系列_Handheld",
-      "filename": "hand_13_gift_box_flowers.jpg",
-      "relative_path": "images/05_手持系列_Handheld/hand_13_gift_box_flowers.jpg",
-      "label": "手持鲜花与生日礼盒",
-      "tag": "二创短视频",
-      "size_bytes": 97184
+      "filename": "hand_11_bubu_wooden_oars_boat.jpg",
+      "relative_path": "images/05_手持系列_Handheld/hand_11_bubu_wooden_oars_boat.jpg",
+      "label": "布布双手握木桨划船",
+      "tag": "二创贴纸",
+      "size_bytes": 58261
     },
     {
       "category": "05_手持系列_Handheld",
-      "filename": "hand_14_snow_globe_prop.jpg",
-      "relative_path": "images/05_手持系列_Handheld/hand_14_snow_globe_prop.jpg",
-      "label": "手持雪花水晶球",
-      "tag": "二创短视频",
-      "size_bytes": 66208
-    },
-    {
-      "category": "05_手持系列_Handheld",
-      "filename": "hand_15_piano_instrument.jpg",
-      "relative_path": "images/05_手持系列_Handheld/hand_15_piano_instrument.jpg",
-      "label": "钢琴/乐器演奏道具",
-      "tag": "二创短视频",
-      "size_bytes": 109649
-    },
-    {
-      "category": "05_手持系列_Handheld",
-      "filename": "hand_16_coffee_mug_prop.jpg",
-      "relative_path": "images/05_手持系列_Handheld/hand_16_coffee_mug_prop.jpg",
-      "label": "手持咖啡马克杯",
-      "tag": "周边实拍",
-      "size_bytes": 92216
+      "filename": "hand_12_yier_lollipop_bubu_gift.jpg",
+      "relative_path": "images/05_手持系列_Handheld/hand_12_yier_lollipop_bubu_gift.jpg",
+      "label": "一二拿粉色棒棒糖 & 布布捧礼盒",
+      "tag": "二创贴纸",
+      "size_bytes": 22843
     },
     {
       "category": "06_眼睛系列_Eyewear",
@@ -786,70 +770,6 @@
       "label": "健身运动服贴纸（二创贴纸）",
       "tag": "二创贴纸",
       "size_bytes": 26129
-    },
-    {
-      "category": "05_手持系列_Handheld",
-      "filename": "hand_17_gym_barbell_panda.jpg",
-      "relative_path": "images/05_手持系列_Handheld/hand_17_gym_barbell_panda.jpg",
-      "label": "手持杠铃举重健身贴纸（二创贴纸）",
-      "tag": "二创贴纸",
-      "size_bytes": 75046
-    },
-    {
-      "category": "05_手持系列_Handheld",
-      "filename": "hand_18_gym_barbell_dudu.jpg",
-      "relative_path": "images/05_手持系列_Handheld/hand_18_gym_barbell_dudu.jpg",
-      "label": "布布举杠铃贴纸（二创贴纸）",
-      "tag": "二创贴纸",
-      "size_bytes": 27832
-    },
-    {
-      "category": "05_手持系列_Handheld",
-      "filename": "hand_19_bbq_grill_tools.jpg",
-      "relative_path": "images/05_手持系列_Handheld/hand_19_bbq_grill_tools.jpg",
-      "label": "户外烧烤架与烤肉夹道具（二创短视频）",
-      "tag": "二创短视频",
-      "size_bytes": 51728
-    },
-    {
-      "category": "05_手持系列_Handheld",
-      "filename": "hand_20_scooter_ride_prop.jpg",
-      "relative_path": "images/05_手持系列_Handheld/hand_20_scooter_ride_prop.jpg",
-      "label": "小电驴/滑板车载具道具（二创短视频）",
-      "tag": "二创短视频",
-      "size_bytes": 54834
-    },
-    {
-      "category": "05_手持系列_Handheld",
-      "filename": "hand_21_pink_car_rescue.jpg",
-      "relative_path": "images/05_手持系列_Handheld/hand_21_pink_car_rescue.jpg",
-      "label": "粉色小车与滑板车载具（二创短视频）",
-      "tag": "二创短视频",
-      "size_bytes": 21033
-    },
-    {
-      "category": "05_手持系列_Handheld",
-      "filename": "hand_22_study_books_desk.jpg",
-      "relative_path": "images/05_手持系列_Handheld/hand_22_study_books_desk.jpg",
-      "label": "手持书本/学习文具（二创短视频）",
-      "tag": "二创短视频",
-      "size_bytes": 40658
-    },
-    {
-      "category": "05_手持系列_Handheld",
-      "filename": "hand_23_school_trophy_award.jpg",
-      "relative_path": "images/05_手持系列_Handheld/hand_23_school_trophy_award.jpg",
-      "label": "手持奖杯/荣誉证书（二创短视频）",
-      "tag": "二创短视频",
-      "size_bytes": 66044
-    },
-    {
-      "category": "05_手持系列_Handheld",
-      "filename": "hand_24_rock_guitar_music.jpg",
-      "relative_path": "images/05_手持系列_Handheld/hand_24_rock_guitar_music.jpg",
-      "label": "摇滚吉他/音乐演奏道具（二创短视频）",
-      "tag": "二创短视频",
-      "size_bytes": 89334
     }
   ]
 }
