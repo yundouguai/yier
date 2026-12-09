@@ -1,7 +1,7 @@
 {
-  "total_images": 96,
-  "fan_images": 86,
-  "official_images": 10,
+  "total_images": 84,
+  "fan_images": 76,
+  "official_images": 8,
   "items": [
     {
       "category": "01_包包系列_Bags",
@@ -277,115 +277,75 @@
     },
     {
       "category": "04_衣服裤子系列_TopsAndBottoms",
-      "filename": "cloth_01_green_puffer_jacket.jpg",
-      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_01_green_puffer_jacket.jpg",
-      "label": "布布绿色羽绒服外套分享",
-      "tag": "二创短视频",
-      "size_bytes": 20610
-    },
-    {
-      "category": "04_衣服裤子系列_TopsAndBottoms",
-      "filename": "cloth_02_winter_sweaters_trip.jpg",
-      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_02_winter_sweaters_trip.jpg",
-      "label": "雪山旅行毛衣与冬日外套",
-      "tag": "二创短视频",
-      "size_bytes": 46403
-    },
-    {
-      "category": "04_衣服裤子系列_TopsAndBottoms",
-      "filename": "cloth_03_winter_hoodie_hug.jpg",
-      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_03_winter_hoodie_hug.jpg",
-      "label": "冬日情侣连帽卫衣",
-      "tag": "二创短视频",
-      "size_bytes": 62763
-    },
-    {
-      "category": "04_衣服裤子系列_TopsAndBottoms",
-      "filename": "cloth_04_winter_coat_2026.jpg",
-      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_04_winter_coat_2026.jpg",
-      "label": "冬日棉衣外套穿搭",
-      "tag": "二创短视频",
-      "size_bytes": 69464
-    },
-    {
-      "category": "04_衣服裤子系列_TopsAndBottoms",
-      "filename": "cloth_05_winter_jacket_cold.jpg",
-      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_05_winter_jacket_cold.jpg",
-      "label": "保暖厚外套穿搭",
-      "tag": "二创短视频",
-      "size_bytes": 68037
-    },
-    {
-      "category": "04_衣服裤子系列_TopsAndBottoms",
-      "filename": "cloth_06_bubu_new_dress.jpg",
-      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_06_bubu_new_dress.jpg",
-      "label": "一二试穿新连衣裙",
-      "tag": "二创短视频",
-      "size_bytes": 12545
-    },
-    {
-      "category": "04_衣服裤子系列_TopsAndBottoms",
-      "filename": "cloth_07_picking_dresses.jpg",
-      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_07_picking_dresses.jpg",
-      "label": "挑连衣裙穿搭对比",
-      "tag": "二创短视频",
-      "size_bytes": 14645
-    },
-    {
-      "category": "04_衣服裤子系列_TopsAndBottoms",
-      "filename": "cloth_08_going_out_outfits.jpg",
-      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_08_going_out_outfits.jpg",
-      "label": "出门前男女衣裤穿搭对比",
-      "tag": "二创短视频",
-      "size_bytes": 11824
-    },
-    {
-      "category": "04_衣服裤子系列_TopsAndBottoms",
-      "filename": "cloth_09_raincoat_rain_day.jpg",
-      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_09_raincoat_rain_day.jpg",
-      "label": "雨天雨衣穿搭",
-      "tag": "二创短视频",
-      "size_bytes": 12496
-    },
-    {
-      "category": "04_衣服裤子系列_TopsAndBottoms",
-      "filename": "cloth_10_summer_beach_wear.jpg",
-      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_10_summer_beach_wear.jpg",
-      "label": "夏日海滩短袖短裤/泳装",
-      "tag": "二创短视频",
-      "size_bytes": 14470
-    },
-    {
-      "category": "04_衣服裤子系列_TopsAndBottoms",
-      "filename": "cloth_11_bedtime_pajamas.jpg",
-      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_11_bedtime_pajamas.jpg",
-      "label": "居家睡衣套装",
-      "tag": "二创短视频",
-      "size_bytes": 26827
-    },
-    {
-      "category": "04_衣服裤子系列_TopsAndBottoms",
-      "filename": "cloth_12_couple_outfits_etsy.jpg",
-      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_12_couple_outfits_etsy.jpg",
-      "label": "日常情侣上衣下装贴纸合集",
+      "filename": "cloth_01_bubu_green_hoodie.jpg",
+      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_01_bubu_green_hoodie.jpg",
+      "label": "布布豆绿色抽绳连帽卫衣",
       "tag": "二创贴纸",
-      "size_bytes": 60195
+      "size_bytes": 33563
     },
     {
       "category": "04_衣服裤子系列_TopsAndBottoms",
-      "filename": "cloth_13_christmas_outfits_bundle.jpg",
-      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_13_christmas_outfits_bundle.jpg",
-      "label": "冬日毛衣与节日穿搭合集",
-      "tag": "二创合集",
-      "size_bytes": 193392
-    },
-    {
-      "category": "04_衣服裤子系列_TopsAndBottoms",
-      "filename": "cloth_14_redbubble_cute_wear.jpg",
-      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_14_redbubble_cute_wear.jpg",
-      "label": "休闲萌系穿搭贴纸",
+      "filename": "cloth_02_couple_blue_hoodie.jpg",
+      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_02_couple_blue_hoodie.jpg",
+      "label": "布布蓝色 BUBU 连帽卫衣（一二钻进卫衣）",
       "tag": "二创贴纸",
-      "size_bytes": 27473
+      "size_bytes": 44328
+    },
+    {
+      "category": "04_衣服裤子系列_TopsAndBottoms",
+      "filename": "cloth_03_yier_black_overalls.jpg",
+      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_03_yier_black_overalls.jpg",
+      "label": "一二黑色金属扣背带裤",
+      "tag": "二创贴纸",
+      "size_bytes": 51306
+    },
+    {
+      "category": "04_衣服裤子系列_TopsAndBottoms",
+      "filename": "cloth_04_couple_heart_tops.jpg",
+      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_04_couple_heart_tops.jpg",
+      "label": "一二红心背心 & 布布白心T恤（情侣爱心上衣）",
+      "tag": "二创贴纸",
+      "size_bytes": 56559
+    },
+    {
+      "category": "04_衣服裤子系列_TopsAndBottoms",
+      "filename": "cloth_05_bubu_work_shirt_pants.jpg",
+      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_05_bubu_work_shirt_pants.jpg",
+      "label": "布布职场白衬衫+蓝领带+黑西裤",
+      "tag": "二创表情",
+      "size_bytes": 35945
+    },
+    {
+      "category": "04_衣服裤子系列_TopsAndBottoms",
+      "filename": "cloth_06_yier_green_sportswear.jpg",
+      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_06_yier_green_sportswear.jpg",
+      "label": "一二绿色运动卫衣+长裤（小布布口袋）",
+      "tag": "二创表情",
+      "size_bytes": 48016
+    },
+    {
+      "category": "04_衣服裤子系列_TopsAndBottoms",
+      "filename": "cloth_07_bubu_green_winter_coat.jpg",
+      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_07_bubu_green_winter_coat.jpg",
+      "label": "布布绿色双排扣冬装大衣（配红围巾）",
+      "tag": "二创表情",
+      "size_bytes": 22553
+    },
+    {
+      "category": "04_衣服裤子系列_TopsAndBottoms",
+      "filename": "cloth_08_yier_pink_princess_dress.jpg",
+      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_08_yier_pink_princess_dress.jpg",
+      "label": "一二粉色蓬蓬公主连衣裙",
+      "tag": "二创贴纸",
+      "size_bytes": 43668
+    },
+    {
+      "category": "04_衣服裤子系列_TopsAndBottoms",
+      "filename": "cloth_09_bubu_blue_tshirt.jpg",
+      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_09_bubu_blue_tshirt.jpg",
+      "label": "布布天蓝色短袖T恤",
+      "tag": "二创表情",
+      "size_bytes": 36360
     },
     {
       "category": "05_手持系列_Handheld",
@@ -708,68 +668,12 @@
       "size_bytes": 37582
     },
     {
-      "category": "04_衣服裤子系列_TopsAndBottoms",
-      "filename": "cloth_15_new_pajamas_yier.jpg",
-      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_15_new_pajamas_yier.jpg",
-      "label": "一二新睡衣家居服展示",
-      "tag": "二创短视频",
-      "size_bytes": 50265
-    },
-    {
-      "category": "04_衣服裤子系列_TopsAndBottoms",
-      "filename": "cloth_16_cute_bear_pajamas.jpg",
-      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_16_cute_bear_pajamas.jpg",
-      "label": "可爱熊熊连体睡衣",
-      "tag": "二创短视频",
-      "size_bytes": 52159
-    },
-    {
-      "category": "04_衣服裤子系列_TopsAndBottoms",
-      "filename": "cloth_17_pajama_keychain_yier.jpg",
-      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_17_pajama_keychain_yier.jpg",
-      "label": "一二睡衣吊饰穿搭",
-      "tag": "周边实拍",
-      "size_bytes": 72238
-    },
-    {
       "category": "08_官方基础参考_OfficialBase",
       "filename": "base_08_daily_couple_vol3_blindbox.jpg",
       "relative_path": "images/08_官方基础参考_OfficialBase/base_08_daily_couple_vol3_blindbox.jpg",
       "label": "微次元情侣日常第三弹盲盒",
       "tag": "官方盲盒",
       "size_bytes": 170877
-    },
-    {
-      "category": "04_衣服裤子系列_TopsAndBottoms",
-      "filename": "cloth_18_gym_workout_wear.jpg",
-      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_18_gym_workout_wear.jpg",
-      "label": "健身房运动背心/运动服（二创短视频）",
-      "tag": "二创短视频",
-      "size_bytes": 42596
-    },
-    {
-      "category": "04_衣服裤子系列_TopsAndBottoms",
-      "filename": "cloth_19_exercise_sportswear.jpg",
-      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_19_exercise_sportswear.jpg",
-      "label": "居家健身运动穿搭（二创短视频）",
-      "tag": "二创短视频",
-      "size_bytes": 10077
-    },
-    {
-      "category": "04_衣服裤子系列_TopsAndBottoms",
-      "filename": "cloth_20_autumn_cozy_sweater.jpg",
-      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_20_autumn_cozy_sweater.jpg",
-      "label": "秋日毛衣温暖穿搭（二创短视频）",
-      "tag": "二创短视频",
-      "size_bytes": 85448
-    },
-    {
-      "category": "04_衣服裤子系列_TopsAndBottoms",
-      "filename": "cloth_21_gym_workout_sticker.jpg",
-      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_21_gym_workout_sticker.jpg",
-      "label": "健身运动服贴纸（二创贴纸）",
-      "tag": "二创贴纸",
-      "size_bytes": 26129
     }
   ]
 }

@@ -1,6 +1,6 @@
 # 一二布布（Yier & Bubu）二创与官方服饰配饰图库（按装扮槽位分类）
 
-> 共收录 **96 张已校验本地图片/动图**（其中二创表情包/贴纸/短视频造型 **86 张**，官方/周边参考 **10 张**），按 7 大换装槽位 + 官方基础参考分目录归档，推送 GitHub 后可直接预览全套图片。
+> 共收录 **84 张已校验本地图片/动图**（其中二创表情包/贴纸/短视频造型 **76 张**，官方/周边参考 **8 张**），按 7 大换装槽位 + 官方基础参考分目录归档，推送 GitHub 后可直接预览全套图片。
 
 ## 目录总览
 
@@ -11,7 +11,7 @@
 | `images/01_包包系列_Bags/` | 10 张 | 一二经典小黄斜挎包、粉色行李箱、情侣通勤斜挎包、红/蓝双肩书包与旅行包、小熊挂件书包、蓝白水壶斜挎包、粉色小熊包、手提购物袋 |
 | `images/02_帽子系列_Hats/` | 10 张 | 紫色/星月女巫尖顶帽、金色小皇冠、小黄鸭渔夫帽、生日派对帽、绿色四叶草高礼帽、绿色青蛙毛绒帽、小熊耳/薄荷绿/天蓝色渔夫帽 |
 | `images/03_套装系列_FullSets/` | 14 张 | 情侣粉绿恐龙连体衣、绿恐龙/长颈鹿/鹦鹉/小鸡/花生/小熊冬装连体衣、小红帽斗篷、西部牛仔情侣装、婚纱燕尾服情侣装、国风学生装成对款、古装长袍 |
-| `images/04_衣服裤子系列_TopsAndBottoms/` | 21 张 | 健身运动服、秋日毛衣、熊熊睡衣/家居服、绿羽绒服、冬日卫衣/棉服、连衣裙、出门穿搭对比、雨衣、夏日海滩装 |
+| `images/04_衣服裤子系列_TopsAndBottoms/` | 9 张 | 豆绿/蓝色连帽卫衣、黑色金属扣背带裤、情侣爱心背心T恤、职场白衬衫黑西裤、绿色运动卫衣长裤、绿色双排扣冬装大衣、粉色蓬蓬公主连衣裙、天蓝短袖T恤 |
 | `images/05_手持系列_Handheld/` | 12 张 | 珍珠奶茶杯、举重杠铃、粉色复古电话、铅笔书本、彩色小风车、粉色气球、星星魔法棒、红玫瑰与礼盒、水果竹篮、划船木桨、棒棒糖 |
 | `images/06_眼睛系列_Eyewear/` | 13 张 | 圆框黑眼镜、戴墨镜喝茶、方框书生镜、火锅起雾眼镜、海滩太阳镜、医生眼镜、敷面膜眼护 |
 | `images/07_围巾系列_Scarves/` | 8 张 | 圣诞情侣围巾、手织毛线围巾、毛线团织围巾、雪地厚围巾 |
@@ -127,68 +127,32 @@
 
 ## 04_衣服裤子系列_TopsAndBottoms
 
-### 布布绿色羽绒服外套分享（二创短视频）
-![布布绿色羽绒服外套分享](images/04_衣服裤子系列_TopsAndBottoms/cloth_01_green_puffer_jacket.jpg)
+### 布布豆绿色抽绳连帽卫衣（二创贴纸）
+![布布豆绿色抽绳连帽卫衣](images/04_衣服裤子系列_TopsAndBottoms/cloth_01_bubu_green_hoodie.jpg)
 
-### 雪山旅行毛衣与冬日外套（二创短视频）
-![雪山旅行毛衣与冬日外套](images/04_衣服裤子系列_TopsAndBottoms/cloth_02_winter_sweaters_trip.jpg)
+### 布布蓝色 BUBU 连帽卫衣（一二钻进卫衣）（二创贴纸）
+![布布蓝色 BUBU 连帽卫衣（一二钻进卫衣）](images/04_衣服裤子系列_TopsAndBottoms/cloth_02_couple_blue_hoodie.jpg)
 
-### 冬日情侣连帽卫衣（二创短视频）
-![冬日情侣连帽卫衣](images/04_衣服裤子系列_TopsAndBottoms/cloth_03_winter_hoodie_hug.jpg)
+### 一二黑色金属扣背带裤（二创贴纸）
+![一二黑色金属扣背带裤](images/04_衣服裤子系列_TopsAndBottoms/cloth_03_yier_black_overalls.jpg)
 
-### 冬日棉衣外套穿搭（二创短视频）
-![冬日棉衣外套穿搭](images/04_衣服裤子系列_TopsAndBottoms/cloth_04_winter_coat_2026.jpg)
+### 一二红心背心 & 布布白心T恤（情侣爱心上衣）（二创贴纸）
+![一二红心背心 & 布布白心T恤（情侣爱心上衣）](images/04_衣服裤子系列_TopsAndBottoms/cloth_04_couple_heart_tops.jpg)
 
-### 保暖厚外套穿搭（二创短视频）
-![保暖厚外套穿搭](images/04_衣服裤子系列_TopsAndBottoms/cloth_05_winter_jacket_cold.jpg)
+### 布布职场白衬衫+蓝领带+黑西裤（二创表情）
+![布布职场白衬衫+蓝领带+黑西裤](images/04_衣服裤子系列_TopsAndBottoms/cloth_05_bubu_work_shirt_pants.jpg)
 
-### 一二试穿新连衣裙（二创短视频）
-![一二试穿新连衣裙](images/04_衣服裤子系列_TopsAndBottoms/cloth_06_bubu_new_dress.jpg)
+### 一二绿色运动卫衣+长裤（小布布口袋）（二创表情）
+![一二绿色运动卫衣+长裤（小布布口袋）](images/04_衣服裤子系列_TopsAndBottoms/cloth_06_yier_green_sportswear.jpg)
 
-### 挑连衣裙穿搭对比（二创短视频）
-![挑连衣裙穿搭对比](images/04_衣服裤子系列_TopsAndBottoms/cloth_07_picking_dresses.jpg)
+### 布布绿色双排扣冬装大衣（配红围巾）（二创表情）
+![布布绿色双排扣冬装大衣（配红围巾）](images/04_衣服裤子系列_TopsAndBottoms/cloth_07_bubu_green_winter_coat.jpg)
 
-### 出门前男女衣裤穿搭对比（二创短视频）
-![出门前男女衣裤穿搭对比](images/04_衣服裤子系列_TopsAndBottoms/cloth_08_going_out_outfits.jpg)
+### 一二粉色蓬蓬公主连衣裙（二创贴纸）
+![一二粉色蓬蓬公主连衣裙](images/04_衣服裤子系列_TopsAndBottoms/cloth_08_yier_pink_princess_dress.jpg)
 
-### 雨天雨衣穿搭（二创短视频）
-![雨天雨衣穿搭](images/04_衣服裤子系列_TopsAndBottoms/cloth_09_raincoat_rain_day.jpg)
-
-### 夏日海滩短袖短裤/泳装（二创短视频）
-![夏日海滩短袖短裤/泳装](images/04_衣服裤子系列_TopsAndBottoms/cloth_10_summer_beach_wear.jpg)
-
-### 居家睡衣套装（二创短视频）
-![居家睡衣套装](images/04_衣服裤子系列_TopsAndBottoms/cloth_11_bedtime_pajamas.jpg)
-
-### 日常情侣上衣下装贴纸合集（二创贴纸）
-![日常情侣上衣下装贴纸合集](images/04_衣服裤子系列_TopsAndBottoms/cloth_12_couple_outfits_etsy.jpg)
-
-### 冬日毛衣与节日穿搭合集（二创合集）
-![冬日毛衣与节日穿搭合集](images/04_衣服裤子系列_TopsAndBottoms/cloth_13_christmas_outfits_bundle.jpg)
-
-### 休闲萌系穿搭贴纸（二创贴纸）
-![休闲萌系穿搭贴纸](images/04_衣服裤子系列_TopsAndBottoms/cloth_14_redbubble_cute_wear.jpg)
-
-### 一二新睡衣家居服展示（二创短视频）
-![一二新睡衣家居服展示](images/04_衣服裤子系列_TopsAndBottoms/cloth_15_new_pajamas_yier.jpg)
-
-### 可爱熊熊连体睡衣（二创短视频）
-![可爱熊熊连体睡衣](images/04_衣服裤子系列_TopsAndBottoms/cloth_16_cute_bear_pajamas.jpg)
-
-### 一二睡衣吊饰穿搭（周边实拍）
-![一二睡衣吊饰穿搭](images/04_衣服裤子系列_TopsAndBottoms/cloth_17_pajama_keychain_yier.jpg)
-
-### 健身房运动背心/运动服（二创短视频）（二创短视频）
-![健身房运动背心/运动服（二创短视频）](images/04_衣服裤子系列_TopsAndBottoms/cloth_18_gym_workout_wear.jpg)
-
-### 居家健身运动穿搭（二创短视频）（二创短视频）
-![居家健身运动穿搭（二创短视频）](images/04_衣服裤子系列_TopsAndBottoms/cloth_19_exercise_sportswear.jpg)
-
-### 秋日毛衣温暖穿搭（二创短视频）（二创短视频）
-![秋日毛衣温暖穿搭（二创短视频）](images/04_衣服裤子系列_TopsAndBottoms/cloth_20_autumn_cozy_sweater.jpg)
-
-### 健身运动服贴纸（二创贴纸）（二创贴纸）
-![健身运动服贴纸（二创贴纸）](images/04_衣服裤子系列_TopsAndBottoms/cloth_21_gym_workout_sticker.jpg)
+### 布布天蓝色短袖T恤（二创表情）
+![布布天蓝色短袖T恤](images/04_衣服裤子系列_TopsAndBottoms/cloth_09_bubu_blue_tshirt.jpg)
 
 ## 05_手持系列_Handheld
 
