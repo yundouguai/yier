@@ -1,5 +1,0 @@
-{
-  "imports": {
-    "@yier/core": "./assets/scripts/core/index.ts"
-  }
-}

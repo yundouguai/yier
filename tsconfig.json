@@ -28,7 +28,6 @@
     "resolveJsonModule": true
   },
   "exclude": [
-    "dist",
-    "cocos-skeleton"
+    "dist"
   ]
 }
