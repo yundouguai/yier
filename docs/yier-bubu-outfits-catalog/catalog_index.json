@@ -1,6 +1,6 @@
 {
-  "total_images": 86,
-  "fan_images": 86,
+  "total_images": 95,
+  "fan_images": 95,
   "official_images": 0,
   "items": [
     {
@@ -274,6 +274,78 @@
       "label": "布布国风古装长袍套装",
       "tag": "二创贴纸",
       "size_bytes": 40979
+    },
+    {
+      "category": "03_套装系列_FullSets",
+      "filename": "set_15_bubu_doraemon_onesie.jpg",
+      "relative_path": "images/03_套装系列_FullSets/set_15_bubu_doraemon_onesie.jpg",
+      "label": "布布蓝色哆啦A梦连体衣（带竹蜻蜓）",
+      "tag": "二创贴纸",
+      "size_bytes": 27749
+    },
+    {
+      "category": "03_套装系列_FullSets",
+      "filename": "set_16_yier_pink_rabbit_onesie.jpg",
+      "relative_path": "images/03_套装系列_FullSets/set_16_yier_pink_rabbit_onesie.jpg",
+      "label": "一二粉色胡萝卜小兔子连体衣",
+      "tag": "二创贴纸",
+      "size_bytes": 29703
+    },
+    {
+      "category": "03_套装系列_FullSets",
+      "filename": "set_17_yier_jiangshi_costume.jpg",
+      "relative_path": "images/03_套装系列_FullSets/set_17_yier_jiangshi_costume.jpg",
+      "label": "一二清朝小僵尸官服套装",
+      "tag": "二创贴纸",
+      "size_bytes": 22473
+    },
+    {
+      "category": "03_套装系列_FullSets",
+      "filename": "set_18_bubu_reindeer_christmas_onesie.jpg",
+      "relative_path": "images/03_套装系列_FullSets/set_18_bubu_reindeer_christmas_onesie.jpg",
+      "label": "布布圣诞白色驯鹿连体衣",
+      "tag": "二创贴纸",
+      "size_bytes": 37572
+    },
+    {
+      "category": "03_套装系列_FullSets",
+      "filename": "set_19_yier_salmon_sushi_costume.jpg",
+      "relative_path": "images/03_套装系列_FullSets/set_19_yier_salmon_sushi_costume.jpg",
+      "label": "一二三文鱼寿司刺身变装套装",
+      "tag": "二创贴纸",
+      "size_bytes": 17506
+    },
+    {
+      "category": "03_套装系列_FullSets",
+      "filename": "set_20_yier_pink_piggy_onesie.jpg",
+      "relative_path": "images/03_套装系列_FullSets/set_20_yier_pink_piggy_onesie.jpg",
+      "label": "一二粉色小猪连体衣",
+      "tag": "二创贴纸",
+      "size_bytes": 18218
+    },
+    {
+      "category": "03_套装系列_FullSets",
+      "filename": "set_21_bubu_groom_tuxedo_set.jpg",
+      "relative_path": "images/03_套装系列_FullSets/set_21_bubu_groom_tuxedo_set.jpg",
+      "label": "布布黑西装白领结求婚新郎套装",
+      "tag": "二创贴纸",
+      "size_bytes": 26510
+    },
+    {
+      "category": "03_套装系列_FullSets",
+      "filename": "set_22_bubu_superhero_cape_onesie.jpg",
+      "relative_path": "images/03_套装系列_FullSets/set_22_bubu_superhero_cape_onesie.jpg",
+      "label": "布布蓝色超人连体衣（带红披风）",
+      "tag": "二创贴纸",
+      "size_bytes": 30275
+    },
+    {
+      "category": "03_套装系列_FullSets",
+      "filename": "set_23_couple_pink_blue_hoodie_set.jpg",
+      "relative_path": "images/03_套装系列_FullSets/set_23_couple_pink_blue_hoodie_set.jpg",
+      "label": "一二 & 布布粉蓝情侣卫衣套装（成对款）",
+      "tag": "二创贴纸",
+      "size_bytes": 28394
     },
     {
       "category": "04_衣服裤子系列_TopsAndBottoms",
