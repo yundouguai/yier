@@ -1,6 +1,6 @@
 # 一二布布（Yier & Bubu）二创与官方服饰配饰图库（按装扮槽位分类）
 
-> 共收录 **70 张已校验本地图片/动图**，按 7 大换装槽位分目录归档，推送 GitHub 后可直接预览全套图片。
+> 共收录 **86 张已校验本地图片/动图**，按 7 大换装槽位分目录归档，推送 GitHub 后可直接预览全套图片。
 
 ## 目录总览
 
@@ -11,10 +11,10 @@
 | `images/01_包包系列_Bags/` | 10 张 | 一二经典小黄斜挎包、粉色行李箱、情侣通勤斜挎包、红/蓝双肩书包与旅行包、小熊挂件书包、蓝白水壶斜挎包、粉色小熊包、手提购物袋 |
 | `images/02_帽子系列_Hats/` | 10 张 | 紫色/星月女巫尖顶帽、金色小皇冠、小黄鸭渔夫帽、生日派对帽、绿色四叶草高礼帽、绿色青蛙毛绒帽、小熊耳/薄荷绿/天蓝色渔夫帽 |
 | `images/03_套装系列_FullSets/` | 14 张 | 情侣粉绿恐龙连体衣、绿恐龙/长颈鹿/鹦鹉/小鸡/花生/小熊冬装连体衣、小红帽斗篷、西部牛仔情侣装、婚纱燕尾服情侣装、国风学生装成对款、古装长袍 |
-| `images/04_衣服裤子系列_TopsAndBottoms/` | 9 张 | 豆绿/蓝色连帽卫衣、黑色金属扣背带裤、情侣爱心背心T恤、职场白衬衫黑西裤、绿色运动卫衣长裤、绿色双排扣冬装大衣、粉色蓬蓬公主连衣裙、天蓝短袖T恤 |
+| `images/04_衣服裤子系列_TopsAndBottoms/` | 19 张 | 豆绿/蓝/鹅黄/合穿连帽卫衣、黑色背带裤、情侣爱心/字母/小熊小鸡上衣、职场白衬衫黑西裤、运动卫衣长裤、冬装双排扣/熊耳棉袄/圣诞毛边大衣、英雄红披风、圣诞印花毛衣、粉色公主裙与淡紫碎花裙 |
 | `images/05_手持系列_Handheld/` | 12 张 | 珍珠奶茶杯、举重杠铃、粉色复古电话、铅笔书本、彩色小风车、粉色气球、星星魔法棒、红玫瑰与礼盒、水果竹篮、划船木桨、棒棒糖 |
 | `images/06_眼镜系列_Eyewear/` | 9 张 | 粉色小花圆框眼镜、黑框方眼镜、棕色圆框阅读镜、黑边圆框平光镜、雾气圆框镜、侧面镜腿参考、粉色镜片太阳镜、一二/布布酷炫黑墨镜 |
-| `images/07_围巾系列_Scarves/` | 6 张 | 一二/布布红绿圣诞花纹针织围巾（情侣款）、一二浅蓝秋日围巾、布布红色暖冬厚围巾、布布彩虹条纹手织围巾、圣诞蝴蝶结领巾 |
+| `images/07_围巾系列_Scarves/` | 12 张 | 一二/布布红绿圣诞花纹针织围巾、雪地棕白情侣针织围巾、一二香芋紫针织围巾、情侣合围红白格纹长围巾、一二浅蓝秋日/雪人围巾、布布红色波点厚围巾、彩虹条纹手织围巾、圣诞蝴蝶结领结/领饰 |
 
 ## 01_包包系列_Bags
 
@@ -153,6 +153,36 @@
 ### 布布天蓝色短袖T恤（二创表情）
 ![布布天蓝色短袖T恤](images/04_衣服裤子系列_TopsAndBottoms/cloth_09_bubu_blue_tshirt.jpg)
 
+### 一二红色英雄披风大衣（二创贴纸）
+![一二红色英雄披风大衣](images/04_衣服裤子系列_TopsAndBottoms/cloth_10_yier_red_hero_cape_coat.jpg)
+
+### 一二 & 布布合穿浅蓝大口袋连帽卫衣（二创贴纸）
+![一二 & 布布合穿浅蓝大口袋连帽卫衣](images/04_衣服裤子系列_TopsAndBottoms/cloth_11_couple_shared_blue_hoodie.jpg)
+
+### 一二 & 布布红绿圣诞印花毛衣上衣（二创贴纸）
+![一二 & 布布红绿圣诞印花毛衣上衣](images/04_衣服裤子系列_TopsAndBottoms/cloth_12_couple_christmas_knit_sweaters.jpg)
+
+### 一二粉猫爪毛衣+黄裤 & 布布拿粉开衫（二创贴纸）
+![一二粉猫爪毛衣+黄裤 & 布布拿粉开衫](images/04_衣服裤子系列_TopsAndBottoms/cloth_13_yier_pink_paw_sweater_pants.jpg)
+
+### 布布白熊耳 & 一二棕熊耳冬装棉袄（二创贴纸）
+![布布白熊耳 & 一二棕熊耳冬装棉袄](images/04_衣服裤子系列_TopsAndBottoms/cloth_14_couple_bear_ear_winter_parkas.jpg)
+
+### 一二粉小熊上衣 & 布布浅蓝小鸡上衣（二创贴纸）
+![一二粉小熊上衣 & 布布浅蓝小鸡上衣](images/04_衣服裤子系列_TopsAndBottoms/cloth_15_couple_cute_print_tops.jpg)
+
+### 一二 & 布布红色毛边圣诞冬装外套（二创贴纸）
+![一二 & 布布红色毛边圣诞冬装外套](images/04_衣服裤子系列_TopsAndBottoms/cloth_16_couple_red_santa_coats.jpg)
+
+### 布布浅蓝涂鸦T恤 & 一二淡紫碎花连衣裙（二创贴纸）
+![布布浅蓝涂鸦T恤 & 一二淡紫碎花连衣裙](images/04_衣服裤子系列_TopsAndBottoms/cloth_17_bubu_tshirt_yier_floral_dress.jpg)
+
+### 布布 & 一二鹅黄色情侣连帽卫衣（二创贴纸）
+![布布 & 一二鹅黄色情侣连帽卫衣](images/04_衣服裤子系列_TopsAndBottoms/cloth_18_couple_yellow_hoodies.jpg)
+
+### 一二 & 布布大红字母情侣长袖上衣（二创贴纸）
+![一二 & 布布大红字母情侣长袖上衣](images/04_衣服裤子系列_TopsAndBottoms/cloth_19_couple_red_letter_sweaters.jpg)
+
 ## 05_手持系列_Handheld
 
 ### 一二 & 布布手捧珍珠奶茶杯（二创贴纸）
@@ -239,3 +269,21 @@
 
 ### 布布圣诞红白绿蝴蝶结领结/领巾（二创贴纸）
 ![布布圣诞红白绿蝴蝶结领结/领巾](images/07_围巾系列_Scarves/scarf_06_bubu_christmas_bowtie_neck.jpg)
+
+### 布布棕色 & 一二米白雪地冬装针织围巾（二创贴纸）
+![布布棕色 & 一二米白雪地冬装针织围巾](images/07_围巾系列_Scarves/scarf_07_couple_snow_winter_scarves.jpg)
+
+### 一二香芋紫针织围巾（配毛线帽）（二创贴纸）
+![一二香芋紫针织围巾（配毛线帽）](images/07_围巾系列_Scarves/scarf_08_yier_lavender_knit_scarf.jpg)
+
+### 一二 & 布布合围红白格纹圣诞长围巾（二创贴纸）
+![一二 & 布布合围红白格纹圣诞长围巾](images/07_围巾系列_Scarves/scarf_09_couple_shared_red_plaid_scarf.jpg)
+
+### 一二雪人装浅蓝色毛绒围巾（二创贴纸）
+![一二雪人装浅蓝色毛绒围巾](images/07_围巾系列_Scarves/scarf_10_yier_snowman_blue_scarf.jpg)
+
+### 一二红绿波点圣诞蝴蝶结领结（情侣）（二创贴纸）
+![一二红绿波点圣诞蝴蝶结领结（情侣）](images/07_围巾系列_Scarves/scarf_11_yier_christmas_bowtie_neck.jpg)
+
+### 布布金黄领结 & 一二黑色蝴蝶结领饰（二创贴纸）
+![布布金黄领结 & 一二黑色蝴蝶结领饰](images/07_围巾系列_Scarves/scarf_12_couple_christmas_neck_bows.jpg)

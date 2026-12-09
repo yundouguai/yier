@@ -1,6 +1,6 @@
 {
-  "total_images": 70,
-  "fan_images": 70,
+  "total_images": 86,
+  "fan_images": 86,
   "official_images": 0,
   "items": [
     {
@@ -348,6 +348,86 @@
       "size_bytes": 36360
     },
     {
+      "category": "04_衣服裤子系列_TopsAndBottoms",
+      "filename": "cloth_10_yier_red_hero_cape_coat.jpg",
+      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_10_yier_red_hero_cape_coat.jpg",
+      "label": "一二红色英雄披风大衣",
+      "tag": "二创贴纸",
+      "size_bytes": 25138
+    },
+    {
+      "category": "04_衣服裤子系列_TopsAndBottoms",
+      "filename": "cloth_11_couple_shared_blue_hoodie.jpg",
+      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_11_couple_shared_blue_hoodie.jpg",
+      "label": "一二 & 布布合穿浅蓝大口袋连帽卫衣",
+      "tag": "二创贴纸",
+      "size_bytes": 27182
+    },
+    {
+      "category": "04_衣服裤子系列_TopsAndBottoms",
+      "filename": "cloth_12_couple_christmas_knit_sweaters.jpg",
+      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_12_couple_christmas_knit_sweaters.jpg",
+      "label": "一二 & 布布红绿圣诞印花毛衣上衣",
+      "tag": "二创贴纸",
+      "size_bytes": 32573
+    },
+    {
+      "category": "04_衣服裤子系列_TopsAndBottoms",
+      "filename": "cloth_13_yier_pink_paw_sweater_pants.jpg",
+      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_13_yier_pink_paw_sweater_pants.jpg",
+      "label": "一二粉猫爪毛衣+黄裤 & 布布拿粉开衫",
+      "tag": "二创贴纸",
+      "size_bytes": 20355
+    },
+    {
+      "category": "04_衣服裤子系列_TopsAndBottoms",
+      "filename": "cloth_14_couple_bear_ear_winter_parkas.jpg",
+      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_14_couple_bear_ear_winter_parkas.jpg",
+      "label": "布布白熊耳 & 一二棕熊耳冬装棉袄",
+      "tag": "二创贴纸",
+      "size_bytes": 31999
+    },
+    {
+      "category": "04_衣服裤子系列_TopsAndBottoms",
+      "filename": "cloth_15_couple_cute_print_tops.jpg",
+      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_15_couple_cute_print_tops.jpg",
+      "label": "一二粉小熊上衣 & 布布浅蓝小鸡上衣",
+      "tag": "二创贴纸",
+      "size_bytes": 19143
+    },
+    {
+      "category": "04_衣服裤子系列_TopsAndBottoms",
+      "filename": "cloth_16_couple_red_santa_coats.jpg",
+      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_16_couple_red_santa_coats.jpg",
+      "label": "一二 & 布布红色毛边圣诞冬装外套",
+      "tag": "二创贴纸",
+      "size_bytes": 49829
+    },
+    {
+      "category": "04_衣服裤子系列_TopsAndBottoms",
+      "filename": "cloth_17_bubu_tshirt_yier_floral_dress.jpg",
+      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_17_bubu_tshirt_yier_floral_dress.jpg",
+      "label": "布布浅蓝涂鸦T恤 & 一二淡紫碎花连衣裙",
+      "tag": "二创贴纸",
+      "size_bytes": 56868
+    },
+    {
+      "category": "04_衣服裤子系列_TopsAndBottoms",
+      "filename": "cloth_18_couple_yellow_hoodies.jpg",
+      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_18_couple_yellow_hoodies.jpg",
+      "label": "布布 & 一二鹅黄色情侣连帽卫衣",
+      "tag": "二创贴纸",
+      "size_bytes": 33942
+    },
+    {
+      "category": "04_衣服裤子系列_TopsAndBottoms",
+      "filename": "cloth_19_couple_red_letter_sweaters.jpg",
+      "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_19_couple_red_letter_sweaters.jpg",
+      "label": "一二 & 布布大红字母情侣长袖上衣",
+      "tag": "二创贴纸",
+      "size_bytes": 20378
+    },
+    {
       "category": "05_手持系列_Handheld",
       "filename": "hand_01_couple_bubble_tea.jpg",
       "relative_path": "images/05_手持系列_Handheld/hand_01_couple_bubble_tea.jpg",
@@ -562,6 +642,54 @@
       "label": "布布圣诞红白绿蝴蝶结领结/领巾",
       "tag": "二创贴纸",
       "size_bytes": 41113
+    },
+    {
+      "category": "07_围巾系列_Scarves",
+      "filename": "scarf_07_couple_snow_winter_scarves.jpg",
+      "relative_path": "images/07_围巾系列_Scarves/scarf_07_couple_snow_winter_scarves.jpg",
+      "label": "布布棕色 & 一二米白雪地冬装针织围巾",
+      "tag": "二创贴纸",
+      "size_bytes": 121538
+    },
+    {
+      "category": "07_围巾系列_Scarves",
+      "filename": "scarf_08_yier_lavender_knit_scarf.jpg",
+      "relative_path": "images/07_围巾系列_Scarves/scarf_08_yier_lavender_knit_scarf.jpg",
+      "label": "一二香芋紫针织围巾（配毛线帽）",
+      "tag": "二创贴纸",
+      "size_bytes": 42062
+    },
+    {
+      "category": "07_围巾系列_Scarves",
+      "filename": "scarf_09_couple_shared_red_plaid_scarf.jpg",
+      "relative_path": "images/07_围巾系列_Scarves/scarf_09_couple_shared_red_plaid_scarf.jpg",
+      "label": "一二 & 布布合围红白格纹圣诞长围巾",
+      "tag": "二创贴纸",
+      "size_bytes": 52266
+    },
+    {
+      "category": "07_围巾系列_Scarves",
+      "filename": "scarf_10_yier_snowman_blue_scarf.jpg",
+      "relative_path": "images/07_围巾系列_Scarves/scarf_10_yier_snowman_blue_scarf.jpg",
+      "label": "一二雪人装浅蓝色毛绒围巾",
+      "tag": "二创贴纸",
+      "size_bytes": 57505
+    },
+    {
+      "category": "07_围巾系列_Scarves",
+      "filename": "scarf_11_yier_christmas_bowtie_neck.jpg",
+      "relative_path": "images/07_围巾系列_Scarves/scarf_11_yier_christmas_bowtie_neck.jpg",
+      "label": "一二红绿波点圣诞蝴蝶结领结（情侣）",
+      "tag": "二创贴纸",
+      "size_bytes": 47817
+    },
+    {
+      "category": "07_围巾系列_Scarves",
+      "filename": "scarf_12_couple_christmas_neck_bows.jpg",
+      "relative_path": "images/07_围巾系列_Scarves/scarf_12_couple_christmas_neck_bows.jpg",
+      "label": "布布金黄领结 & 一二黑色蝴蝶结领饰",
+      "tag": "二创贴纸",
+      "size_bytes": 51413
     }
   ]
 }
