@@ -1,7 +1,7 @@
 {
-  "total_images": 80,
-  "fan_images": 72,
-  "official_images": 8,
+  "total_images": 70,
+  "fan_images": 70,
+  "official_images": 0,
   "items": [
     {
       "category": "01_包包系列_Bags",
@@ -517,131 +517,51 @@
     },
     {
       "category": "07_围巾系列_Scarves",
-      "filename": "scarf_03_christmas_scarf_redbubble.jpg",
-      "relative_path": "images/07_围巾系列_Scarves/scarf_03_christmas_scarf_redbubble.jpg",
-      "label": "圣诞节情侣围巾贴纸",
+      "filename": "scarf_01_yier_christmas_knit_scarf.jpg",
+      "relative_path": "images/07_围巾系列_Scarves/scarf_01_yier_christmas_knit_scarf.jpg",
+      "label": "一二红绿圣诞花纹针织围巾（情侣款）",
       "tag": "二创贴纸",
-      "size_bytes": 34088
+      "size_bytes": 47248
     },
     {
       "category": "07_围巾系列_Scarves",
-      "filename": "scarf_04_hand_knitted_scarf.jpg",
-      "relative_path": "images/07_围巾系列_Scarves/scarf_04_hand_knitted_scarf.jpg",
-      "label": "一二亲手织毛线围巾送布布",
-      "tag": "二创短视频",
-      "size_bytes": 72907
+      "filename": "scarf_02_bubu_christmas_knit_scarf.jpg",
+      "relative_path": "images/07_围巾系列_Scarves/scarf_02_bubu_christmas_knit_scarf.jpg",
+      "label": "布布红绿圣诞花纹针织围巾（情侣款）",
+      "tag": "二创贴纸",
+      "size_bytes": 48346
     },
     {
       "category": "07_围巾系列_Scarves",
-      "filename": "scarf_05_knitting_scarf_helper.jpg",
-      "relative_path": "images/07_围巾系列_Scarves/scarf_05_knitting_scarf_helper.jpg",
-      "label": "织围巾毛线团造型",
-      "tag": "二创短视频",
-      "size_bytes": 73015
+      "filename": "scarf_03_yier_light_blue_scarf.jpg",
+      "relative_path": "images/07_围巾系列_Scarves/scarf_03_yier_light_blue_scarf.jpg",
+      "label": "一二浅蓝色秋日围巾",
+      "tag": "二创插画",
+      "size_bytes": 99178
     },
     {
       "category": "07_围巾系列_Scarves",
-      "filename": "scarf_06_snow_freezing_scarf.jpg",
-      "relative_path": "images/07_围巾系列_Scarves/scarf_06_snow_freezing_scarf.jpg",
-      "label": "大雪天厚围巾御寒造型",
-      "tag": "二创短视频",
-      "size_bytes": 59458
+      "filename": "scarf_04_bubu_red_polka_scarf.jpg",
+      "relative_path": "images/07_围巾系列_Scarves/scarf_04_bubu_red_polka_scarf.jpg",
+      "label": "布布红色暖冬波点厚围巾",
+      "tag": "二创表情",
+      "size_bytes": 24465
     },
     {
       "category": "07_围巾系列_Scarves",
-      "filename": "scarf_07_fell_in_snow_scarf.jpg",
-      "relative_path": "images/07_围巾系列_Scarves/scarf_07_fell_in_snow_scarf.jpg",
-      "label": "雪地摔倒围巾冬装",
-      "tag": "二创短视频",
-      "size_bytes": 19880
+      "filename": "scarf_05_bubu_knitting_rainbow_scarf.jpg",
+      "relative_path": "images/07_围巾系列_Scarves/scarf_05_bubu_knitting_rainbow_scarf.jpg",
+      "label": "布布织彩虹条纹针织围巾",
+      "tag": "二创造型",
+      "size_bytes": 57205
     },
     {
       "category": "07_围巾系列_Scarves",
-      "filename": "scarf_08_snowfall_couple_scarf.jpg",
-      "relative_path": "images/07_围巾系列_Scarves/scarf_08_snowfall_couple_scarf.jpg",
-      "label": "赏雪情侣围巾造型",
-      "tag": "二创短视频",
-      "size_bytes": 96113
-    },
-    {
-      "category": "07_围巾系列_Scarves",
-      "filename": "scarf_09_buried_in_snow_scarf.jpg",
-      "relative_path": "images/07_围巾系列_Scarves/scarf_09_buried_in_snow_scarf.jpg",
-      "label": "雪地探险围巾装",
-      "tag": "二创短视频",
-      "size_bytes": 82433
-    },
-    {
-      "category": "07_围巾系列_Scarves",
-      "filename": "scarf_10_feeling_cold_scarf.jpg",
-      "relative_path": "images/07_围巾系列_Scarves/scarf_10_feeling_cold_scarf.jpg",
-      "label": "怕冷裹紧围巾造型",
-      "tag": "二创短视频",
-      "size_bytes": 86444
-    },
-    {
-      "category": "08_官方基础参考_OfficialBase",
-      "filename": "base_01_wechat_pack2.jpg",
-      "relative_path": "images/08_官方基础参考_OfficialBase/base_01_wechat_pack2.jpg",
-      "label": "微信官方表情：一二第2弹",
-      "tag": "官方表情",
-      "size_bytes": 11759
-    },
-    {
-      "category": "08_官方基础参考_OfficialBase",
-      "filename": "base_02_wechat_pack3.jpg",
-      "relative_path": "images/08_官方基础参考_OfficialBase/base_02_wechat_pack3.jpg",
-      "label": "微信官方表情：一二第3弹",
-      "tag": "官方表情",
-      "size_bytes": 14352
-    },
-    {
-      "category": "08_官方基础参考_OfficialBase",
-      "filename": "base_03_wechat_pack7.jpg",
-      "relative_path": "images/08_官方基础参考_OfficialBase/base_03_wechat_pack7.jpg",
-      "label": "微信官方表情：一二第7弹",
-      "tag": "官方表情",
-      "size_bytes": 14823
-    },
-    {
-      "category": "08_官方基础参考_OfficialBase",
-      "filename": "base_04_busy_cute_blindbox.jpg",
-      "relative_path": "images/08_官方基础参考_OfficialBase/base_04_busy_cute_blindbox.jpg",
-      "label": "官方盲盒：忙着可爱系列",
-      "tag": "官方盲盒",
-      "size_bytes": 41410
-    },
-    {
-      "category": "08_官方基础参考_OfficialBase",
-      "filename": "base_05_nanjing_popup.jpg",
-      "relative_path": "images/08_官方基础参考_OfficialBase/base_05_nanjing_popup.jpg",
-      "label": "官方快闪：南京限定快闪店",
-      "tag": "官方周边",
-      "size_bytes": 46364
-    },
-    {
-      "category": "08_官方基础参考_OfficialBase",
-      "filename": "base_06_classic_plush.jpeg",
-      "relative_path": "images/08_官方基础参考_OfficialBase/base_06_classic_plush.jpeg",
-      "label": "经典毛绒基础素体",
-      "tag": "官方周边",
-      "size_bytes": 164282
-    },
-    {
-      "category": "08_官方基础参考_OfficialBase",
-      "filename": "base_07_miniso_plush_blindbox.webp",
-      "relative_path": "images/08_官方基础参考_OfficialBase/base_07_miniso_plush_blindbox.webp",
-      "label": "名创优品毛绒挂件盲盒",
-      "tag": "官方盲盒",
-      "size_bytes": 37582
-    },
-    {
-      "category": "08_官方基础参考_OfficialBase",
-      "filename": "base_08_daily_couple_vol3_blindbox.jpg",
-      "relative_path": "images/08_官方基础参考_OfficialBase/base_08_daily_couple_vol3_blindbox.jpg",
-      "label": "微次元情侣日常第三弹盲盒",
-      "tag": "官方盲盒",
-      "size_bytes": 170877
+      "filename": "scarf_06_bubu_christmas_bowtie_neck.jpg",
+      "relative_path": "images/07_围巾系列_Scarves/scarf_06_bubu_christmas_bowtie_neck.jpg",
+      "label": "布布圣诞红白绿蝴蝶结领结/领巾",
+      "tag": "二创贴纸",
+      "size_bytes": 41113
     }
   ]
 }

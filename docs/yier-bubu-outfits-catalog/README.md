@@ -1,6 +1,6 @@
 # 一二布布（Yier & Bubu）二创与官方服饰配饰图库（按装扮槽位分类）
 
-> 共收录 **80 张已校验本地图片/动图**（其中二创表情包/贴纸/短视频造型 **72 张**，官方/周边参考 **8 张**），按 7 大换装槽位 + 官方基础参考分目录归档，推送 GitHub 后可直接预览全套图片。
+> 共收录 **70 张已校验本地图片/动图**，按 7 大换装槽位分目录归档，推送 GitHub 后可直接预览全套图片。
 
 ## 目录总览
 
@@ -14,8 +14,7 @@
 | `images/04_衣服裤子系列_TopsAndBottoms/` | 9 张 | 豆绿/蓝色连帽卫衣、黑色金属扣背带裤、情侣爱心背心T恤、职场白衬衫黑西裤、绿色运动卫衣长裤、绿色双排扣冬装大衣、粉色蓬蓬公主连衣裙、天蓝短袖T恤 |
 | `images/05_手持系列_Handheld/` | 12 张 | 珍珠奶茶杯、举重杠铃、粉色复古电话、铅笔书本、彩色小风车、粉色气球、星星魔法棒、红玫瑰与礼盒、水果竹篮、划船木桨、棒棒糖 |
 | `images/06_眼镜系列_Eyewear/` | 9 张 | 粉色小花圆框眼镜、黑框方眼镜、棕色圆框阅读镜、黑边圆框平光镜、雾气圆框镜、侧面镜腿参考、粉色镜片太阳镜、一二/布布酷炫黑墨镜 |
-| `images/07_围巾系列_Scarves/` | 8 张 | 圣诞情侣围巾、手织毛线围巾、毛线团织围巾、雪地厚围巾 |
-| `images/08_官方基础参考_OfficialBase/` | 8 张 | 微信官方第2/3/7弹、基础素体、忙着可爱盲盒、情侣日常第三弹、名创优品挂件、南京快闪店 |
+| `images/07_围巾系列_Scarves/` | 6 张 | 一二/布布红绿圣诞花纹针织围巾（情侣款）、一二浅蓝秋日围巾、布布红色暖冬厚围巾、布布彩虹条纹手织围巾、圣诞蝴蝶结领巾 |
 
 ## 01_包包系列_Bags
 
@@ -223,52 +222,20 @@
 
 ## 07_围巾系列_Scarves
 
-### 圣诞节情侣围巾贴纸（二创贴纸）
-![圣诞节情侣围巾贴纸](images/07_围巾系列_Scarves/scarf_03_christmas_scarf_redbubble.jpg)
+### 一二红绿圣诞花纹针织围巾（情侣款）（二创贴纸）
+![一二红绿圣诞花纹针织围巾（情侣款）](images/07_围巾系列_Scarves/scarf_01_yier_christmas_knit_scarf.jpg)
 
-### 一二亲手织毛线围巾送布布（二创短视频）
-![一二亲手织毛线围巾送布布](images/07_围巾系列_Scarves/scarf_04_hand_knitted_scarf.jpg)
+### 布布红绿圣诞花纹针织围巾（情侣款）（二创贴纸）
+![布布红绿圣诞花纹针织围巾（情侣款）](images/07_围巾系列_Scarves/scarf_02_bubu_christmas_knit_scarf.jpg)
 
-### 织围巾毛线团造型（二创短视频）
-![织围巾毛线团造型](images/07_围巾系列_Scarves/scarf_05_knitting_scarf_helper.jpg)
+### 一二浅蓝色秋日围巾（二创插画）
+![一二浅蓝色秋日围巾](images/07_围巾系列_Scarves/scarf_03_yier_light_blue_scarf.jpg)
 
-### 大雪天厚围巾御寒造型（二创短视频）
-![大雪天厚围巾御寒造型](images/07_围巾系列_Scarves/scarf_06_snow_freezing_scarf.jpg)
+### 布布红色暖冬波点厚围巾（二创表情）
+![布布红色暖冬波点厚围巾](images/07_围巾系列_Scarves/scarf_04_bubu_red_polka_scarf.jpg)
 
-### 雪地摔倒围巾冬装（二创短视频）
-![雪地摔倒围巾冬装](images/07_围巾系列_Scarves/scarf_07_fell_in_snow_scarf.jpg)
+### 布布织彩虹条纹针织围巾（二创造型）
+![布布织彩虹条纹针织围巾](images/07_围巾系列_Scarves/scarf_05_bubu_knitting_rainbow_scarf.jpg)
 
-### 赏雪情侣围巾造型（二创短视频）
-![赏雪情侣围巾造型](images/07_围巾系列_Scarves/scarf_08_snowfall_couple_scarf.jpg)
-
-### 雪地探险围巾装（二创短视频）
-![雪地探险围巾装](images/07_围巾系列_Scarves/scarf_09_buried_in_snow_scarf.jpg)
-
-### 怕冷裹紧围巾造型（二创短视频）
-![怕冷裹紧围巾造型](images/07_围巾系列_Scarves/scarf_10_feeling_cold_scarf.jpg)
-
-## 08_官方基础参考_OfficialBase
-
-### 微信官方表情：一二第2弹（官方表情）
-![微信官方表情：一二第2弹](images/08_官方基础参考_OfficialBase/base_01_wechat_pack2.jpg)
-
-### 微信官方表情：一二第3弹（官方表情）
-![微信官方表情：一二第3弹](images/08_官方基础参考_OfficialBase/base_02_wechat_pack3.jpg)
-
-### 微信官方表情：一二第7弹（官方表情）
-![微信官方表情：一二第7弹](images/08_官方基础参考_OfficialBase/base_03_wechat_pack7.jpg)
-
-### 官方盲盒：忙着可爱系列（官方盲盒）
-![官方盲盒：忙着可爱系列](images/08_官方基础参考_OfficialBase/base_04_busy_cute_blindbox.jpg)
-
-### 官方快闪：南京限定快闪店（官方周边）
-![官方快闪：南京限定快闪店](images/08_官方基础参考_OfficialBase/base_05_nanjing_popup.jpg)
-
-### 经典毛绒基础素体（官方周边）
-![经典毛绒基础素体](images/08_官方基础参考_OfficialBase/base_06_classic_plush.jpeg)
-
-### 名创优品毛绒挂件盲盒（官方盲盒）
-![名创优品毛绒挂件盲盒](images/08_官方基础参考_OfficialBase/base_07_miniso_plush_blindbox.webp)
-
-### 微次元情侣日常第三弹盲盒（官方盲盒）
-![微次元情侣日常第三弹盲盒](images/08_官方基础参考_OfficialBase/base_08_daily_couple_vol3_blindbox.jpg)
+### 布布圣诞红白绿蝴蝶结领结/领巾（二创贴纸）
+![布布圣诞红白绿蝴蝶结领结/领巾](images/07_围巾系列_Scarves/scarf_06_bubu_christmas_bowtie_neck.jpg)
