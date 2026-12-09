@@ -61,24 +61,8 @@
     },
     {
       "category": "01_包包系列_Bags",
-      "filename": "bag_08_yier_blue_school_satchel.jpg",
-      "relative_path": "images/01_包包系列_Bags/bag_08_yier_blue_school_satchel.jpg",
-      "label": "一二蓝白上学斜挎书包",
-      "tag": "二创贴纸",
-      "size_bytes": 56366
-    },
-    {
-      "category": "01_包包系列_Bags",
-      "filename": "bag_09_bubu_blue_school_satchel.jpg",
-      "relative_path": "images/01_包包系列_Bags/bag_09_bubu_blue_school_satchel.jpg",
-      "label": "布布蓝白上学斜挎书包",
-      "tag": "二创贴纸",
-      "size_bytes": 69014
-    },
-    {
-      "category": "01_包包系列_Bags",
-      "filename": "bag_10_yier_pink_bear_crossbody_bus.jpg",
-      "relative_path": "images/01_包包系列_Bags/bag_10_yier_pink_bear_crossbody_bus.jpg",
+      "filename": "bag_08_yier_pink_bear_crossbody_bus.jpg",
+      "relative_path": "images/01_包包系列_Bags/bag_08_yier_pink_bear_crossbody_bus.jpg",
       "label": "一二粉色小熊斜挎包（公交通勤）",
       "tag": "二创贴纸",
       "size_bytes": 44650
@@ -1010,6 +994,22 @@
       "label": "多造型二创贴纸合集B（二创贴纸）",
       "tag": "二创合集",
       "size_bytes": 292908
+    },
+    {
+      "category": "03_套装系列_FullSets",
+      "filename": "set_41_yier_school_uniform_book.jpg",
+      "relative_path": "images/03_套装系列_FullSets/set_41_yier_school_uniform_book.jpg",
+      "label": "一二国风学生装（抱课本成对款）",
+      "tag": "二创贴纸",
+      "size_bytes": 56366
+    },
+    {
+      "category": "03_套装系列_FullSets",
+      "filename": "set_42_bubu_school_uniform_book.jpg",
+      "relative_path": "images/03_套装系列_FullSets/set_42_bubu_school_uniform_book.jpg",
+      "label": "布布国风学生装（抱课本成对款）",
+      "tag": "二创贴纸",
+      "size_bytes": 69014
     },
     {
       "category": "04_衣服裤子系列_TopsAndBottoms",
