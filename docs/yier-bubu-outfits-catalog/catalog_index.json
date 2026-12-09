@@ -1,7 +1,7 @@
 {
-  "total_images": 111,
-  "fan_images": 99,
-  "official_images": 12,
+  "total_images": 106,
+  "fan_images": 95,
+  "official_images": 11,
   "items": [
     {
       "category": "01_包包系列_Bags",
@@ -69,107 +69,83 @@
     },
     {
       "category": "02_帽子系列_Hats",
-      "filename": "hat_01_witch_hat_gif.gif",
-      "relative_path": "images/02_帽子系列_Hats/hat_01_witch_hat_gif.gif",
-      "label": "万圣节女巫尖顶帽动图",
+      "filename": "hat_01_yier_witch_hat_gif.gif",
+      "relative_path": "images/02_帽子系列_Hats/hat_01_yier_witch_hat_gif.gif",
+      "label": "一二紫色万圣节女巫尖顶帽（动图）",
       "tag": "二创动图",
       "size_bytes": 42541
     },
     {
       "category": "02_帽子系列_Hats",
-      "filename": "hat_02_royal_crown_gif.gif",
-      "relative_path": "images/02_帽子系列_Hats/hat_02_royal_crown_gif.gif",
-      "label": "小皇冠王子公主帽动图",
+      "filename": "hat_02_yier_magic_star_witch_hat.jpg",
+      "relative_path": "images/02_帽子系列_Hats/hat_02_yier_magic_star_witch_hat.jpg",
+      "label": "一二星月蓝紫魔法女巫帽",
+      "tag": "二创贴纸",
+      "size_bytes": 75683
+    },
+    {
+      "category": "02_帽子系列_Hats",
+      "filename": "hat_03_bubu_royal_crown_gif.gif",
+      "relative_path": "images/02_帽子系列_Hats/hat_03_bubu_royal_crown_gif.gif",
+      "label": "布布金色小皇冠（动图）",
       "tag": "二创动图",
       "size_bytes": 19307
     },
     {
       "category": "02_帽子系列_Hats",
-      "filename": "hat_03_bunny_ears_hood.png",
-      "relative_path": "images/02_帽子系列_Hats/hat_03_bunny_ears_hood.png",
-      "label": "白色兔耳朵头套",
-      "tag": "二创表情",
-      "size_bytes": 19126
+      "filename": "hat_04_couple_yellow_duck_bucket_hats.jpg",
+      "relative_path": "images/02_帽子系列_Hats/hat_04_couple_yellow_duck_bucket_hats.jpg",
+      "label": "一二 & 布布小黄鸭渔夫帽（情侣款）",
+      "tag": "二创造型",
+      "size_bytes": 29898
     },
     {
       "category": "02_帽子系列_Hats",
-      "filename": "hat_04_yellow_bucket_hat.jpg",
-      "relative_path": "images/02_帽子系列_Hats/hat_04_yellow_bucket_hat.jpg",
-      "label": "幼稚园小黄帽情侣款",
-      "tag": "二创短视频",
-      "size_bytes": 19198
+      "filename": "hat_05_couple_birthday_party_hats.jpg",
+      "relative_path": "images/02_帽子系列_Hats/hat_05_couple_birthday_party_hats.jpg",
+      "label": "一二 & 布布生日派对尖顶帽（情侣款）",
+      "tag": "二创造型",
+      "size_bytes": 29282
     },
     {
       "category": "02_帽子系列_Hats",
-      "filename": "hat_05_hat_blown_away.jpg",
-      "relative_path": "images/02_帽子系列_Hats/hat_05_hat_blown_away.jpg",
-      "label": "出游圆顶帽/草帽被吹跑",
-      "tag": "二创短视频",
-      "size_bytes": 62374
+      "filename": "hat_06_couple_green_top_hats.jpg",
+      "relative_path": "images/02_帽子系列_Hats/hat_06_couple_green_top_hats.jpg",
+      "label": "一二 & 布布绿色四叶草高礼帽（情侣款）",
+      "tag": "二创贴纸",
+      "size_bytes": 86582
     },
     {
       "category": "02_帽子系列_Hats",
-      "filename": "hat_06_santa_hat_dudu.jpg",
-      "relative_path": "images/02_帽子系列_Hats/hat_06_santa_hat_dudu.jpg",
-      "label": "红白毛球圣诞老人帽",
-      "tag": "二创短视频",
-      "size_bytes": 93916
+      "filename": "hat_07_couple_frog_plush_hats.jpg",
+      "relative_path": "images/02_帽子系列_Hats/hat_07_couple_frog_plush_hats.jpg",
+      "label": "一二 & 布布绿色青蛙毛绒帽（情侣款）",
+      "tag": "周边参考",
+      "size_bytes": 38871
     },
     {
       "category": "02_帽子系列_Hats",
-      "filename": "hat_07_santa_hat_couple.jpg",
-      "relative_path": "images/02_帽子系列_Hats/hat_07_santa_hat_couple.jpg",
-      "label": "情侣圣诞帽庆典装",
-      "tag": "二创短视频",
-      "size_bytes": 28043
+      "filename": "hat_08_yier_yellow_bear_bucket_hat.jpg",
+      "relative_path": "images/02_帽子系列_Hats/hat_08_yier_yellow_bear_bucket_hat.jpg",
+      "label": "一二黄色小熊耳朵渔夫帽",
+      "tag": "二创贴纸",
+      "size_bytes": 38336
     },
     {
       "category": "02_帽子系列_Hats",
-      "filename": "hat_09_birthday_party_hat.jpg",
-      "relative_path": "images/02_帽子系列_Hats/hat_09_birthday_party_hat.jpg",
-      "label": "尖顶生日派对帽",
-      "tag": "二创短视频",
-      "size_bytes": 27831
+      "filename": "hat_09_yier_mint_bucket_hat.jpg",
+      "relative_path": "images/02_帽子系列_Hats/hat_09_yier_mint_bucket_hat.jpg",
+      "label": "一二薄荷绿渔夫帽",
+      "tag": "二创贴纸",
+      "size_bytes": 80970
     },
     {
       "category": "02_帽子系列_Hats",
-      "filename": "hat_10_birthday_crown_hat.jpg",
-      "relative_path": "images/02_帽子系列_Hats/hat_10_birthday_crown_hat.jpg",
-      "label": "生日庆生礼帽",
-      "tag": "二创短视频",
-      "size_bytes": 47851
-    },
-    {
-      "category": "02_帽子系列_Hats",
-      "filename": "hat_11_chef_toque_hat.jpg",
-      "relative_path": "images/02_帽子系列_Hats/hat_11_chef_toque_hat.jpg",
-      "label": "高筒白色大厨帽",
-      "tag": "二创短视频",
-      "size_bytes": 13626
-    },
-    {
-      "category": "02_帽子系列_Hats",
-      "filename": "hat_12_police_cap.jpg",
-      "relative_path": "images/02_帽子系列_Hats/hat_12_police_cap.jpg",
-      "label": "警察大檐帽",
-      "tag": "二创短视频",
-      "size_bytes": 13130
-    },
-    {
-      "category": "02_帽子系列_Hats",
-      "filename": "hat_13_god_of_wealth_hat.jpg",
-      "relative_path": "images/02_帽子系列_Hats/hat_13_god_of_wealth_hat.jpg",
-      "label": "财神爷乌纱官帽",
-      "tag": "二创短视频",
-      "size_bytes": 51821
-    },
-    {
-      "category": "02_帽子系列_Hats",
-      "filename": "hat_14_christmas_plush_hat.webp",
-      "relative_path": "images/02_帽子系列_Hats/hat_14_christmas_plush_hat.webp",
-      "label": "毛绒圣诞帽公仔款",
-      "tag": "周边娃衣",
-      "size_bytes": 70848
+      "filename": "hat_10_yier_blue_bucket_hat.jpg",
+      "relative_path": "images/02_帽子系列_Hats/hat_10_yier_blue_bucket_hat.jpg",
+      "label": "一二天蓝色渔夫帽",
+      "tag": "二创贴纸",
+      "size_bytes": 68311
     },
     {
       "category": "03_套装系列_FullSets",
@@ -748,14 +724,6 @@
       "size_bytes": 37582
     },
     {
-      "category": "02_帽子系列_Hats",
-      "filename": "hat_15_frog_hat_plush_set.jpg",
-      "relative_path": "images/02_帽子系列_Hats/hat_15_frog_hat_plush_set.jpg",
-      "label": "绿色小青蛙头套/青蛙帽情侣款",
-      "tag": "周边娃衣",
-      "size_bytes": 38871
-    },
-    {
       "category": "04_衣服裤子系列_TopsAndBottoms",
       "filename": "cloth_15_new_pajamas_yier.jpg",
       "relative_path": "images/04_衣服裤子系列_TopsAndBottoms/cloth_15_new_pajamas_yier.jpg",
@@ -786,14 +754,6 @@
       "label": "微次元情侣日常第三弹盲盒",
       "tag": "官方盲盒",
       "size_bytes": 170877
-    },
-    {
-      "category": "02_帽子系列_Hats",
-      "filename": "hat_16_gym_headband_sport.jpg",
-      "relative_path": "images/02_帽子系列_Hats/hat_16_gym_headband_sport.jpg",
-      "label": "健身房运动发带造型（二创短视频）",
-      "tag": "二创短视频",
-      "size_bytes": 24154
     },
     {
       "category": "04_衣服裤子系列_TopsAndBottoms",
