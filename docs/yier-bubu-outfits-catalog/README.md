@@ -1,12 +1,12 @@
 # 一二布布（Yier & Bubu）二创与官方服饰配饰图库（按装扮槽位分类）
 
-> 共收录 **148 张已校验本地图片/动图**（其中二创表情包/贴纸/短视频造型 **127 张**，官方/周边参考 **21 张**），按 7 大换装槽位 + 官方基础参考分目录归档，推送 GitHub 后可直接预览全套图片。
+> 共收录 **138 张已校验本地图片/动图**（其中二创表情包/贴纸/短视频造型 **119 张**，官方/周边参考 **19 张**），按 7 大换装槽位 + 官方基础参考分目录归档，推送 GitHub 后可直接预览全套图片。
 
 ## 目录总览
 
 | 分类目录 | 图片数量 | 收录亮点 |
 | --- | --- | --- |
-| `images/01_包包系列_Bags/` | 20 张 | 一二经典小黄包、旅行双肩包、校园书包、露营背包、行李箱、迷你手提包、斜挎包、购物袋、买菜帆布袋、硅胶/毛绒包 |
+| `images/01_包包系列_Bags/` | 10 张 | 一二经典小黄斜挎包、粉色行李箱、情侣通勤斜挎包、红/蓝双肩书包与旅行包、小熊挂件书包、蓝白水壶斜挎包、上学斜挎书包、粉色小熊包 |
 | `images/02_帽子系列_Hats/` | 15 张 | 绿色小青蛙帽、运动发带、女巫帽、皇冠、兔耳头套、小黄帽、草帽、圣诞帽、生日派对帽、厨师帽、警察帽、财神官帽 |
 | `images/03_套装系列_FullSets/` | 39 张 | 恐龙睡衣/粉恐龙、鲨鱼连体服、小狮子、小蜜蜂、西部牛仔、宇航员太空服、吸血鬼披风、国风汉服、职场西装、足球球衣、摇滚乐队、婚纱燕尾服、白雪公主、圣诞/万圣节/超英/医生/大厨/美食全套 |
 | `images/04_衣服裤子系列_TopsAndBottoms/` | 21 张 | 健身运动服、秋日毛衣、熊熊睡衣/家居服、绿羽绒服、冬日卫衣/棉服、连衣裙、出门穿搭对比、雨衣、夏日海滩装 |
@@ -17,65 +17,35 @@
 
 ## 01_包包系列_Bags
 
-### 布布旅行双肩背包贴纸（二创贴纸）
-![布布旅行双肩背包贴纸](images/01_包包系列_Bags/bag_01_dudu_backpack_travel_sticker.jpg)
+### 一二经典小黄斜挎包（出游合影）（二创贴纸）
+![一二经典小黄斜挎包（出游合影）](images/01_包包系列_Bags/bag_01_yier_yellow_crossbody_photo.jpg)
 
-### 萌系双肩书包/开学背包贴纸（二创贴纸）
-![萌系双肩书包/开学背包贴纸](images/01_包包系列_Bags/bag_02_kawaii_backpack_redbubble.jpg)
+### 一二黄色斜挎小包与粉色行李箱（二创贴纸）
+![一二黄色斜挎小包与粉色行李箱](images/01_包包系列_Bags/bag_02_yier_yellow_bag_pink_suitcase.jpg)
 
-### 旅行行李箱与托特包贴纸（二创贴纸）
-![旅行行李箱与托特包贴纸](images/01_包包系列_Bags/bag_03_luggage_travel_etsy.jpg)
+### 一二黄斜挎包与布布蓝斜挎包（通勤出门）（二创贴纸）
+![一二黄斜挎包与布布蓝斜挎包（通勤出门）](images/01_包包系列_Bags/bag_03_couple_yellow_blue_crossbody.jpg)
 
-### 一二迷你小手提包（二创短视频）
-![一二迷你小手提包](images/01_包包系列_Bags/bag_04_tiny_handbag_bubu.jpg)
+### 一二经典小黄斜挎包（古镇出游）（二创贴纸）
+![一二经典小黄斜挎包（古镇出游）](images/01_包包系列_Bags/bag_04_yier_yellow_crossbody_town.jpg)
 
-### 彩色手提包合集（包包控）（二创短视频）
-![彩色手提包合集（包包控）](images/01_包包系列_Bags/bag_05_purse_collection_closet.jpg)
+### 一二红双肩包与布布蓝双肩包（郊游）（二创贴纸）
+![一二红双肩包与布布蓝双肩包（郊游）](images/01_包包系列_Bags/bag_05_couple_red_blue_backpacks_trip.jpg)
 
-### 抢布布斜挎包/手提包（二创短视频）
-![抢布布斜挎包/手提包](images/01_包包系列_Bags/bag_06_stolen_shoulder_bag.jpg)
+### 一二红白双肩书包（带小熊挂件出门）（二创贴纸）
+![一二红白双肩书包（带小熊挂件出门）](images/01_包包系列_Bags/bag_06_yier_red_school_backpack_charm.jpg)
 
-### 逛商场大包小包购物袋（二创短视频）
-![逛商场大包小包购物袋](images/01_包包系列_Bags/bag_07_mall_shopping_bags.jpg)
+### 布布蓝白斜挎水壶小包（二创贴纸）
+![布布蓝白斜挎水壶小包](images/01_包包系列_Bags/bag_07_bubu_blue_canteen_crossbody.jpg)
 
-### 购物袋满载爆开造型（二创短视频）
-![购物袋满载爆开造型](images/01_包包系列_Bags/bag_08_shopping_bags_spill.jpg)
+### 一二蓝白上学斜挎书包（二创贴纸）
+![一二蓝白上学斜挎书包](images/01_包包系列_Bags/bag_08_yier_blue_school_satchel.jpg)
 
-### 逛街礼袋与手提袋（二创短视频）
-![逛街礼袋与手提袋](images/01_包包系列_Bags/bag_09_shopping_bag_gift.jpg)
+### 布布蓝白上学斜挎书包（二创贴纸）
+![布布蓝白上学斜挎书包](images/01_包包系列_Bags/bag_09_bubu_blue_school_satchel.jpg)
 
-### 疯狂扫货手提包堆（二创短视频）
-![疯狂扫货手提包堆](images/01_包包系列_Bags/bag_10_designer_bags_spree.jpg)
-
-### 买菜帆布环保袋（二创短视频）
-![买菜帆布环保袋](images/01_包包系列_Bags/bag_11_cloth_market_bag.jpg)
-
-### 一二钻进布布大背包（二创短视频）
-![一二钻进布布大背包](images/01_包包系列_Bags/bag_12_bubu_in_dudu_backpack.jpg)
-
-### 一二布布硅胶斜挎包（周边实拍）
-![一二布布硅胶斜挎包](images/01_包包系列_Bags/bag_13_silicone_crossbody_bag.jpg)
-
-### 棕熊造型硅胶单肩包（周边实拍）
-![棕熊造型硅胶单肩包](images/01_包包系列_Bags/bag_14_bear_silicone_bag.jpg)
-
-### 毛绒情侣双肩包（周边实拍）
-![毛绒情侣双肩包](images/01_包包系列_Bags/bag_15_plush_backpack_set.jpg)
-
-### 情侣单肩斜挎包（周边实拍）
-![情侣单肩斜挎包](images/01_包包系列_Bags/bag_16_shoulder_bag_couple.jpg)
-
-### 一二经典小黄包（一二的小黄包不见了）（二创短视频）
-![一二经典小黄包（一二的小黄包不见了）](images/01_包包系列_Bags/bag_17_yier_classic_yellow_bag.jpg)
-
-### 校园上学双肩书包（二创短视频）（二创短视频）
-![校园上学双肩书包（二创短视频）](images/01_包包系列_Bags/bag_18_school_day_backpack.jpg)
-
-### 开学背书包入校（二创短视频）（二创短视频）
-![开学背书包入校（二创短视频）](images/01_包包系列_Bags/bag_19_school_enroll_bag.jpg)
-
-### 户外露营背包装备（二创短视频）（二创短视频）
-![户外露营背包装备（二创短视频）](images/01_包包系列_Bags/bag_20_camping_backpack_gear.jpg)
+### 一二粉色小熊斜挎包（公交通勤）（二创贴纸）
+![一二粉色小熊斜挎包（公交通勤）](images/01_包包系列_Bags/bag_10_yier_pink_bear_crossbody_bus.jpg)
 
 ## 02_帽子系列_Hats
 

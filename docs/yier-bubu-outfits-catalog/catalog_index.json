@@ -1,135 +1,87 @@
 {
-  "total_images": 148,
-  "fan_images": 127,
-  "official_images": 21,
+  "total_images": 138,
+  "fan_images": 119,
+  "official_images": 19,
   "items": [
     {
       "category": "01_包包系列_Bags",
-      "filename": "bag_01_dudu_backpack_travel_sticker.jpg",
-      "relative_path": "images/01_包包系列_Bags/bag_01_dudu_backpack_travel_sticker.jpg",
-      "label": "布布旅行双肩背包贴纸",
+      "filename": "bag_01_yier_yellow_crossbody_photo.jpg",
+      "relative_path": "images/01_包包系列_Bags/bag_01_yier_yellow_crossbody_photo.jpg",
+      "label": "一二经典小黄斜挎包（出游合影）",
       "tag": "二创贴纸",
-      "size_bytes": 9855
+      "size_bytes": 50552
     },
     {
       "category": "01_包包系列_Bags",
-      "filename": "bag_02_kawaii_backpack_redbubble.jpg",
-      "relative_path": "images/01_包包系列_Bags/bag_02_kawaii_backpack_redbubble.jpg",
-      "label": "萌系双肩书包/开学背包贴纸",
+      "filename": "bag_02_yier_yellow_bag_pink_suitcase.jpg",
+      "relative_path": "images/01_包包系列_Bags/bag_02_yier_yellow_bag_pink_suitcase.jpg",
+      "label": "一二黄色斜挎小包与粉色行李箱",
       "tag": "二创贴纸",
-      "size_bytes": 37142
+      "size_bytes": 55615
     },
     {
       "category": "01_包包系列_Bags",
-      "filename": "bag_03_luggage_travel_etsy.jpg",
-      "relative_path": "images/01_包包系列_Bags/bag_03_luggage_travel_etsy.jpg",
-      "label": "旅行行李箱与托特包贴纸",
+      "filename": "bag_03_couple_yellow_blue_crossbody.jpg",
+      "relative_path": "images/01_包包系列_Bags/bag_03_couple_yellow_blue_crossbody.jpg",
+      "label": "一二黄斜挎包与布布蓝斜挎包（通勤出门）",
       "tag": "二创贴纸",
-      "size_bytes": 14742
+      "size_bytes": 80134
     },
     {
       "category": "01_包包系列_Bags",
-      "filename": "bag_04_tiny_handbag_bubu.jpg",
-      "relative_path": "images/01_包包系列_Bags/bag_04_tiny_handbag_bubu.jpg",
-      "label": "一二迷你小手提包",
-      "tag": "二创短视频",
-      "size_bytes": 34222
+      "filename": "bag_04_yier_yellow_crossbody_town.jpg",
+      "relative_path": "images/01_包包系列_Bags/bag_04_yier_yellow_crossbody_town.jpg",
+      "label": "一二经典小黄斜挎包（古镇出游）",
+      "tag": "二创贴纸",
+      "size_bytes": 168439
     },
     {
       "category": "01_包包系列_Bags",
-      "filename": "bag_05_purse_collection_closet.jpg",
-      "relative_path": "images/01_包包系列_Bags/bag_05_purse_collection_closet.jpg",
-      "label": "彩色手提包合集（包包控）",
-      "tag": "二创短视频",
-      "size_bytes": 70008
+      "filename": "bag_05_couple_red_blue_backpacks_trip.jpg",
+      "relative_path": "images/01_包包系列_Bags/bag_05_couple_red_blue_backpacks_trip.jpg",
+      "label": "一二红双肩包与布布蓝双肩包（郊游）",
+      "tag": "二创贴纸",
+      "size_bytes": 71533
     },
     {
       "category": "01_包包系列_Bags",
-      "filename": "bag_06_stolen_shoulder_bag.jpg",
-      "relative_path": "images/01_包包系列_Bags/bag_06_stolen_shoulder_bag.jpg",
-      "label": "抢布布斜挎包/手提包",
-      "tag": "二创短视频",
-      "size_bytes": 69151
+      "filename": "bag_06_yier_red_school_backpack_charm.jpg",
+      "relative_path": "images/01_包包系列_Bags/bag_06_yier_red_school_backpack_charm.jpg",
+      "label": "一二红白双肩书包（带小熊挂件出门）",
+      "tag": "二创贴纸",
+      "size_bytes": 66666
     },
     {
       "category": "01_包包系列_Bags",
-      "filename": "bag_07_mall_shopping_bags.jpg",
-      "relative_path": "images/01_包包系列_Bags/bag_07_mall_shopping_bags.jpg",
-      "label": "逛商场大包小包购物袋",
-      "tag": "二创短视频",
-      "size_bytes": 272370
+      "filename": "bag_07_bubu_blue_canteen_crossbody.jpg",
+      "relative_path": "images/01_包包系列_Bags/bag_07_bubu_blue_canteen_crossbody.jpg",
+      "label": "布布蓝白斜挎水壶小包",
+      "tag": "二创贴纸",
+      "size_bytes": 38399
     },
     {
       "category": "01_包包系列_Bags",
-      "filename": "bag_08_shopping_bags_spill.jpg",
-      "relative_path": "images/01_包包系列_Bags/bag_08_shopping_bags_spill.jpg",
-      "label": "购物袋满载爆开造型",
-      "tag": "二创短视频",
-      "size_bytes": 82980
+      "filename": "bag_08_yier_blue_school_satchel.jpg",
+      "relative_path": "images/01_包包系列_Bags/bag_08_yier_blue_school_satchel.jpg",
+      "label": "一二蓝白上学斜挎书包",
+      "tag": "二创贴纸",
+      "size_bytes": 56366
     },
     {
       "category": "01_包包系列_Bags",
-      "filename": "bag_09_shopping_bag_gift.jpg",
-      "relative_path": "images/01_包包系列_Bags/bag_09_shopping_bag_gift.jpg",
-      "label": "逛街礼袋与手提袋",
-      "tag": "二创短视频",
-      "size_bytes": 123080
+      "filename": "bag_09_bubu_blue_school_satchel.jpg",
+      "relative_path": "images/01_包包系列_Bags/bag_09_bubu_blue_school_satchel.jpg",
+      "label": "布布蓝白上学斜挎书包",
+      "tag": "二创贴纸",
+      "size_bytes": 69014
     },
     {
       "category": "01_包包系列_Bags",
-      "filename": "bag_10_designer_bags_spree.jpg",
-      "relative_path": "images/01_包包系列_Bags/bag_10_designer_bags_spree.jpg",
-      "label": "疯狂扫货手提包堆",
-      "tag": "二创短视频",
-      "size_bytes": 62157
-    },
-    {
-      "category": "01_包包系列_Bags",
-      "filename": "bag_11_cloth_market_bag.jpg",
-      "relative_path": "images/01_包包系列_Bags/bag_11_cloth_market_bag.jpg",
-      "label": "买菜帆布环保袋",
-      "tag": "二创短视频",
-      "size_bytes": 141769
-    },
-    {
-      "category": "01_包包系列_Bags",
-      "filename": "bag_12_bubu_in_dudu_backpack.jpg",
-      "relative_path": "images/01_包包系列_Bags/bag_12_bubu_in_dudu_backpack.jpg",
-      "label": "一二钻进布布大背包",
-      "tag": "二创短视频",
-      "size_bytes": 49032
-    },
-    {
-      "category": "01_包包系列_Bags",
-      "filename": "bag_13_silicone_crossbody_bag.jpg",
-      "relative_path": "images/01_包包系列_Bags/bag_13_silicone_crossbody_bag.jpg",
-      "label": "一二布布硅胶斜挎包",
-      "tag": "周边实拍",
-      "size_bytes": 95606
-    },
-    {
-      "category": "01_包包系列_Bags",
-      "filename": "bag_14_bear_silicone_bag.jpg",
-      "relative_path": "images/01_包包系列_Bags/bag_14_bear_silicone_bag.jpg",
-      "label": "棕熊造型硅胶单肩包",
-      "tag": "周边实拍",
-      "size_bytes": 69149
-    },
-    {
-      "category": "01_包包系列_Bags",
-      "filename": "bag_15_plush_backpack_set.jpg",
-      "relative_path": "images/01_包包系列_Bags/bag_15_plush_backpack_set.jpg",
-      "label": "毛绒情侣双肩包",
-      "tag": "周边实拍",
-      "size_bytes": 85442
-    },
-    {
-      "category": "01_包包系列_Bags",
-      "filename": "bag_16_shoulder_bag_couple.jpg",
-      "relative_path": "images/01_包包系列_Bags/bag_16_shoulder_bag_couple.jpg",
-      "label": "情侣单肩斜挎包",
-      "tag": "周边实拍",
-      "size_bytes": 64023
+      "filename": "bag_10_yier_pink_bear_crossbody_bus.jpg",
+      "relative_path": "images/01_包包系列_Bags/bag_10_yier_pink_bear_crossbody_bus.jpg",
+      "label": "一二粉色小熊斜挎包（公交通勤）",
+      "tag": "二创贴纸",
+      "size_bytes": 44650
     },
     {
       "category": "02_帽子系列_Hats",
@@ -860,14 +812,6 @@
       "size_bytes": 37582
     },
     {
-      "category": "01_包包系列_Bags",
-      "filename": "bag_17_yier_classic_yellow_bag.jpg",
-      "relative_path": "images/01_包包系列_Bags/bag_17_yier_classic_yellow_bag.jpg",
-      "label": "一二经典小黄包（一二的小黄包不见了）",
-      "tag": "二创短视频",
-      "size_bytes": 86808
-    },
-    {
       "category": "03_套装系列_FullSets",
       "filename": "set_22_dinosaur_pajama_costume.webp",
       "relative_path": "images/03_套装系列_FullSets/set_22_dinosaur_pajama_costume.webp",
@@ -994,30 +938,6 @@
       "label": "微次元情侣日常第三弹盲盒",
       "tag": "官方盲盒",
       "size_bytes": 170877
-    },
-    {
-      "category": "01_包包系列_Bags",
-      "filename": "bag_18_school_day_backpack.jpg",
-      "relative_path": "images/01_包包系列_Bags/bag_18_school_day_backpack.jpg",
-      "label": "校园上学双肩书包（二创短视频）",
-      "tag": "二创短视频",
-      "size_bytes": 27017
-    },
-    {
-      "category": "01_包包系列_Bags",
-      "filename": "bag_19_school_enroll_bag.jpg",
-      "relative_path": "images/01_包包系列_Bags/bag_19_school_enroll_bag.jpg",
-      "label": "开学背书包入校（二创短视频）",
-      "tag": "二创短视频",
-      "size_bytes": 108154
-    },
-    {
-      "category": "01_包包系列_Bags",
-      "filename": "bag_20_camping_backpack_gear.jpg",
-      "relative_path": "images/01_包包系列_Bags/bag_20_camping_backpack_gear.jpg",
-      "label": "户外露营背包装备（二创短视频）",
-      "tag": "二创短视频",
-      "size_bytes": 36573
     },
     {
       "category": "02_帽子系列_Hats",
