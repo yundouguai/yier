@@ -1,6 +1,6 @@
 # 一二布布（Yier & Bubu）二创与官方服饰配饰图库（按装扮槽位分类）
 
-> 共收录 **138 张已校验本地图片/动图**（其中二创表情包/贴纸/短视频造型 **119 张**，官方/周边参考 **19 张**），按 7 大换装槽位 + 官方基础参考分目录归档，推送 GitHub 后可直接预览全套图片。
+> 共收录 **111 张已校验本地图片/动图**（其中二创表情包/贴纸/短视频造型 **99 张**，官方/周边参考 **12 张**），按 7 大换装槽位 + 官方基础参考分目录归档，推送 GitHub 后可直接预览全套图片。
 
 ## 目录总览
 
@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | `images/01_包包系列_Bags/` | 8 张 | 一二经典小黄斜挎包、粉色行李箱、情侣通勤斜挎包、红/蓝双肩书包与旅行包、小熊挂件书包、蓝白水壶斜挎包、粉色小熊包 |
 | `images/02_帽子系列_Hats/` | 15 张 | 绿色小青蛙帽、运动发带、女巫帽、皇冠、兔耳头套、小黄帽、草帽、圣诞帽、生日派对帽、厨师帽、警察帽、财神官帽 |
-| `images/03_套装系列_FullSets/` | 41 张 | 恐龙睡衣/粉恐龙、鲨鱼连体服、小狮子、小蜜蜂、西部牛仔、宇航员太空服、吸血鬼披风、国风汉服、职场西装、足球球衣、摇滚乐队、婚纱燕尾服、白雪公主、圣诞/万圣节/超英/医生/大厨/美食全套、国风学生装情侣款 |
+| `images/03_套装系列_FullSets/` | 14 张 | 情侣粉绿恐龙连体衣、绿恐龙/长颈鹿/鹦鹉/小鸡/花生/小熊冬装连体衣、小红帽斗篷、西部牛仔情侣装、婚纱燕尾服情侣装、国风学生装成对款、古装长袍 |
 | `images/04_衣服裤子系列_TopsAndBottoms/` | 21 张 | 健身运动服、秋日毛衣、熊熊睡衣/家居服、绿羽绒服、冬日卫衣/棉服、连衣裙、出门穿搭对比、雨衣、夏日海滩装 |
 | `images/05_手持系列_Handheld/` | 24 张 | 举重杠铃、户外烧烤、小电驴/滑板车/粉色小车、书本、奖杯、摇滚吉他、冰淇淋甜筒、珍珠奶茶、汉堡、麦克风、听诊器、手机、鲜花礼盒、水晶球、钢琴、咖啡杯 |
 | `images/06_眼睛系列_Eyewear/` | 13 张 | 圆框黑眼镜、戴墨镜喝茶、方框书生镜、火锅起雾眼镜、海滩太阳镜、医生眼镜、敷面膜眼护 |
@@ -90,128 +90,47 @@
 
 ## 03_套装系列_FullSets
 
-### 婚礼礼服情侣动图（二创动图）
-![婚礼礼服情侣动图](images/03_套装系列_FullSets/set_02_wedding_couple_gif.gif)
+### 一二粉恐龙 & 布布绿恐龙连体衣（情侣款）（二创造型）
+![一二粉恐龙 & 布布绿恐龙连体衣（情侣款）](images/03_套装系列_FullSets/set_01_couple_dinosaur_onesies.jpg)
 
-### 中式/西式结婚囍贴礼服套（二创贴纸）
-![中式/西式结婚囍贴礼服套](images/03_套装系列_FullSets/set_03_wedding_redbubble.jpg)
+### 一二绿色小恐龙连体睡衣（二创贴纸）
+![一二绿色小恐龙连体睡衣](images/03_套装系列_FullSets/set_02_yier_green_dinosaur_onesie.jpg)
 
-### 婚礼请柬礼服套装（二创贴纸）
-![婚礼请柬礼服套装](images/03_套装系列_FullSets/set_04_wedding_etsy.jpg)
+### 一二黄色小兽/长颈鹿连体睡衣（二创贴纸）
+![一二黄色小兽/长颈鹿连体睡衣](images/03_套装系列_FullSets/set_03_yier_giraffe_animal_onesie.jpg)
 
-### 盛大婚礼仪式套装（二创短视频）
-![盛大婚礼仪式套装](images/03_套装系列_FullSets/set_05_wedding_ceremony.jpg)
+### 一二黄色小鸟/鹦鹉连体衣（二创贴纸）
+![一二黄色小鸟/鹦鹉连体衣](images/03_套装系列_FullSets/set_04_yier_parrot_bird_onesie.jpg)
 
-### 布布一二结婚啦套装（二创短视频）
-![布布一二结婚啦套装](images/03_套装系列_FullSets/set_06_wedding_cn.jpg)
+### 一二棕色小鸡连体衣（头顶布布小鸡）（二创贴纸）
+![一二棕色小鸡连体衣（头顶布布小鸡）](images/03_套装系列_FullSets/set_05_yier_chick_dudu_onesie.jpg)
 
-### 古风宫廷皇后与侍卫套装（二创短视频）
-![古风宫廷皇后与侍卫套装](images/03_套装系列_FullSets/set_07_ancient_queen_guard.jpg)
+### 一二花生造型连体衣（二创贴纸）
+![一二花生造型连体衣](images/03_套装系列_FullSets/set_06_yier_peanut_onesie.jpg)
 
-### 白雪公主童话裙套装（二创短视频）
-![白雪公主童话裙套装](images/03_套装系列_FullSets/set_08_snow_white_costume.jpg)
+### 布布米白小熊连体冬装（二创贴纸）
+![布布米白小熊连体冬装](images/03_套装系列_FullSets/set_07_bubu_cream_bear_winter_onesie.jpg)
 
-### 白雪公主布布一二套装（二创短视频）
-![白雪公主布布一二套装](images/03_套装系列_FullSets/set_09_snow_white_cn.jpg)
+### 一二小红帽斗篷套装（二创贴纸）
+![一二小红帽斗篷套装](images/03_套装系列_FullSets/set_08_yier_red_riding_hood_cape.jpg)
 
-### 圣诞红绿情侣睡衣套装（二创短视频）
-![圣诞红绿情侣睡衣套装](images/03_套装系列_FullSets/set_10_christmas_pajamas_set.jpg)
+### 一二 & 布布西部牛仔情侣套装（二创贴纸）
+![一二 & 布布西部牛仔情侣套装](images/03_套装系列_FullSets/set_09_couple_western_cowboys.jpg)
 
-### 万圣节情侣竹子连体套装（二创短视频）
-![万圣节情侣竹子连体套装](images/03_套装系列_FullSets/set_11_halloween_bamboo_set.jpg)
+### 一二婚纱 & 布布黑西装（情侣婚礼套装）（二创造型）
+![一二婚纱 & 布布黑西装（情侣婚礼套装）](images/03_套装系列_FullSets/set_10_couple_wedding_ceremony.jpg)
 
-### 万圣节DIY搞怪套装（二创短视频）
-![万圣节DIY搞怪套装](images/03_套装系列_FullSets/set_12_halloween_diy_set.jpg)
+### 一二白色婚纱连衣裙（动图）（二创动图）
+![一二白色婚纱连衣裙（动图）](images/03_套装系列_FullSets/set_11_yier_wedding_dress_gif.gif)
 
-### 超级英雄战衣披风套装（二创短视频）
-![超级英雄战衣披风套装](images/03_套装系列_FullSets/set_13_superhero_cape_set.jpg)
+### 一二蓝衣国风学生装（情侣成对款）（二创贴纸）
+![一二蓝衣国风学生装（情侣成对款）](images/03_套装系列_FullSets/set_12_yier_school_uniform_pair.jpg)
 
-### 医生白大褂全套（二创短视频）
-![医生白大褂全套](images/03_套装系列_FullSets/set_14_doctor_coat_set.jpg)
+### 布布蓝衣国风学生装（情侣成对款）（二创贴纸）
+![布布蓝衣国风学生装（情侣成对款）](images/03_套装系列_FullSets/set_13_bubu_school_uniform_pair.jpg)
 
-### 大厨与助理全套厨师服（二创短视频）
-![大厨与助理全套厨师服](images/03_套装系列_FullSets/set_15_chef_kitchen_set.jpg)
-
-### 小天使翅膀梦幻套装（二创表情）
-![小天使翅膀梦幻套装](images/03_套装系列_FullSets/set_16_angel_wings_set.png)
-
-### 白/红/绿三色圣诞树娃衣套装（周边娃衣）
-![白/红/绿三色圣诞树娃衣套装](images/03_套装系列_FullSets/set_17_christmas_tree_doll_sets.jpg)
-
-### 官方美食变装8款连体套（炸虾/奶茶/大葱等）（官方盲盒）
-![官方美食变装8款连体套（炸虾/奶茶/大葱等）](images/03_套装系列_FullSets/set_18_food_cosplay_8sets.jpg)
-
-### 官方今天干什么套装（棒球/家务/出游/大厨）（官方盲盒）
-![官方今天干什么套装（棒球/家务/出游/大厨）](images/03_套装系列_FullSets/set_19_what_to_do_today_sets.jpg)
-
-### 官方快闪动物变装套（兔子/小狼/幽灵）（官方周边）
-![官方快闪动物变装套（兔子/小狼/幽灵）](images/03_套装系列_FullSets/set_20_popup_animal_sets.jpg)
-
-### 磁吸换装冰箱贴多套衣服（二创短视频）
-![磁吸换装冰箱贴多套衣服](images/03_套装系列_FullSets/set_21_fridge_magnet_dressup.jpg)
-
-### 恐龙连体睡衣套装（二创贴纸）（二创贴纸）
-![恐龙连体睡衣套装（二创贴纸）](images/03_套装系列_FullSets/set_22_dinosaur_pajama_costume.webp)
-
-### 粉色恐龙变装套装（二创周边）（二创周边）
-![粉色恐龙变装套装（二创周边）](images/03_套装系列_FullSets/set_23_pink_dinosaur_costume.jpg)
-
-### 鲨鱼连体服情侣套装（二创贴纸）（二创贴纸）
-![鲨鱼连体服情侣套装（二创贴纸）](images/03_套装系列_FullSets/set_24_shark_costume_redbubble.webp)
-
-### 布布穿鲨鱼连体服整蛊（二创短视频）（二创短视频）
-![布布穿鲨鱼连体服整蛊（二创短视频）](images/03_套装系列_FullSets/set_25_shark_prank_costume.jpg)
-
-### 小狮子变装挂件套装（二创周边）（周边实拍）
-![小狮子变装挂件套装（二创周边）](images/03_套装系列_FullSets/set_26_lion_costume_keychain.jpg)
-
-### 西部牛仔帽与马甲套装（二创贴纸）（二创贴纸）
-![西部牛仔帽与马甲套装（二创贴纸）](images/03_套装系列_FullSets/set_27_cowboys_western_set.webp)
-
-### 宇航员太空服情侣套装（二创周边）（二创周边）
-![宇航员太空服情侣套装（二创周边）](images/03_套装系列_FullSets/set_28_astronaut_space_suit.jpg)
-
-### 万圣节小吸血鬼披风套装（二创短视频）（二创短视频）
-![万圣节小吸血鬼披风套装（二创短视频）](images/03_套装系列_FullSets/set_29_vampire_cape_costume.jpg)
-
-### 世外桃源国风汉服变装（二创短视频）（二创短视频）
-![世外桃源国风汉服变装（二创短视频）](images/03_套装系列_FullSets/set_30_xanadu_hanfu_costume.jpg)
-
-### 小蜜蜂变装套装（二创贴纸）（二创贴纸）
-![小蜜蜂变装套装（二创贴纸）](images/03_套装系列_FullSets/set_31_bee_costume_dudu.jpg)
-
-### 50款多造型贴纸合集（二创贴纸）（二创合集）
-![50款多造型贴纸合集（二创贴纸）](images/03_套装系列_FullSets/set_32_multi_50_sticker_pack.jpg)
-
-### 奇幻变装Cosplay贴纸（二创贴纸）（二创贴纸）
-![奇幻变装Cosplay贴纸（二创贴纸）](images/03_套装系列_FullSets/set_33_dudu_cosplay_redbubble.jpg)
-
-### 职场白领西装/办公套装（二创短视频）（二创短视频）
-![职场白领西装/办公套装（二创短视频）](images/03_套装系列_FullSets/set_34_office_suit_salary.jpg)
-
-### 办公室入职通勤穿搭（二创短视频）（二创短视频）
-![办公室入职通勤穿搭（二创短视频）](images/03_套装系列_FullSets/set_35_office_first_day_suit.jpg)
-
-### 职场西装vs居家休闲服对比（二创短视频）（二创短视频）
-![职场西装vs居家休闲服对比（二创短视频）](images/03_套装系列_FullSets/set_36_office_vs_home_outfit.jpg)
-
-### 足球赛运动球衣套装（二创短视频）（二创短视频）
-![足球赛运动球衣套装（二创短视频）](images/03_套装系列_FullSets/set_37_football_jersey_match.jpg)
-
-### 摇滚乐队舞台穿搭（二创短视频）（二创短视频）
-![摇滚乐队舞台穿搭（二创短视频）](images/03_套装系列_FullSets/set_38_rock_band_apt.jpg)
-
-### 多造型二创贴纸合集A（二创贴纸）（二创合集）
-![多造型二创贴纸合集A（二创贴纸）](images/03_套装系列_FullSets/set_39_vinyl_stickers_pack1.jpg)
-
-### 多造型二创贴纸合集B（二创贴纸）（二创合集）
-![多造型二创贴纸合集B（二创贴纸）](images/03_套装系列_FullSets/set_40_vinyl_stickers_pack2.jpg)
-
-### 一二国风学生装（抱课本成对款）（二创贴纸）
-![一二国风学生装（抱课本成对款）](images/03_套装系列_FullSets/set_41_yier_school_uniform_book.jpg)
-
-### 布布国风学生装（抱课本成对款）（二创贴纸）
-![布布国风学生装（抱课本成对款）](images/03_套装系列_FullSets/set_42_bubu_school_uniform_book.jpg)
+### 布布国风古装长袍套装（二创贴纸）
+![布布国风古装长袍套装](images/03_套装系列_FullSets/set_14_bubu_traditional_robe_set.jpg)
 
 ## 04_衣服裤子系列_TopsAndBottoms
 
